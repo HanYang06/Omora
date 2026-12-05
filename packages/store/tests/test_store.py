@@ -470,3 +470,37 @@ def test_a_record_supports_attribute_access_and_repr() -> None:
     assert "x" in repr(record)
     with pytest.raises(AttributeError):
         _ = record.nope
+
+
+def test_a_json_field_round_trips_lists_and_objects(tmp_path: Path) -> None:
+    path = tmp_path / "omora.db"
+    fields = {"title": "text", "tags": "json?", "extra": "json?"}
+    Store(str(path)).collection("ideas", fields=fields).add(
+        title="买牛奶", tags=["生活", "购物"], extra={"source": "voice"}
+    )
+
+    reopened = Store(str(path)).collection("ideas", fields=fields)
+    record = reopened.find()[0]
+
+    assert record.tags == ["生活", "购物"]
+    assert record.extra == {"source": "voice"}
+
+
+def test_a_json_field_can_be_searched_by_its_content() -> None:
+    """标签列表落库是一串 JSON；LIKE 命中其中任一元素就算命中。"""
+    notes = Store().collection(
+        "ideas", fields={"title": "text", "tags": "json?"}, searchable=["title", "tags"]
+    )
+    notes.add(title="买牛奶", tags=["生活"])
+    notes.add(title="写周报", tags=["工作"])
+
+    assert [record.title for record in notes.search("工作")] == ["写周报"]
+
+
+def test_a_json_field_rejects_values_that_are_not_json() -> None:
+    notes = Store().collection("notes", fields={"title": "text", "tags": "json?"})
+
+    with pytest.raises(ValueError, match="json"):
+        notes.add(title="x", tags="工作")
+    with pytest.raises(ValueError, match="JSON"):
+        notes.add(title="x", tags=[{1, 2}])

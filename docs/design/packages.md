@@ -95,10 +95,12 @@ class Collection:
     ) -> list[Record]: ...
 ```
 
-- 领域模型由插件声明：字段名 / 类型（`text` / `int` / `float` / `bool` / `time`，`?` 表示可选）/ 索引。
+- 领域模型由插件声明：字段名 / 类型（`text` / `int` / `float` / `bool` / `time` /
+  `json`，`?` 表示可选）/ 索引。`json` 存 list / dict，落库是 JSON 文本，读回来还是原形；
+  它不参与结构化比较，只用于整块存取与搜索。
 - 查询：结构化 `where`（等值 + `$ne/$gt/$gte/$lt/$lte/$in`）、`order`、`limit`（上限 200）、`offset`；参数化 SQL，插件不写 SQL；字段名、排序字段、limit 都校验。
 - 记录：id 是字符串 UUID；`created_at` / `updated_at` 自动；`Record` 支持 `record["title"]` 和 `record.title`。
-- 搜索：`searchable` 声明可搜字段（只能是 `text`，第一个算标题），`search` 用参数化 LIKE 做
+- 搜索：`searchable` 声明可搜字段（`text` 或 `json`，第一个算标题），`search` 用参数化 LIKE 做
   子串匹配；查询词和过滤条件都走绑定参数，插件不写 SQL。排序是「标题命中 → 置顶 → 新的」，
   `pinned` 声明一个 `bool` 字段当置顶信号。空查询没有结果。FTS5 是后面的升级，接口不变。
 - 迁移：见 [迁移](migrations.md)——开发期不写，发布时冻结。
