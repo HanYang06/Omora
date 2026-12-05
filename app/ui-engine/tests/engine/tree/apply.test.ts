@@ -111,20 +111,23 @@ describe("applyOps：版本与原子性", () => {
     expect(base).toEqual(snapshot);
   });
 
-  it("data 的 changes 还没接：整批失败，同批结构变更不生效", () => {
+  it("data 的 changes 找不到消费 source 的 collection：忽略这条 op，同批结构照常", () => {
     const base = baseDocument();
-    const snapshot = structuredClone(base);
     const result = applyOps(
       base,
       batch([
         { op: "setProps", id: "1c2d3e4f5a6b7c8d", props: { text: "新" } },
-        { op: "data", source: "ideas.feed", revision: 1, changes: [{ id: "1" }] },
+        { op: "data", source: "ideas.feed", revision: 1, changes: [{ kind: "remove", key: "1" }] },
       ]),
     );
 
-    expect(codes(result)).toEqual(["E-PAYLOAD"]);
-    expect(result.ok ? "" : result.diagnostics[0]?.path).toBe("/ops/1/changes");
-    expect(base).toEqual(snapshot);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.diagnostics.map((diagnostic) => [diagnostic.path, diagnostic.code])).toEqual([
+      ["/ops/1", "E-DATA-BASE"],
+    ]);
+    expect(find(result.document.root, "1c2d3e4f5a6b7c8d")?.settings).toMatchObject({ text: "新" });
+    expect(result.document.data).toEqual({});
   });
 
   it("data value 无法深拷：坏载荷整批 E-PAYLOAD", () => {
@@ -288,6 +291,123 @@ describe("applyOps：data 文档层", () => {
     expect(find(result.document.root, "1c2d3e4f5a6b7c8d")?.settings).toMatchObject({
       text: "新入口",
     });
+  });
+});
+
+/** 给 fixture 的 feed 节点挂上集合声明：changes 用它来定身份字段。 */
+function withFeedCollection(document: Document): Document {
+  const feed = find(document.root, "7e8f9a0b1c2d3e4f");
+  if (feed === undefined) throw new Error("fixture 少了 feed");
+  feed.collection = { source: "ideas.feed", key: "id" };
+  return document;
+}
+
+describe("applyOps：data 的 changes 增量", () => {
+  const oldItems = [
+    { id: "a", template: "item", title: "甲" },
+    { id: "b", template: "item", title: "乙" },
+    { id: "c", template: "item", title: "丙" },
+  ];
+
+  function dataWithChanges(changes: unknown[], revision = 2): unknown {
+    return { op: "data", source: "ideas.feed", revision, changes };
+  }
+
+  it("insert / update / remove / move 折叠成新的全量 items", () => {
+    const base = withFeedCollection(withData({ "ideas.feed": { revision: 1, items: oldItems } }));
+
+    const result = applyOps(
+      base,
+      batch([
+        dataWithChanges([
+          { kind: "update", key: "a", item: { title: "甲改" } },
+          { kind: "insert", key: "d", at: 0, item: { template: "item", title: "丁" } },
+          { kind: "remove", key: "b" },
+          { kind: "move", key: "c", at: 0 },
+        ]),
+      ]),
+    );
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.diagnostics).toEqual([]);
+    expect(result.document.data).toEqual({
+      "ideas.feed": {
+        revision: 2,
+        items: [
+          { id: "c", template: "item", title: "丙" },
+          { id: "d", template: "item", title: "丁" },
+          { id: "a", template: "item", title: "甲改" },
+        ],
+      },
+    });
+    // 数据不是结构：节点一个不动，changed 为空。
+    expect(result.changed).toEqual([]);
+    expect(result.document.root).toBe(base.root);
+  });
+
+  it("坏 change 只跳过自己：诊断带 changes 下标，其余条目照常", () => {
+    const base = withFeedCollection(withData({ "ideas.feed": { revision: 1, items: oldItems } }));
+
+    const result = applyOps(
+      base,
+      batch([
+        dataWithChanges([
+          { kind: "remove", key: "没有这个" },
+          { kind: "update", key: "a", item: { title: "甲改" } },
+        ]),
+      ]),
+    );
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.diagnostics.map((diagnostic) => [diagnostic.path, diagnostic.code])).toEqual([
+      ["/ops/0/changes/0", "E-PAYLOAD"],
+    ]);
+    expect(result.document.data).toMatchObject({
+      "ideas.feed": { revision: 2, items: [{ id: "a", title: "甲改" }, oldItems[1], oldItems[2]] },
+    });
+  });
+
+  it("没有全量底：忽略整条 op、记 E-DATA-BASE、不推进 revision", () => {
+    const base = withFeedCollection(
+      withData({ "ideas.feed": { revision: 4, value: { empty: true } } }),
+    );
+
+    const result = applyOps(base, batch([dataWithChanges([{ kind: "remove", key: "a" }], 5)]));
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.diagnostics.map((diagnostic) => [diagnostic.path, diagnostic.code])).toEqual([
+      ["/ops/0", "E-DATA-BASE"],
+    ]);
+    expect(result.document.data).toEqual({
+      "ideas.feed": { revision: 4, value: { empty: true } },
+    });
+  });
+
+  it("revision 相等时 changes 不重放", () => {
+    const base = withFeedCollection(withData({ "ideas.feed": { revision: 2, items: oldItems } }));
+
+    const result = applyOps(base, batch([dataWithChanges([{ kind: "remove", key: "a" }], 2)]));
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.document.data).toBe(base.data);
+    expect(result.diagnostics).toEqual([]);
+  });
+
+  it("changes 负载被深拷：应用后再改调用方对象不影响文档", () => {
+    const base = withFeedCollection(withData({ "ideas.feed": { revision: 1, items: oldItems } }));
+    const change = { kind: "update", key: "a", item: { title: "甲改" } };
+
+    const result = applyOps(base, batch([dataWithChanges([change])]));
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    change.item.title = "外部改动";
+    const entry = result.document.data["ideas.feed"] as { items: Array<Record<string, unknown>> };
+    expect(entry.items[0]).toMatchObject({ id: "a", title: "甲改" });
   });
 });
 
