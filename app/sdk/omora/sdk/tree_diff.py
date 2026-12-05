@@ -33,7 +33,18 @@ def _index(document: Node) -> tuple[dict[str, Node], dict[str, str | None]]:
     return nodes, parents
 
 
-_STRUCT_FIELDS = ("kind", "chain", "title", "on", "a11y", "slot", "collection", "bind", "emit")
+_STRUCT_FIELDS = (
+    "kind",
+    "chain",
+    "title",
+    "on",
+    "a11y",
+    "slot",
+    "collection",
+    "bind",
+    "emit",
+    "css",
+)
 
 
 def needs_full(old: Node, new: Node) -> bool:
