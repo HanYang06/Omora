@@ -112,9 +112,9 @@ class IdeasPlugin:
             handle.data("ideas.feed", items=[item(record) for record in state["feed"]])
 
         def refresh() -> None:
-            """结构变了（模式 / 查询 / 空态）：只重交页面树的形状。"""
+            """异步（服务回调）里让 build 页按最新 state 重画；事件回包里本来就会重建。"""
             if handle is not None:
-                handle.set(build())
+                handle.refresh()
 
         def refresh_items() -> None:
             """store 变了：重新取条目、推数据；页面形状只跟着空态 / 计数走。"""
