@@ -37,8 +37,9 @@
 - 绑定：`bind` 的路径是 `<source>[.<path>]`；集合模板内是 `item.<field>`。
   `collection.source` 直接对应 `data[source].items`。
 - 集合实例由运行时按 `source + key + template` 派生，**不进文档**；条目变化只走 `data` op。
-- 现状：TS 有 `data` op 的**文档层**（revision 幂等 / 过期诊断）与集合原语；
-  Python 产线还没发 `data` op，`bind` / `changes` / 集合消费未接（见 [TODO](../todo.md)）。
+- 现状：`data` op 的文档层（revision 幂等 / 过期诊断）、集合原语与 `changes` 增量都已接；
+  Python 侧 `PageHandle.data` 发 `value` / `items`（条目按 key 自动降级成 changes），
+  运行时按 source 定向 reconcile。
 
 ## 2. 行为模型
 

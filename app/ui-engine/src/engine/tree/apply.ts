@@ -13,12 +13,13 @@
  *
  * `data` op 只写文档层：把 `data[source]` 写成 `{revision, value}` 或
  * `{revision, items}`。revision 相等是幂等 no-op，更小是过期（忽略并记
- * `E-DATA-STALE`），更大才应用。它不改结构、也不进 `changed`；collection 实例化 /
- * bind / `changes` 增量是下一步，遇到 `changes` 整批 `E-PAYLOAD`，不让“只应用一半”
- * 的更新溜过去。
+ * `E-DATA-STALE`），更大才应用。`changes` 先按 key 折叠成新的全量 items 再写，
+ * 所以文档里永远只有全量条目；折叠不了（没有全量底 / 找不到 key）时忽略这一条并记
+ * `E-DATA-BASE`。它不改结构、也不进 `changed`：集合消费在运行时按 key reconcile。
  */
 
 import type { Document, Node } from "../../contract/tree_generated";
+import { applyItemChanges } from "./collection";
 import { parseOps, type DataOp, type OpsBatch, type OpsDiagnostic, type WireOp } from "./ops";
 
 export type ApplyDiagnosticCode =
@@ -28,7 +29,8 @@ export type ApplyDiagnosticCode =
   | "E-TREE-CHAIN"
   | "E-TREE-DUP-ID"
   | "E-TREE-ORDER"
-  | "E-DATA-STALE";
+  | "E-DATA-STALE"
+  | "E-DATA-BASE";
 
 /** 一条应用诊断；path 是 ops payload 的 JSON Pointer。 */
 export interface ApplyDiagnostic {
@@ -290,32 +292,125 @@ interface WorkingData {
   touched: boolean;
 }
 
+/** 消费这条 source 的集合节点声明的 key 字段；没有消费者时 null。 */
+function collectionKeyFor(index: DocumentIndex, source: string): string | null {
+  for (const location of index.values()) {
+    const collection = location.node.collection;
+    if (collection !== undefined && collection.source === source) {
+      return collection.key;
+    }
+  }
+  return null;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** 增量折叠结果：要么给出新的全量条目，要么给出“没法应用”的诊断。 */
+type FoldedChanges =
+  | { items: Record<string, unknown>[]; diagnostics: ApplyDiagnostic[] }
+  | { items?: undefined; diagnostics: ApplyDiagnostic[] };
+
+/**
+ * 把一条 data op 的 `changes` 折叠进该 source 已有的全量条目。
+ *
+ * 身份字段来自消费这个 source 的集合声明（文档里第一个），因为 data 条目本身不带
+ * 字段名。没有全量底或没有消费者时不猜：整条 op 忽略并记 `E-DATA-BASE`，
+ * 文档里永远只存全量 items，运行时按 key 定向 reconcile。
+ */
+function foldChanges(
+  op: DataOp,
+  path: string,
+  working: WorkingData,
+  index: DocumentIndex,
+): FoldedChanges {
+  const changes = op.changes ?? [];
+  const field = collectionKeyFor(index, op.source);
+  if (field === null) {
+    return {
+      diagnostics: [
+        {
+          code: "E-DATA-BASE",
+          path,
+          message:
+            'changes 找不到消费 "' + op.source + '" 的 collection，无法确定 key；改成发全量 items',
+        },
+      ],
+    };
+  }
+  const entry = working.data[op.source];
+  const baseItems = isRecord(entry) && Array.isArray(entry.items) ? entry.items : null;
+  if (baseItems === null) {
+    return {
+      diagnostics: [
+        {
+          code: "E-DATA-BASE",
+          path,
+          message: 'changes 没有全量底（"' + op.source + '" 还没有 items）；先发一次全量 items',
+        },
+      ],
+    };
+  }
+  const applied = applyItemChanges(
+    baseItems,
+    clonePayload(changes, path + "/changes"),
+    field,
+    path + "/changes",
+  );
+  return { items: applied.items, diagnostics: applied.diagnostics };
+}
+
 /**
  * 应用一条 data op：revision 相等 no-op、更小忽略（返回过期诊断）、更大才写。
  * 只改文档数据，不碰结构；写进去的是深拷后的值 / 条目。
+ *
+ * `changes` 先折叠成新的全量 items 再写；折叠不了（没有全量底 / 没有 key 来源）
+ * 时忽略这一条并记 `E-DATA-BASE`，不推进 revision，发送端下次发全量即可恢复。
  */
-function applyDataOp(op: DataOp, path: string, working: WorkingData): ApplyDiagnostic | null {
+function applyDataOp(
+  op: DataOp,
+  path: string,
+  working: WorkingData,
+  index: DocumentIndex,
+): ApplyDiagnostic[] {
   const current = currentRevision(working.data[op.source]);
   if (current !== null) {
     if (op.revision < current) {
-      return {
-        code: "E-DATA-STALE",
-        path,
-        message:
-          'source "' +
-          op.source +
-          '" 的 revision ' +
-          String(op.revision) +
-          " 落后于当前 " +
-          String(current) +
-          "，已忽略",
-      };
+      return [
+        {
+          code: "E-DATA-STALE",
+          path,
+          message:
+            'source "' +
+            op.source +
+            '" 的 revision ' +
+            String(op.revision) +
+            " 落后于当前 " +
+            String(current) +
+            "，已忽略",
+        },
+      ];
     }
     if (op.revision === current) {
-      return null;
+      return [];
     }
   }
-  const entry =
+  let entry: Record<string, unknown>;
+  if (op.changes !== undefined) {
+    const folded = foldChanges(op, path, working, index);
+    if (folded.items === undefined) {
+      return folded.diagnostics;
+    }
+    entry = { revision: op.revision, items: folded.items };
+    if (!working.touched) {
+      working.data = { ...working.data };
+      working.touched = true;
+    }
+    working.data[op.source] = entry;
+    return folded.diagnostics;
+  }
+  entry =
     op.items === undefined
       ? { revision: op.revision, value: clonePayload(op.value, path + "/value") }
       : { revision: op.revision, items: clonePayload(op.items, path + "/items") };
@@ -324,7 +419,7 @@ function applyDataOp(op: DataOp, path: string, working: WorkingData): ApplyDiagn
     working.touched = true;
   }
   working.data[op.source] = entry;
-  return null;
+  return [];
 }
 
 function applySetProps(op: Extract<WireOp, { op: "setProps" }>, index: DocumentIndex): string {
@@ -462,13 +557,7 @@ export function applyBatch(document: Document, batch: OpsBatch): ApplyOpsResult 
           changed.push(applyReplace(op, workingIndex));
           break;
         case "data": {
-          if (op.changes !== undefined) {
-            throw new PayloadFailure(path + "/changes", "changes 还没接；先发全量 value / items");
-          }
-          const stale = applyDataOp(op, path, workingData);
-          if (stale !== null) {
-            diagnostics.push(stale);
-          }
+          diagnostics.push(...applyDataOp(op, path, workingData, workingIndex));
           break;
         }
       }

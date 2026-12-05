@@ -467,19 +467,20 @@ describe("TreeRuntime.applyOps：data 文档层", () => {
     container.remove();
   });
 
-  it("data 的 changes 还没接：整批 E-PAYLOAD，数据不生效", () => {
+  it("changes 没有集合消费者：记 E-DATA-BASE，整批仍成功但数据不生效", () => {
     const { container, runtime } = mount();
 
     const result = runtime.applyOps(
-      batch(1, 2, [{ op: "data", source: "ideas.feed", revision: 1, changes: [{ id: "43" }] }]),
+      batch(1, 2, [
+        { op: "data", source: "ideas.feed", revision: 1, changes: [{ kind: "remove", key: "43" }] },
+      ]),
     );
 
-    expect(result.ok).toBe(false);
-    if (result.ok) return;
-    expect(result.diagnostics.map((diagnostic) => [diagnostic.path, diagnostic.code])).toEqual([
-      ["/ops/0/changes", "E-PAYLOAD"],
+    expect(result.ok).toBe(true);
+    expect(runtime.diagnostics.map((diagnostic) => [diagnostic.path, diagnostic.code])).toEqual([
+      ["/ops/0", "E-DATA-BASE"],
     ]);
-    expect(runtime.document?.version).toBe(1);
+    expect(runtime.document?.version).toBe(2);
     expect(runtime.document?.data).toEqual({});
 
     runtime.dispose();

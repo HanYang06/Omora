@@ -92,11 +92,20 @@
 
 - 同 revision 重复到达幂等；key 在增量里必须稳定。
 - 全量永远可作为增量对不上的兜底。
+- 身份字段由消费这个 source 的集合声明的 `key` 决定（文档里第一个）；条目自带的身份
+  字段与 `change.key` 不一致时以 `change.key` 为准并记诊断。
+- 折叠在**文档层**完成：`data[source]` 永远存全量 `items`，增量只是线上省字节。
+- 坏 change（未知 kind、缺 key、key 不存在、insert 的 key 已存在）只跳过这一条并记
+  `E-PAYLOAD`，列表其余照常。
+- 发送端（Python `PageHandle.data(items=…)`）自动把新列表与上一份快照按 key 比对成
+  `changes`；变化数不少于条目数时仍发全量。
 
 ## 6. 校验与失败隔离
 
 - 条目 schema 不匹配、模板名不存在、key 缺失：只丢这一条，记 `E-TEMPLATE`，列表其余照常。
 - 一条坏条目不能让整个根树失效；坏条目在下一次合法数据到达时恢复。
+- 增量对不上（没有全量底、找不到消费这个 source 的集合）：整条 data op 忽略并记
+  `E-DATA-BASE`，不推进 revision；发送端下一帧发全量即可恢复。
 
 ## 7. 边界
 
@@ -149,7 +158,7 @@ Slot 的 `collection` 原样进 V1 节点，字段同名同义：
 - 已落：schema、Python / TS 形状校验、Python 语义（模板身份）、组合器；V1 挂载期实例化
   （`engine/tree/collection.ts`）、replace 按 key 复用、data op 定向 reconcile
   （`engine/tree/runtime_collections.ts`）；Python 侧 `PageHandle.data` 发 data op
-  （`value` / `items`），整树 / 重连时 `base.data` 带快照。
+  （`value` / `items` / `changes`），整树 / 重连时 `base.data` 带全量快照。
 - 编写端已落：`Collection(source, key, templates)` + `bound(node, prop="item.x")`；
   ideas 的 rail / feed 各用一个 source，条目不再进页面节点（`packages/ideas/omora/ideas.py`）。
 - data op 的运行时 reconcile 是**定向**的：同 key 实例先比内容（order 不参与），内容没变
@@ -160,4 +169,4 @@ Slot 的 `collection` 原样进 V1 节点，字段同名同义：
 - 重排是批量的：`host.reorder(children)` 一次提交全部直接子节点，`DomTreeHost` 用
   LIS 挑出「相对顺序已经对」的元素，只对 LIS 之外的元素 `insertBefore`——末条置顶只移 1 个，
   头部插入 0 次移动，删除 0 次移动（`app/tree/tree_host.ts`）。
-- 未落：`changes` 增量（现在每次发 items 全量，字节仍 O(N)）；嵌套集合、窗口化。
+- 未落：嵌套集合、窗口化；`changes` 已落（发送端按 key 对比上一份快照自动降级）。

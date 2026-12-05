@@ -79,6 +79,7 @@ export type TreeRuntimeDiagnosticCode =
   | "E-TARGET-MISSING" // ops 的目标不在已挂载树里
   | "E-TREE-ORDER" // 同级 order 冲突
   | "E-DATA-STALE" // data revision 落后于当前，已忽略
+  | "E-DATA-BASE" // changes 没有全量底 / 找不到 key 来源，整条已忽略
   | "E-TEMPLATE" // 集合条目 / 模板不合法，条目被跳过
   | "E-ID-DUPLICATE"; // 集合条目 key 重复，只保留第一条
 

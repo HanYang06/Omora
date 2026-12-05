@@ -251,3 +251,72 @@ describe("集合重排：批量提交 + 最小移动（宿主调用数不随集�
     expect(large.diagnostics).toEqual([]);
   });
 });
+/** 一条只带增量的 data op：线上省字节，运行时必须落到跟全量一样的 reconcile。 */
+function changesOp(changes: unknown[], revision = 2): Record<string, unknown> {
+  return { op: "data", source: SOURCE, revision, changes };
+}
+
+describe("data op 的 changes 增量：跟全量落到同一套最小更新", () => {
+  it("update 只改这一条：N=100 与 N=800 只碰同一条实例的子树", () => {
+    const measure = (count: number): HostStep => {
+      const harness: FakeHarness = fakeHarness({ kinds: CARD_KINDS });
+      const runtime = new TreeRuntime({ host: harness.host, renderers: harness.renderers });
+      expect(runtime.mount(documentOf(itemsOf(count))).ok).toBe(true);
+      harness.resetCalls();
+      const result = runtime.applyOps(
+        batch(1, 2, [changesOp([{ kind: "update", key: "k42", item: { title: "条目 42 改" } }])]),
+      );
+      expect(result.ok).toBe(true);
+      const step = stepOf(harness, runtime);
+      runtime.dispose();
+      return step;
+    };
+
+    const small = measure(100);
+    const large = measure(800);
+    expect(small.rendererCalls).toBe(2); // 实例根 + 模板里的标题
+    expect(small.hostCalls).toBe(0);
+    expect(small.reorderCalls).toBe(0);
+    expect(large.rendererCalls).toBe(small.rendererCalls);
+    expect(large.hostCalls).toBe(small.hostCalls);
+    expect(large.reorderCalls).toBe(small.reorderCalls);
+    expect(small.diagnostics).toEqual([]);
+  });
+
+  it("move 末条置顶：只提交一次重排，实例一个不重建", () => {
+    const { harness, runtime } = mountedText(100);
+    const last = itemsOf(100)[99];
+
+    const result = runtime.applyOps(
+      batch(1, 2, [changesOp([{ kind: "move", key: "k99", at: 0 }])]),
+    );
+
+    expect(result.ok).toBe(true);
+    expect(harness.reorderCalls).toHaveLength(1);
+    expect(harness.hostCalls).toEqual([]);
+    expect(harness.rendererCalls).toEqual([]);
+    expect(runtime.diagnostics).toEqual([]);
+    expect(last?.id).toBe("k99");
+    runtime.dispose();
+  });
+
+  it("insert 头部一条：只挂 1 个实例，其余不动", () => {
+    const { harness, runtime } = mountedText(100);
+
+    const result = runtime.applyOps(
+      batch(1, 2, [
+        changesOp([
+          { kind: "insert", key: "fresh", at: 0, item: { template: "item", title: "新" } },
+        ]),
+      ]),
+    );
+
+    expect(result.ok).toBe(true);
+    expect(harness.rendererCalls).toHaveLength(1);
+    expect(harness.hostCalls).toHaveLength(1);
+    // 新实例先挂再排，重排最多两次（跟全量插入同一条路径）。
+    expect(harness.reorderCalls.length).toBeLessThanOrEqual(2);
+    expect(runtime.diagnostics).toEqual([]);
+    runtime.dispose();
+  });
+});

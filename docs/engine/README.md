@@ -22,9 +22,11 @@ V1 引擎是一个 **V1 树文档运行时**：
 - **异步变化**：`ui.changed` 推同一套 ops / 整树；首帧 / 重连走 `ui.tree` 全量。
 - **持久化**：引擎不落盘；构建产物是唯一的静态快照。
 
-数据（`document.data`）目前只有 TS **文档层**：`data` op 能按 revision 写
-`data[source]`，collection / bind 的消费语义还没接产线；运行期 ops 的`data` /
-`replace` 形状已经定义、应用端已实现，但 Python 的 `tree_event` 还没发它们。
+数据（`document.data`）是一条完整产线：Python 的 `PageHandle.data` 发 `data` op
+（`value` / `items`，条目列表跟上一份快照按 key 比过、只发 `changes` 增量），
+TS 文档层按集合声明的 `key` 折叠成全量 `items`，运行时按 key 定向 reconcile；
+整树 / 重连时 `base.data` 带全量快照。`replace` 形状与应用端已实现，`tree_event`
+差分仍只发 `setProps` / `mount` / `unmount`。
 
 ## 2. 文档地图
 
@@ -70,7 +72,7 @@ V1 引擎是一个 **V1 树文档运行时**：
 
 ## 4. 实现状态（与代码的差距）
 
-**已落**（2026-11-22）：
+**已落**（2026-12-05）：
 
 - `dendro.tree/1` 契约、schema、Python / TS 校验、跨语言示例；
 - 构建期 compose 与门禁：真实四页 → `dist/tree/`，kind 存在性、chain / id / order / pages 校验；
@@ -83,6 +85,9 @@ V1 引擎是一个 **V1 树文档运行时**：
 - 事件复杂度计量与棘轮：`sdk/tree_meter.py`（build / compose / walk 三阶段计数）+
   `packages/ui/tests/test_complexity.py`；
 - `PageHandle.data` 发 `data` op（`value` / `items`，revision 按 source 递增），整树 / 重连时 `base.data` 带快照；
+- `changes` 增量：SDK 按 key 对比上一份快照、只发 insert / update / remove / move，
+  文档层折叠成全量 items；没有全量底记 `E-DATA-BASE` 并整条忽略；
+- 节点 `css` 字段（只收声明块、≤ 4096 字符）按内容 hash 注入作用域规则（ADR-0006）；
 - collection 编写端（`Collection` + `bound()`）与 per-item 事件身份（payload `item`）；
   ideas 的 rail / feed 改走 collection + data，页面树与条目数无关；
 - 旧 Slot 路径、`dendro.ui/1` 契约、Slot 测试与构建脚本全部删除。
@@ -90,7 +95,7 @@ V1 引擎是一个 **V1 树文档运行时**：
 **还没落**：
 
 - Python 发射端仍按“改完重建整页 → 差分”出 ops，没有脏节点产线（ADR-0005 后置）；
-- `changes` 增量（现在整批 `E-PAYLOAD`，items 全量仍 O(N)）、嵌套集合、窗口化之上的数据消费；
+- 嵌套集合、窗口化之上的数据消费；
 - 树内规则（`reactions`）、权限 / 审计接 V1、远程 / 运行后来源；
 - per-kind `settings` schema、`on` / `bind` 引用校验（现在只查 kind 存在性）；
 

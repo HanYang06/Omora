@@ -4,6 +4,10 @@
 
 ## 2026-12-05
 
+- **`changes` 增量**：`data` op 的 `changes`（insert / update / remove / move）在文档层按消费该 source 的集合声明的 `key` 折叠成全量 `items`；坏 change 只跳过自己，没有全量底记 `E-DATA-BASE` 并整条忽略（#160）。
+- **发送端自动降级**：`PageHandle.data(items=…)` 与上一份快照按 key 比对（move 按模拟后的下标发），变化少时只发 `changes`；快照始终存全量，整树 / 重连不受影响。ideas 的置顶现在只发一条 move。
+- **跨语言 fixture**：`tree-ops.json` 加第六条 op（data + changes），Python / TS 两侧共同钉住形状。
+- **文档纠偏**：README / collection / tree-ops / tree-runtime / runtime-semantics / v1-tree / capabilities 的「changes 未接」改口；TODO 删掉已完成的节点 css 与 data / collection 两条。
 - **节点 css 字段**：`dendro.tree/1` 加可选 `css`（只收声明块，≤ 4096 字符，拒绝花括号 / at-rule / `url()`）；SDK 用 `styled()` 挂声明；渲染器按内容 hash 注入作用域规则、按引用计数装卸；Python / TS 同一诊断码 `E-TREE-CSS`。ideas 详情的长标题用它防撑破（#183，ADR-0006）。
 
 ## 2026-11-22

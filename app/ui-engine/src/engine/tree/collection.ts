@@ -138,3 +138,168 @@ export function expandCollection(
   });
   return { nodes, diagnostics };
 }
+/** 增量里的坏 change 只报这一种码；整批仍可继续。 */
+export interface ItemChangeDiagnostic {
+  readonly code: "E-PAYLOAD";
+  readonly path: string;
+  readonly message: string;
+}
+
+/** 增量应用结果：条目列表已更新；坏 change 只记诊断、跳过自己，其余照常。 */
+export interface ItemChangeResult {
+  readonly items: Record<string, unknown>[];
+  readonly diagnostics: ItemChangeDiagnostic[];
+}
+
+function itemKeyOf(item: unknown, field: string): string | undefined {
+  if (!isRecord(item)) {
+    return undefined;
+  }
+  const value = item[field];
+  return isText(value) ? value : undefined;
+}
+
+/** 身份字段始终以 change.key 为准：条目自带的同名键只用于报告不一致。 */
+function findItem(items: readonly unknown[], field: string, key: string): number {
+  return items.findIndex((item) => itemKeyOf(item, field) === key);
+}
+
+function displayValue(value: unknown): string {
+  if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
+    return String(value);
+  }
+  return JSON.stringify(value) ?? "（无法序列化的值）";
+}
+
+function applyChange(
+  items: Record<string, unknown>[],
+  raw: unknown,
+  position: number,
+  field: string,
+  path: string,
+  diagnostics: ItemChangeDiagnostic[],
+): void {
+  const fail = (message: string): void => {
+    diagnostics.push({ code: "E-PAYLOAD", path: path + "/" + String(position), message });
+  };
+  if (!isRecord(raw)) {
+    fail("第 " + String(position) + " 条 change 不是对象，已跳过");
+    return;
+  }
+  const key = isText(raw.key) ? raw.key : undefined;
+  if (key === undefined) {
+    fail("第 " + String(position) + " 条 change 缺少非空字符串 key，已跳过");
+    return;
+  }
+  switch (raw.kind) {
+    case "insert": {
+      if (findItem(items, field, key) !== -1) {
+        fail("insert 的 key「" + key + "」已存在，已跳过");
+        return;
+      }
+      const item = raw.item;
+      if (!isRecord(item)) {
+        fail("insert「" + key + "」的 item 必须是对象，已跳过");
+        return;
+      }
+      const carried = item[field];
+      if (carried !== undefined && carried !== key) {
+        fail(
+          "insert 条目自带 key「" +
+            displayValue(carried) +
+            "」与 change.key 不一致，以 change.key 为准",
+        );
+      }
+      let at = items.length;
+      if (raw.at !== undefined) {
+        if (isNonNegativeInt(raw.at)) {
+          at = Math.min(raw.at, items.length);
+        } else {
+          fail("insert「" + key + "」的 at 必须是非负整数，已追加到末尾");
+        }
+      }
+      items.splice(at, 0, { ...item, [field]: key });
+      return;
+    }
+    case "update": {
+      const at = findItem(items, field, key);
+      if (at === -1) {
+        fail("update 的 key「" + key + "」不存在，已跳过");
+        return;
+      }
+      const patch = raw.item;
+      if (!isRecord(patch)) {
+        fail("update「" + key + "」的 item 必须是对象，已跳过");
+        return;
+      }
+      const carried = patch[field];
+      if (carried !== undefined && carried !== key) {
+        fail("update「" + key + "」的 item 自带 key 与 change.key 不一致，以 change.key 为准");
+      }
+      const current = items[at];
+      const merged: Record<string, unknown> = isRecord(current)
+        ? { ...current, ...patch }
+        : { ...patch };
+      merged[field] = key;
+      items[at] = merged;
+      return;
+    }
+    case "remove": {
+      const at = findItem(items, field, key);
+      if (at === -1) {
+        fail("remove 的 key「" + key + "」不存在，已跳过");
+        return;
+      }
+      items.splice(at, 1);
+      return;
+    }
+    case "move": {
+      const from = findItem(items, field, key);
+      if (from === -1) {
+        fail("move 的 key「" + key + "」不存在，已跳过");
+        return;
+      }
+      if (!isNonNegativeInt(raw.at)) {
+        fail("move「" + key + "」的 at 必须是非负整数，已保持原位");
+        return;
+      }
+      const [moved] = items.splice(from, 1);
+      if (moved === undefined) {
+        fail("move「" + key + "」定位失败，已保持原位");
+        return;
+      }
+      items.splice(Math.min(raw.at, items.length), 0, moved);
+      return;
+    }
+    default:
+      fail("第 " + String(position) + " 条 change 的 kind 未知，已跳过");
+  }
+}
+
+function isNonNegativeInt(value: unknown): value is number {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0;
+}
+
+/**
+ * 在已有条目上应用一批增量，返回新的条目列表。
+ *
+ * 坏 change 只记诊断并跳过（不丢条目、不动无关条目）；应用后的终态必须等于
+ * 「用最终条目全量重新实例化」。身份字段由集合声明的 `key` 决定，条目自带的身份
+ * 字段与 `change.key` 不一致时以 `change.key` 为准并记诊断。
+ */
+export function applyItemChanges(
+  items: readonly unknown[],
+  changes: readonly unknown[],
+  field: string,
+  path: string,
+): ItemChangeResult {
+  const diagnostics: ItemChangeDiagnostic[] = [];
+  const working: Record<string, unknown>[] = [];
+  for (const item of items) {
+    working.push(isRecord(item) ? { ...item } : {});
+  }
+  changes.forEach((change, position) => {
+    applyChange(working, change, position, field, path, diagnostics);
+  });
+  return { items: working, diagnostics };
+}
