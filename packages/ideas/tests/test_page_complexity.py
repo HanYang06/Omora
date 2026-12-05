@@ -16,7 +16,7 @@ from omora.sdk.tree_meter import measuring
 from omora.store import StorePlugin
 from omora.ui import UiPlugin
 
-FIELDS = {"title": "text", "archived": "bool", "pinned": "bool", "media": "text?"}
+FIELDS = {"title": "text", "archived": "bool", "pinned": "bool", "media": "text?", "tags": "json?"}
 
 
 def _kernel(tmp_path: Path) -> Kernel:

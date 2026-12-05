@@ -4,6 +4,8 @@
 
 ## 2026-12-05
 
+- **灵感标签**：ideas 加 `tags`，详情里加 / 删标签；首页多一行标签筛选（点一下筛、再点一下撤），标签进卡片 meta，搜索能命中标签（Idea 闭环第一段）。
+- **store `json` 字段**：list / dict 存成 JSON 文本、读回原形；`searchable` 接受 `json`，按序列化文本做子串匹配。
 - **SDK 收口**：删除未接线的 `omora.scope/1` / `omora.page/1` 栈（Python `authoring/`、TS `src/sdk/`、`schema/sdk/` 及 6 个测试文件，约 2400 行），明确 `omora.sdk.ui` + `tree_build` 是唯一 authoring 面（ADR-0008）；新增 [authoring](design/authoring.md) 写清两种更新方式、列表选型、事件载荷与数据源。
 - **build 页的 `set` 不再静默**：build 回调页上 `handle.set` 传的树会被忽略（第一次记 `ui.page.set-ignored`），ideas 的异步刷新改用 `refresh()`；`page_tree` 会先跑 rebuild 钩子，构建期工具能取到只有钩子的页面。
 - **kind settings 契约**：从 `omora.sdk.ui` / `controls` 的 Node 子类生成 `schema/tree/kinds.json` 与 Python / TS 只读表（`scripts/kind_schema.py`，CI `--check` 拦漂移）；构建期与运行时查 settings 的键与 JSON 类型、查 `bind` 只能出现在模板里，只出 `W-TREE-SETTING` / `W-TREE-BIND`，不挡构建（#161，ADR-0007）。

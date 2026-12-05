@@ -112,6 +112,14 @@ def kind(record: Any, media: Any) -> str | None:
     return "视频" if str(info.get("mime", "")).startswith("video/") else "语音"
 
 
+def tags_of(record: Any) -> list[str]:
+    """一条记录的标签；旧数据没有这个字段或不是列表时当空。"""
+    raw = getattr(record, "tags", None)
+    if not isinstance(raw, list):
+        return []
+    return [tag for tag in raw if isinstance(tag, str) and tag.strip()]
+
+
 def meta(record: Any, media: Any) -> str:
     parts = [when(record.created_at)]
     if record.pinned:
@@ -119,6 +127,9 @@ def meta(record: Any, media: Any) -> str:
     label = kind(record, media)
     if label is not None:
         parts.append(label)
+    tags = tags_of(record)
+    if tags:
+        parts.append("、".join(tags))
     return " · ".join(parts)
 
 

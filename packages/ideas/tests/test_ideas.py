@@ -524,3 +524,77 @@ def test_archived_ideas_drop_out_of_the_results(tmp_path: Path) -> None:
     _click_button(ui, "归档")
 
     assert _titles(_main(_submit(ui, "牛奶")), "result") == ["买牛奶"]
+
+
+def _tag_input(view: dict[str, Any]) -> dict[str, Any]:
+    for node in _nodes(_main(view), "input"):
+        if node["props"].get("placeholder") == "加标签…":
+            return node
+    raise AssertionError("详情里没有加标签输入框")
+
+
+def _tag_chips(view: dict[str, Any]) -> list[str]:
+    return [text for text in _chips(view) if text.startswith("×")]
+
+
+def test_a_tag_can_be_added_and_removed_from_the_detail(tmp_path: Path) -> None:
+    kernel = _kernel(tmp_path)
+    ui = kernel.resolve("ui")
+    _capture_text(ui, "买牛奶")
+    _open_rail(ui, "买牛奶")
+
+    detail = _fire(ui, _tag_input(_tree_view(ui))["events"]["submit"], {"value": "生活"})
+    assert _tag_chips(detail) == ["×生活"]
+
+    home = _click_button(ui, "← 返回")
+    assert "生活" in _chips(home)
+
+    _open_rail(ui, "买牛奶")
+    removed = _fire(ui, _chips(_tree_view(ui))["×生活"]["events"]["click"])
+    assert _tag_chips(removed) == []
+    assert "生活" not in _chips(_click_button(ui, "← 返回"))
+
+
+def test_a_tag_chip_filters_the_feed_and_toggles_off(tmp_path: Path) -> None:
+    kernel = _kernel(tmp_path)
+    ui = kernel.resolve("ui")
+    _capture_text(ui, "买牛奶")
+    _capture_text(ui, "写周报")
+    _open_rail(ui, "买牛奶")
+    _fire(ui, _tag_input(_tree_view(ui))["events"]["submit"], {"value": "生活"})
+
+    home = _click_button(ui, "← 返回")
+    assert _cards(home) == ["写周报", "买牛奶"]
+
+    filtered = _click_chip(ui, "生活")
+    assert _cards(filtered) == ["买牛奶"]
+    assert "生活" in _active_chips(filtered)
+
+    again = _click_chip(ui, "生活")
+    assert _cards(again) == ["写周报", "买牛奶"]
+
+
+def test_search_matches_a_tag(tmp_path: Path) -> None:
+    kernel = _kernel(tmp_path)
+    ui = kernel.resolve("ui")
+    _capture_text(ui, "买牛奶")
+    _open_rail(ui, "买牛奶")
+    _fire(ui, _tag_input(_tree_view(ui))["events"]["submit"], {"value": "生活"})
+    _click_button(ui, "← 返回")
+
+    results = _submit(ui, "生活")
+
+    assert [node["props"]["title"] for node in _nodes(_main(results), "result")] == ["买牛奶"]
+
+
+def test_the_tag_row_is_capped_before_wrap_layout_exists(tmp_path: Path) -> None:
+    kernel = _kernel(tmp_path)
+    ui = kernel.resolve("ui")
+    _capture_text(ui, "买牛奶")
+    _open_rail(ui, "买牛奶")
+    for index in range(10):
+        _fire(ui, _tag_input(_tree_view(ui))["events"]["submit"], {"value": f"标签{index}"})
+
+    home = _click_button(ui, "← 返回")
+
+    assert len(_chips(home)) - 4 == 8
