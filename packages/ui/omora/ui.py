@@ -23,6 +23,7 @@ from omora.sdk.tree_diff import diff_documents, needs_full
 from omora.sdk.tree_ops import UNSET, DataOp, op_wire, serialize_ops
 from omora.sdk.ui import Page
 
+from ._changes import changes_between
 from ._handle import PageHandle
 
 Builder = Callable[[], Page]
@@ -66,6 +67,24 @@ class _Page:
         self.data: dict[str, Any] = {}
         # 每个 source 各涨各的 revision；客户端用它做幂等与过期判定。
         self.revisions: dict[str, int] = {}
+
+
+def _find_collection_key(node: object, source: str) -> str | None:
+    """按文档顺序找第一个消费 source 的集合节点，返回它的 key 字段。"""
+    if not isinstance(node, Mapping):
+        return None
+    collection = node.get("collection")
+    if isinstance(collection, Mapping) and collection.get("source") == source:
+        key = collection.get("key")
+        if isinstance(key, str) and key.strip() != "":
+            return key
+    layout = node.get("layout")
+    if isinstance(layout, Sequence) and not isinstance(layout, (str, bytes)):
+        for child in layout:
+            found = _find_collection_key(child, source)
+            if found is not None:
+                return found
+    return None
 
 
 class Ui:
@@ -143,17 +162,21 @@ class Ui:
         if items is not None and value is not UNSET:
             raise ValueError("data 必须且只能有 value / items 之一")
         revision = entry.revisions.get(source, 0) + 1
-        op = (
-            DataOp(source=source, revision=revision, items=items)
-            if items is not None
-            else DataOp(source=source, revision=revision, value=value)
-        )
+        op: DataOp
+        if items is None:
+            op = DataOp(source=source, revision=revision, value=value)
+            entry.data[source] = {"revision": revision, "value": op.value}
+        else:
+            full = DataOp(source=source, revision=revision, items=items)
+            changes = self._changes_for(entry, source, list(full.items or ()))
+            op = (
+                full
+                if changes is None
+                else DataOp(source=source, revision=revision, changes=changes)
+            )
+            # 快照始终存全量：整树 / 重连只带快照，增量只是线上省字节。
+            entry.data[source] = {"revision": revision, "items": list(full.items or ())}
         entry.revisions[source] = revision
-        entry.data[source] = (
-            {"revision": revision, "items": list(op.items)}
-            if op.items is not None
-            else {"revision": revision, "value": op.value}
-        )
         if self._active is not None and name != self._active:
             return
         if self._in_event or self._pushing:
@@ -174,6 +197,28 @@ class Ui:
             CHANGED_TOPIC,
             serialize_ops([op], document=self._tree_version, base=base, seq=self._tree_seq),
         )
+
+    def _changes_for(
+        self, entry: _Page, source: str, items: Sequence[Mapping[str, Any]]
+    ) -> list[dict[str, Any]] | None:
+        """上一份快照 → 新条目列表的增量；没有快照 / 没有 key 时返回 None 发全量。"""
+        previous = entry.data.get(source)
+        if not isinstance(previous, Mapping):
+            return None
+        old = previous.get("items")
+        if not isinstance(old, list):
+            return None
+        key = self._collection_key(source)
+        if key is None:
+            return None
+        return changes_between(old, items, key)
+
+    def _collection_key(self, source: str) -> str | None:
+        """当前文档里消费这个 source 的集合声明的身份字段；没有就 None。"""
+        document = self._tree_document
+        if document is None:
+            return None
+        return _find_collection_key(document.get("root"), source)
 
     def bind_rebuild(self, name: str, builder: Builder) -> None:
         self._entry(name).rebuild = builder

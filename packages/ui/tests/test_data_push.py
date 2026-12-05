@@ -13,7 +13,7 @@ import pytest
 
 from omora.core.context import Context
 from omora.core.kernel import Kernel
-from omora.sdk.ui import Button, Column, Page, Text
+from omora.sdk.ui import Button, Collection, Column, Page, Text
 from omora.ui import PageHandle, Ui, UiPlugin
 
 ITEM = {"id": "a", "title": "甲"}
@@ -177,3 +177,50 @@ def test_data_for_inactive_page_waits_for_next_tree(
     assert ui.tree("b")["base"]["data"] == {
         "ideas.feed": {"revision": 1, "items": [ITEM]},
     }
+
+
+def _collection_page() -> Page:
+    """一页带集合槽：身份字段由 Collection 声明，data 降级要靠它。"""
+    return Page(content=Column(Collection("ideas.feed", "id", {"item": Text("占位")})))
+
+
+def test_items_are_diffed_into_changes_on_the_wire(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """第二次交同一批条目：线上只发改动的那一条，快照仍是全量。"""
+    ui, plugin, frames = _mounted(monkeypatch, _collection_page)
+    assert plugin.handle is not None
+    first = [ITEM, {"id": "b", "title": "乙"}]
+    second = [{**ITEM, "title": "甲改"}, {"id": "b", "title": "乙"}]
+
+    plugin.handle.data("ideas.feed", items=first)
+    plugin.handle.data("ideas.feed", items=second)
+
+    assert frames[0]["ops"][0] == {
+        "op": "data",
+        "source": "ideas.feed",
+        "revision": 1,
+        "items": first,
+    }
+    assert frames[1]["ops"][0] == {
+        "op": "data",
+        "source": "ideas.feed",
+        "revision": 2,
+        "changes": [{"kind": "update", "key": "a", "item": second[0]}],
+    }
+    # 重连 / 整树只带快照：增量不能把快照变小。
+    assert ui.tree()["base"]["data"]["ideas.feed"]["items"] == second
+
+
+def test_reordering_the_list_sends_a_move_not_a_full_resend(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """置顶是顺序变化：只发 move，条目一个不重发。"""
+    _ui, plugin, frames = _mounted(monkeypatch, _collection_page)
+    assert plugin.handle is not None
+    first = [ITEM, {"id": "b", "title": "乙"}]
+
+    plugin.handle.data("ideas.feed", items=first)
+    plugin.handle.data("ideas.feed", items=[first[1], first[0]])
+
+    assert frames[1]["ops"][0]["changes"] == [{"kind": "move", "key": "b", "at": 0}]
