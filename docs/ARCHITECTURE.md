@@ -162,8 +162,8 @@ base + 局部树），TS 用 `link/tree_compose` compose 成唯一文档后挂�
 - 唯一原语是树节点：固定 `id` / `chain` / `order`，一个 kind 一种实现。
 - 结构在构建期 compose（`scripts/static_tree.py` → `dist/tree/`），运行时只 mount / patch。
 - `ui.tree_event` 当前产线只发 `setProps` / `mount` / `unmount`；表达不了的变化回整树。
-- 页面仍由插件用 `omora.sdk.ui` 的 Page / Node 写，经 `tree_build` 桥升成 V1 树；
-  插件直接产 V1 节点是后续的事。
+- 页面由插件用 `omora.sdk.ui` 的 Page / Node 写，经 `tree_build` 编译成 V1 树；
+  这是长期 authoring 面（[ADR-0008](decisions/0008-retire-scope-page.md)），插件不手写 V1 节点。
 - 权限 / 审计 / 回源规则不在引擎：V1 引擎不认识 `grant` / `settings.open`；
   宿主策略还没接（见 [runtime-semantics](engine/runtime-semantics.md) §3）。
 - 运行后来源、远程来源、树内规则（`reactions`）未接。
@@ -225,15 +225,15 @@ base + 局部树），TS 用 `link/tree_compose` compose 成唯一文档后挂�
 
 ## 10. 代码在哪
 
-| 位置             | 是什么                                                           | 语言    |
-| ---------------- | ---------------------------------------------------------------- | ------- |
-| `app/core/`      | 内核：插件宿主（四个词）；package `omora-core`                   | Python  |
-| `app/sdk/`       | 插件 API（SDK）：Context / Plugin / UI 节点 / 协议；`omora-sdk`  | Python  |
-| `packages/`      | 系统插件：`omora-plugin-*`，uv workspace 的 member               | Python  |
-| `app/ui-engine/` | 渲染引擎 + 桌面壳；V1 树契约见 `docs/engine/README.md`           | TS / JS |
-| 运行后插件目录   | 单独装、可卸的插件                                               | 待定    |
-| `schema/`        | 机器可读契约：`dendro.tree/1` / `omora.scope/1` / `omora.page/1` | JSON    |
-| `docs/`          | 事实来源，架构文档在这里                                         | —       |
+| 位置             | 是什么                                                          | 语言    |
+| ---------------- | --------------------------------------------------------------- | ------- |
+| `app/core/`      | 内核：插件宿主（四个词）；package `omora-core`                  | Python  |
+| `app/sdk/`       | 插件 API（SDK）：Context / Plugin / UI 节点 / 协议；`omora-sdk` | Python  |
+| `packages/`      | 系统插件：`omora-plugin-*`，uv workspace 的 member              | Python  |
+| `app/ui-engine/` | 渲染引擎 + 桌面壳；V1 树契约见 `docs/engine/README.md`          | TS / JS |
+| 运行后插件目录   | 单独装、可卸的插件                                              | 待定    |
+| `schema/`        | 机器可读契约：`dendro.tree/1` / kind settings                   | JSON    |
+| `docs/`          | 事实来源，架构文档在这里                                        | —       |
 
 ## 11. 落地顺序
 

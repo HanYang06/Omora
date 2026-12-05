@@ -22,7 +22,6 @@ app/ui-engine/src/
   app/        入口 / 连接 / 日志 / 设备上报 / V1 宿主与渲染适配 / 预览
   build/      Vite 插件：构建期 compose 与 /tree/ 产物（dev 与 build）
   platform/   media / capture / search 等宿主工具
-  sdk/        omora.scope/1 与 omora.page/1 的 TS 契约
   generated/  static-tree.json、keys.ts（生成物）
   styles/     CSS
 ```
@@ -40,10 +39,10 @@ app/ui-engine/src/
 | `engine/tree/` | contract                                   | DOM、components、link、app（link 是上游）       |
 | `components/`  | contract、renderer 类型、platform 只读工具 | engine、link、app、DOM 状态（只在 create 里用） |
 | `renderer/`    | contract                                   | engine、link、components、app                   |
-| `sdk/`         | 独立（scope / page 契约）                  | 引擎内部                                        |
-| `app/`         | 全部（组合根）                             | 被下层反向 import                               |
-| `build/`       | contract、link、components                 | app、engine、platform；被运行时 import          |
-| `platform/`    | contract、platform 内部                    | renderer、components、engine、link、app、build  |
+
+| `app/` | 全部（组合根） | 被下层反向 import |
+| `build/` | contract、link、components | app、engine、platform；被运行时 import |
+| `platform/` | contract、platform 内部 | renderer、components、engine、link、app、build |
 
 ## 3. 已知边界
 
@@ -57,7 +56,9 @@ app/ui-engine/src/
 - Slot 的 `engine/document` / `updates` / `collections` / `host`、`link` 编译器、
   `build` 启动骨架、`renderer` 的 Slot 桥与 Slot 注册表已删除；
 - 删除过程与旧分层记录见 [migration.md](migration.md) 与 [changelog](../changelog.md)；
-- 旧文档（contract / addressing / structure / composition / updates / runtime）保留为历史设计。
+- 旧文档（contract / addressing / structure / composition / updates / runtime）保留为历史设计；
+- `sdk/`（`omora.scope/1` / `omora.page/1` 的 TS 契约）与 Python `authoring/` 未接线，
+  已删除，见 [ADR-0008](../decisions/0008-retire-scope-page.md)。
 
 ## 5. 非目标
 
