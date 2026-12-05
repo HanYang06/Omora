@@ -88,6 +88,8 @@ TS 文档层按集合声明的 `key` 折叠成全量 `items`，运行时按 key 
 - `changes` 增量：SDK 按 key 对比上一份快照、只发 insert / update / remove / move，
   文档层折叠成全量 items；没有全量底记 `E-DATA-BASE` 并整条忽略；
 - 节点 `css` 字段（只收声明块、≤ 4096 字符）按内容 hash 注入作用域规则（ADR-0006）；
+- kind settings 契约：从 Python 节点类生成 `schema/tree/kinds.json` 与两侧只读表，
+  构建期 / 运行时查键与 JSON 类型、查 `bind` 位置，只出 warning（ADR-0007）；
 - collection 编写端（`Collection` + `bound()`）与 per-item 事件身份（payload `item`）；
   ideas 的 rail / feed 改走 collection + data，页面树与条目数无关；
 - 旧 Slot 路径、`dendro.ui/1` 契约、Slot 测试与构建脚本全部删除。
@@ -97,7 +99,7 @@ TS 文档层按集合声明的 `key` 折叠成全量 `items`，运行时按 key 
 - Python 发射端仍按“改完重建整页 → 差分”出 ops，没有脏节点产线（ADR-0005 后置）；
 - 嵌套集合、窗口化之上的数据消费；
 - 树内规则（`reactions`）、权限 / 审计接 V1、远程 / 运行后来源；
-- per-kind `settings` schema、`on` / `bind` 引用校验（现在只查 kind 存在性）；
+- 生成的 TS 类型接进渲染器、绑定值的运行时类型检查（现在只查构建期能看到的键与类型）；
 
 ## 5. 术语
 

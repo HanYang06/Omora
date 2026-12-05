@@ -6,7 +6,7 @@
 
 ## Now
 
-- [ ] **V1 类型检查后半** — owner: engine — next: per-kind `settings` schema、`on` / `bind` 引用、warning 码；现在只查 kind 存在性。
+- [ ] **绑定值的运行时类型检查** — owner: engine — next: collection 实例化时按 kind 契约查 `bind` 出来的值；数据是动态的，只有这里能拦到真错。
 
 ## Next
 
