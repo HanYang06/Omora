@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+import pytest
+
 from omora.sdk.tree_check import TreeWarning, check_tree
 
 
@@ -98,3 +100,47 @@ def test_template_bind_to_unknown_setting_is_reported() -> None:
             message='kind "text" 不认识要绑定的 settings.toon',
         )
     ]
+
+
+@pytest.mark.parametrize(
+    ("value", "described"),
+    [
+        (None, "null"),
+        (True, "boolean"),
+        (1.5, "number"),
+        (["x"], "array"),
+        ({"x": 1}, "object"),
+    ],
+)
+def test_wrong_value_types_are_described(value: object, described: str) -> None:
+    root = node("text", settings={"text": value})
+
+    assert check_tree(document(root)) == [
+        TreeWarning(
+            code="W-TREE-SETTING",
+            path="root/settings/text",
+            message=f'kind "text" 的 settings.text 要 string，拿到 {described}',
+        )
+    ]
+
+
+def test_number_settings_accept_int_and_float() -> None:
+    root = node("slider", settings={"value": 1, "min": 0.5, "step": 1})
+
+    assert check_tree(document(root)) == []
+
+
+def test_boolean_is_not_an_integer() -> None:
+    root = node("textarea", settings={"rows": True})
+
+    assert check_tree(document(root)) == [
+        TreeWarning(
+            code="W-TREE-SETTING",
+            path="root/settings/rows",
+            message='kind "textarea" 的 settings.rows 要 integer，拿到 boolean',
+        )
+    ]
+
+
+def test_a_document_without_a_node_root_is_ignored() -> None:
+    assert check_tree({"root": "nope"}) == []

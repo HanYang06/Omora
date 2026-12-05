@@ -34,8 +34,6 @@ class TreeWarning:
 
 
 def _type_ok(expected: str, value: object) -> bool:
-    if expected == "any":
-        return True
     if expected == "string":
         return isinstance(value, str)
     if expected == "boolean":
