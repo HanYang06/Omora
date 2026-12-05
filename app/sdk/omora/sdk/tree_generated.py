@@ -60,6 +60,7 @@ class Node:
     collection: Collection | None = None
     i18n: Mapping[str, str] = field(default_factory=dict)
     a11y: A11y | None = None
+    css: str | None = None
 
 
 @dataclass(frozen=True)

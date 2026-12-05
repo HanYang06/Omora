@@ -91,6 +91,8 @@ def _render(path: tuple[str | int, ...], *, pad: bool = False) -> str:
 
 
 def _shape_code(path: tuple[str | int, ...], error: ValidationError) -> str:
+    if path and path[-1] == "css":
+        return "E-TREE-CSS"
     if error.validator == "pattern":
         if error.validator_value == ID_PATTERN:
             return "E-TREE-ID"
@@ -212,6 +214,7 @@ def _walk_node(
         title=record.get("title"),
         slot=_placement(record["slot"]) if "slot" in record else None,
         collection=collection,
+        css=record.get("css"),
     )
 
 

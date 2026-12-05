@@ -15,6 +15,7 @@ from datetime import timedelta
 from typing import Any
 
 from omora.sdk import Context
+from omora.sdk.node_css import styled
 from omora.sdk.ui import (
     Button,
     Chip,
@@ -300,7 +301,8 @@ class IdeasPlugin:
                     Button("← 返回", variant="ghost", on_click=back),
                     Text(when(record.created_at, now()), kind="muted"),
                 ),
-                Text(record.title, kind="title"),
+                # 长标题不许撑破列宽：这是 css 字段的第一个真实用法（见 #183）。
+                styled(Text(record.title, kind="title"), "overflow-wrap: anywhere"),
             ]
             player = _views.player(record, media, video_service())
             if player is not None:
