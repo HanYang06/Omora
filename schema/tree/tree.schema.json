@@ -120,6 +120,14 @@
         },
         "a11y": {
           "$ref": "#/$defs/a11y"
+        },
+        "css": {
+          "type": "string",
+          "maxLength": 4096,
+          "description": "该节点元素的声明块：只允许声明，不允许选择器 / 伪类 / at-rule / url()。渲染器按内容 hash 注入一条作用域规则。",
+          "not": {
+            "pattern": "[{}@]|url\\("
+          }
         }
       }
     },

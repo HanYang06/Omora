@@ -25,7 +25,7 @@ import { TREE_SCHEMA, TREE_SCHEMA_ID } from "./tree_generated";
 export type TreeShape = "document" | "partial" | "node";
 
 export type TreeDiagnosticCode =
-  "E-TREE-ID" | "E-TREE-CHAIN" | "E-TREE-MOUNT" | "E-TREE-ROOT" | "E-TREE-PAYLOAD";
+  "E-TREE-ID" | "E-TREE-CHAIN" | "E-TREE-MOUNT" | "E-TREE-ROOT" | "E-TREE-PAYLOAD" | "E-TREE-CSS";
 
 /** 一条 shape 诊断；path 是出错实例的 JSON Pointer（根为 `""`）。 */
 export interface TreeDiagnostic {
@@ -56,6 +56,9 @@ const VALIDATORS: Record<TreeShape, ValidateFunction> = {
 };
 
 function codeOf(error: ErrorObject): TreeDiagnosticCode {
+  if (error.instancePath.endsWith("/css")) {
+    return "E-TREE-CSS";
+  }
   if (error.keyword === "pattern") {
     if (error.schemaPath.includes("/$defs/id/")) {
       return "E-TREE-ID";

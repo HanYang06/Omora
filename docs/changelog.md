@@ -2,6 +2,10 @@
 
 > 只记已经完成、可验证的变化。方向在 [路线图](roadmap.md)，未完成在 [TODO](todo.md)。
 
+## 2026-12-05
+
+- **节点 css 字段**：`dendro.tree/1` 加可选 `css`（只收声明块，≤ 4096 字符，拒绝花括号 / at-rule / `url()`）；SDK 用 `styled()` 挂声明；渲染器按内容 hash 注入作用域规则、按引用计数装卸；Python / TS 同一诊断码 `E-TREE-CSS`。ideas 详情的长标题用它防撑破（#183，ADR-0006）。
+
 ## 2026-11-22
 
 - **ADR 移出引擎目录**：`docs/engine/decisions/` → `docs/decisions/`（跨模块决定不该挂在某个子系统下）；新增 `docs/decisions/README.md`（何时写、状态、编号、谁拍板），`decision-process` 与全部链接同步。

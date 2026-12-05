@@ -29,6 +29,7 @@ import { treeKinds } from "../../components/tree_kinds";
 import type { Kind, KindRegistry, Node as LegacyNode, RenderContext } from "../../renderer/types";
 import IntlMessageFormat from "intl-messageformat";
 import { DomTreeHost } from "./tree_host";
+import { attachNodeCss, detachNodeCss } from "./node_css";
 
 const DEFAULT_LOCALE = "zh-CN";
 
@@ -223,6 +224,8 @@ export function createTreeKindRenderer(kind: Kind, context: RenderContext): Node
   let childHost: DomTreeHost | null = null;
   let snapshot: DocumentSnapshot = { data: {}, messages: {}, locale: DEFAULT_LOCALE };
   let itemKey: string | undefined;
+  let cssClass: string | undefined;
+  let cssText: string | undefined;
   const nodeScope = nodeContext(context, () => itemKey);
   return {
     setData(
@@ -237,6 +240,8 @@ export function createTreeKindRenderer(kind: Kind, context: RenderContext): Node
       const legacy = toLegacyNode(node, snapshot);
       const el = kind.create(legacy, nodeScope);
       el.dataset.nodeId = node.id;
+      cssText = node.css;
+      cssClass = attachNodeCss(el, node.css);
       applyA11y(el, node.a11y);
       applyPlacement(el, node.slot);
       const hosts = childHostsOf(kind, el, legacy);
@@ -249,6 +254,11 @@ export function createTreeKindRenderer(kind: Kind, context: RenderContext): Node
       const legacy = toLegacyNode(node, snapshot);
       kind.update?.(el, legacy, nodeScope);
       el.dataset.nodeId = node.id;
+      if (node.css !== cssText) {
+        detachNodeCss(el, cssClass);
+        cssText = node.css;
+        cssClass = attachNodeCss(el, node.css);
+      }
       applyA11y(el, node.a11y);
       applyPlacement(el, node.slot);
       if (childHost !== null) {
@@ -256,6 +266,9 @@ export function createTreeKindRenderer(kind: Kind, context: RenderContext): Node
       }
     },
     unmount(_node: TreeNode, output: TreeOutput): void {
+      detachNodeCss(asElement(output), cssClass);
+      cssClass = undefined;
+      cssText = undefined;
       kind.destroy?.(asElement(output));
     },
   };
