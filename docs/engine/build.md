@@ -68,7 +68,8 @@ manifest 形状（`format: omora.tree.build/1`；`hash` 为文档 sha256 前 16 
 | 命令                                           | 查什么                                                                       |
 | ---------------------------------------------- | ---------------------------------------------------------------------------- |
 | `uv run python scripts/static_tree.py --check` | 输入是否最新                                                                 |
-| `vite build` 的 `treeArtifactsPlugin`          | 每页 compose、kind 是否存在（`E-TREE-KIND`）；失败让构建失败                 |
+| `vite build` 的 `treeArtifactsPlugin`          | 每页 compose、kind 是否存在（`E-TREE-KIND`）；settings / bind 只出 warning   |
+| `uv run python scripts/kind_schema.py --check` | kind settings 契约是否与 Python 节点类一致                                   |
 | `uv run python scripts/tree_artifacts.py`      | 产物：Python 语义校验（chain / id / order / pages / active）、hash、文件集合 |
 
 分工：构建期只做形状与组合；语义权威仍是 Python，产物落盘后验一遍。
@@ -77,5 +78,6 @@ manifest 形状（`format: omora.tree.build/1`；`hash` 为文档 sha256 前 16 
 
 - 默认主会话不读 `dist/tree`（它拉 Python 的 `ui.tree`）；`dist/tree` 只服务 `?engine=tree` 预览。
 - 静态产物没有事件 / 数据；导航在预览里是禁用态。
-- 类型检查只做 kind 存在性；per-kind `settings` schema、`on` / `bind` 引用未查。
+- settings 的键 / 类型与 `bind` 位置只出 warning（`W-TREE-SETTING` / `W-TREE-BIND`），不挡构建；
+  `on` 的 handler id 是构建期现铸的，引用不会悬空，没有静态可查的洞。
 - 首帧没有预渲染（旧 Slot 启动骨架已删除）。

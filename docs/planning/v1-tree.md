@@ -53,11 +53,11 @@
 | ops 文档层 + 运行时最小更新       | 已落             | `engine/tree/apply.ts`、`runtime_update.ts`、`runtime_ops.test.ts`                                                 |
 | `data` op 文档层                  | 已落             | `engine/tree/apply.ts`（revision 幂等 / 过期诊断）                                                                 |
 | 默认入口 + 事件 + 异步推送        | 已落             | `ui.tree` / `ui.tree_event` / `ui.changed`；`app/tree/live.ts`                                                     |
-| page / scope / when / bind 契约   | 已落（SDK 层）   | `sdk/page.ts`、`authoring/page.py`                                                                                 |
+| authoring 面（Page / Node）       | 已落             | `app/sdk/omora/sdk/ui.py`、`tree_build.py`；长期路径见 [ADR-0008](../decisions/0008-retire-scope-page.md)          |
 | collection 运行期原语             | 已落（TS）       | `engine/tree/collection.ts`、`runtime_collections.ts`                                                              |
 | Python 脏节点产线                 | **未落（后置）** | 事件后仍重建整页再差分；按 [ADR-0005](../decisions/0005-data-collection-before-dirty-nodes.md) 后置                |
 | data / collection 产线            | **已落**         | Python 发 `data` op；SDK 能写 collection（templates + bind）；ideas 的 rail / feed 用上；`changes` 增量按 key 折叠 |
-| 类型检查后半                      | 只落 kind 存在性 | per-kind `settings` schema / `on` / `bind` 引用未做                                                                |
+| 类型检查后半                      | **已落**         | kind settings 契约由 Python 节点类生成；键 / 类型 / `bind` 位置出 warning（ADR-0007）                              |
 | 权限 / 审计 / 规则                | **未落**         | V1 引擎不判定权限；`reactions` 留 v2                                                                               |
 | 复杂度护栏                        | **已落**         | 计数棘轮进 CI + ideas 页常数断言（50 / 500 条，页面树一样大）                                                      |
 

@@ -1,7 +1,7 @@
-"""构建期 V1 树：把插件当前的 Page / Node 升成 `dendro.tree/1` 的 base + partials。
+"""authoring 编译器：把插件当前的 Page / Node 升成 `dendro.tree/1` 的 base + partials。
 
-这是迁移桥，不是归宿：插件现在用 `omora.sdk.ui` 的 Node 写页面，V1 接管后插件直接产
-V1 节点，本模块随之删除。它只搬形状，不解释业务：
+这是长期的 authoring 路径（见 docs/design/authoring.md 与 ADR-0008），不是临时桥：
+插件用 `omora.sdk.ui` 的 Node 写页面，这一层只搬形状，不解释业务：
 
 - 窗口骨架在这里生成：`app` 根 + `column` 导航 / `column` 主区 + 每页一个 `column`
   页面容器；

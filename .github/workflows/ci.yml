@@ -315,6 +315,8 @@ jobs:
         run: uv run python scripts/keys.py --check
       - name: Tree schema
         run: uv run python scripts/tree_schema.py --check
+      - name: Kind settings schema
+        run: uv run python scripts/kind_schema.py --check
       - name: TODO and roadmap
         run: uv run python scripts/todo.py
       - name: Static tree input

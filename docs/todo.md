@@ -6,7 +6,7 @@
 
 ## Now
 
-- [ ] **V1 类型检查后半** — owner: engine — next: per-kind `settings` schema、`on` / `bind` 引用、warning 码；现在只查 kind 存在性。
+- [ ] **绑定值的运行时类型检查** — owner: engine — next: collection 实例化时按 kind 契约查 `bind` 出来的值；数据是动态的，只有这里能拦到真错。
 
 ## Next
 
@@ -22,7 +22,7 @@
 - [ ] **工程护栏** — owner: engine — next: 树检查器/DevTools、schema 单一来源生成；斜率测试见 Now（棘轮已进 CI）。
 - [ ] **GitHub 工作流维护** — owner: lead — next: labels / milestones / issues 已建；Project 不启用；每周 triage 标签/里程碑，PR 用 `Closes #` 关联。
 - [ ] **远程 / 运行后来源** — owner: engine — next: `ui.changed` 通道已在；来源注册 / 热更新 / 媒体登记还没接，先定来源账本形状。
-- [ ] **Idea 闭环** — owner: ideas — next: 补标签、灵感 ↔ 灵感 / 项目的关联、转写进搜索。
+- [ ] **Idea 闭环** — owner: ideas — next: 标签已落；补灵感 ↔ 灵感 / 项目的关联、转写进搜索。
 - [ ] **Project 闭环** — owner: projects — next: 建项目、关联灵感 / 需求、状态推进、归档复盘。
 - [ ] **0.2 发布** — owner: lead — next: 冻结 schema、补迁移 runner 与一条真实迁移、打 tag、出本地安装包与 release notes。
 

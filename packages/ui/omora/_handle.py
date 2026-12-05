@@ -23,7 +23,11 @@ class PageHandle:
         self.name = name
 
     def set(self, page: Page) -> None:
-        """交这一页当前的树；下一次 tree() / tree_event 按它重建。"""
+        """交这一页当前的树；下一次 tree() / tree_event 按它重建。
+
+        页面用 build 回调登记时树的形状由 build 决定，这里的 page 会被忽略
+        （第一次忽略会记 warning）。
+        """
         self._ui.set_page(self.name, page)
 
     def refresh(self) -> None:

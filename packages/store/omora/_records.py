@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 import sqlite3
 import uuid
@@ -17,7 +18,14 @@ _OPERATORS = frozenset({"$eq", "$ne", "$gt", "$gte", "$lt", "$lte", "$in"})
 # LIKE 的转义符：用 ! 而不是反斜杠，省得和 Python、SQL 各转义一层。
 _LIKE_ESCAPE = "!"
 _ORDER_PARTS = 2
-_SQL_TYPES = {"text": "TEXT", "int": "INTEGER", "float": "REAL", "bool": "INTEGER", "time": "TEXT"}
+_SQL_TYPES = {
+    "text": "TEXT",
+    "int": "INTEGER",
+    "float": "REAL",
+    "bool": "INTEGER",
+    "time": "TEXT",
+    "json": "TEXT",
+}
 
 
 class Field:
@@ -40,22 +48,57 @@ class Field:
             if self.optional:
                 return None
             raise ValueError(f"字段 {self.name} 不能为空")
-        if self.kind == "text":
-            if not isinstance(value, str):
-                raise ValueError(f"字段 {self.name} 要 text")
-        elif self.kind == "int":
-            if isinstance(value, bool) or not isinstance(value, int):
-                raise ValueError(f"字段 {self.name} 要 int")
-        elif self.kind == "float":
-            if isinstance(value, bool) or not isinstance(value, (int, float)):
-                raise ValueError(f"字段 {self.name} 要 float")
-            return float(value)
-        elif self.kind == "bool":
-            if not isinstance(value, bool):
-                raise ValueError(f"字段 {self.name} 要 bool")
-        elif not isinstance(value, datetime):
-            raise ValueError(f"字段 {self.name} 要 time")
-        return value
+        return _CHECKERS[self.kind](self.name, value)
+
+
+def _check_text(name: str, value: Any) -> Any:
+    if not isinstance(value, str):
+        raise ValueError(f"字段 {name} 要 text")
+    return value
+
+
+def _check_int(name: str, value: Any) -> Any:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError(f"字段 {name} 要 int")
+    return value
+
+
+def _check_float(name: str, value: Any) -> Any:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"字段 {name} 要 float")
+    return float(value)
+
+
+def _check_bool(name: str, value: Any) -> Any:
+    if not isinstance(value, bool):
+        raise ValueError(f"字段 {name} 要 bool")
+    return value
+
+
+def _check_time(name: str, value: Any) -> Any:
+    if not isinstance(value, datetime):
+        raise ValueError(f"字段 {name} 要 time")
+    return value
+
+
+def _check_json(name: str, value: Any) -> Any:
+    if not isinstance(value, (list, dict)):
+        raise ValueError(f"字段 {name} 要 json（list / dict）")
+    try:
+        json.dumps(value, ensure_ascii=False)
+    except TypeError:
+        raise ValueError(f"字段 {name} 要可 JSON 序列化的值") from None
+    return value
+
+
+_CHECKERS = {
+    "text": _check_text,
+    "int": _check_int,
+    "float": _check_float,
+    "bool": _check_bool,
+    "time": _check_time,
+    "json": _check_json,
+}
 
 
 class Record(Mapping[str, Any]):
@@ -374,25 +417,30 @@ def _encode(value: Any) -> Any:
         return value.isoformat()
     if isinstance(value, bool):
         return int(value)
+    if isinstance(value, (list, dict)):
+        # 排序键让同一个值永远得到同一串文本，搜索 / 相等比较才稳定。
+        return json.dumps(value, ensure_ascii=False, sort_keys=True)
     return value
 
 
 def _decode(field: Field, value: Any) -> Any:
     if value is None:
         return None
-    if field.kind == "bool":
-        return bool(value)
-    if field.kind == "time":
-        return _decode_time(value)
-    if field.kind == "float":
-        return float(value)
-    if field.kind == "int":
-        return int(value)
-    return str(value)
+    decode = _DECODERS.get(field.kind)
+    return str(value) if decode is None else decode(value)
 
 
 def _decode_time(value: Any) -> datetime:
     return datetime.fromisoformat(str(value))
+
+
+_DECODERS = {
+    "bool": bool,
+    "time": _decode_time,
+    "float": float,
+    "int": int,
+    "json": lambda value: json.loads(str(value)),
+}
 
 
 def _check_name(name: str) -> None:

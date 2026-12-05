@@ -334,3 +334,24 @@ def test_a_stale_generation_event_is_logged(caplog: pytest.LogCaptureFixture) ->
     stale = [record for record in caplog.records if record.getMessage() == "tree.event.stale"]
     assert len(stale) == 1
     assert vars(stale[0])["data"] == {"handler": old, "page": "main"}
+
+
+def test_bad_settings_warning_is_logged_once(caplog: pytest.LogCaptureFixture) -> None:
+    """settings 类型不对要说出来，但同一处别每次重建都刷一遍。"""
+    caplog.set_level(logging.INFO)
+    logger = logging.getLogger("omora.test.ui.tree.warn")
+    kernel = Kernel(log=Log(logger, "ui", "kernel", logging.INFO))
+    kernel.install(UiPlugin())
+    kernel.install(_PagePlugin(lambda: Page(content=Column(Text(cast(Any, 123))))))  # 故意给错类型
+    ui: Ui = kernel.resolve("ui")
+
+    ui.tree()
+    ui.tree()
+
+    warnings = [record for record in caplog.records if record.getMessage() == "ui.tree.warn"]
+    assert len(warnings) == 1
+    assert vars(warnings[0])["data"]["code"] == "W-TREE-SETTING"
+    assert (
+        vars(warnings[0])["data"]["path"]
+        == "root/layout[1]/layout[0]/layout[0]/layout[0]/settings/text"
+    )
