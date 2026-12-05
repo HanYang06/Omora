@@ -24,6 +24,7 @@ from omora.sdk.ui import (
     Empty,
     Handler,
     Hotkey,
+    Input,
     List,
     Node,
     Page,
@@ -39,8 +40,15 @@ from omora.sdk.ui import (
 from . import _capture, _views
 from ._format import now, when
 
-_FIELDS = {"title": "text", "archived": "bool", "pinned": "bool", "media": "text?"}
+_FIELDS = {
+    "title": "text",
+    "archived": "bool",
+    "pinned": "bool",
+    "media": "text?",
+    "tags": "json?",
+}
 _SUGGESTIONS = 5
+_TAG_CHIPS = 8
 _RESULTS = 20
 _LIMIT = 200
 _STALE_DAYS = 30
@@ -81,7 +89,7 @@ class IdeasPlugin:
             "ideas",
             fields=_FIELDS,
             indexes=["archived"],
-            searchable=["title"],
+            searchable=["title", "tags"],
             pinned="pinned",
         )
         state: dict[str, Any] = {
@@ -89,6 +97,7 @@ class IdeasPlugin:
             "query": "",
             "open": None,
             "filter": "all",
+            "tag": None,
             # 列表是数据，不是页面节点：这一页的节点数与条目数无关。
             "items": [],
             "feed": [],
@@ -112,13 +121,31 @@ class IdeasPlugin:
             handle.data("ideas.feed", items=[item(record) for record in state["feed"]])
 
         def refresh() -> None:
-            """结构变了（模式 / 查询 / 空态）：只重交页面树的形状。"""
+            """异步（服务回调）里让 build 页按最新 state 重画；事件回包里本来就会重建。"""
             if handle is not None:
-                handle.set(build())
+                handle.refresh()
+
+        def tag_names() -> list[str]:
+            """条目上出现过的标签（去重、排序）；筛选与截断都看它。"""
+            seen: dict[str, None] = {}
+            for record in state["items"]:
+                for tag in _views.tags_of(record):
+                    seen.setdefault(tag, None)
+            return sorted(seen)
+
+        def tag_chips() -> list[str]:
+            """首页筛选行只放前几个：还没有 wrap，先截断；选中的那个一定在。"""
+            shown = tag_names()[:_TAG_CHIPS]
+            tag = state["tag"]
+            if tag is not None and tag not in shown:
+                shown = [tag, *shown[: _TAG_CHIPS - 1]]
+            return shown
 
         def refresh_items() -> None:
             """store 变了：重新取条目、推数据；页面形状只跟着空态 / 计数走。"""
             state["items"] = records()
+            if state["tag"] is not None and state["tag"] not in tag_names():
+                state["tag"] = None
             state["feed"] = filtered(state["items"])
             push_items()
             refresh()
@@ -208,12 +235,46 @@ class IdeasPlugin:
 
             return run
 
+        def choose_tag(tag: str) -> Handler:
+            def run(_: dict[str, Any]) -> None:
+                state["tag"] = None if state["tag"] == tag else tag
+                refilter()
+
+            return run
+
+        def add_tag(record_id: str) -> Handler:
+            def run(payload: dict[str, Any]) -> None:
+                value = str(payload.get("value", "")).strip()
+                record = ideas.get(record_id)
+                if record is None or value == "":
+                    return
+                tags = _views.tags_of(record)
+                if value in tags:
+                    return
+                ideas.update(record_id, tags=[*tags, value])
+                refresh_items()
+
+            return run
+
+        def remove_tag(record_id: str, tag: str) -> Handler:
+            def run(_: dict[str, Any]) -> None:
+                record = ideas.get(record_id)
+                if record is None:
+                    return
+                ideas.update(record_id, tags=[t for t in _views.tags_of(record) if t != tag])
+                refresh_items()
+
+            return run
+
         def records() -> list[Any]:
             items = ideas.find({"archived": False}, order="created_at desc", limit=_LIMIT)
             # 稳定排序：置顶的整组提到前面，组内仍是创建时间倒序。
             return sorted(items, key=lambda record: not record.pinned)
 
         def filtered(items: list[Any]) -> list[Any]:
+            tag = state["tag"]
+            if tag is not None:
+                items = [item for item in items if tag in _views.tags_of(item)]
             key = str(state["filter"])
             if key == "all":
                 return items
@@ -255,6 +316,9 @@ class IdeasPlugin:
 
         def feed() -> Node:
             if not state["feed"]:
+                tag = state["tag"]
+                if tag is not None:
+                    return Empty(f"「{tag}」下还没有灵感。", "换一个标签，或再点一下它。")
                 title, hint = _EMPTY[str(state["filter"])]
                 return Empty(title, hint)
             return Collection("ideas.feed", "id", {"item": _views.card_template(open_item)})
@@ -265,11 +329,23 @@ class IdeasPlugin:
                 Chip(text=label, active=str(state["filter"]) == key, on_click=choose(key))
                 for key, label in _CHIPS
             ]
+            tags = tag_chips()
+            tag_row: list[Node] = []
+            if tags:
+                tag_row = [
+                    Row(
+                        Text("标签", kind="muted"),
+                        *[
+                            Chip(tag, active=state["tag"] == tag, on_click=choose_tag(tag))
+                            for tag in tags
+                        ],
+                    )
+                ]
             return Page(
                 content=Column(
                     search_bar(True),
                     capture.region(),
-                    Panel(Row(*chips), feed()),
+                    Panel(Row(*chips), *tag_row, feed()),
                     # 常驻在捕捉区外面：工作区换形态时它不能被卸载，否则收不到松手。
                     Hotkey(key="space", on_press=capture.hold_start, on_release=capture.hold_end),
                 ),
@@ -303,6 +379,14 @@ class IdeasPlugin:
                 ),
                 # 长标题不许撑破列宽：这是 css 字段的第一个真实用法（见 #183）。
                 styled(Text(record.title, kind="title"), "overflow-wrap: anywhere"),
+                Row(
+                    Text("标签", kind="muted"),
+                    *[
+                        Chip("×" + tag, on_click=remove_tag(record.id, tag))
+                        for tag in _views.tags_of(record)
+                    ],
+                    Input(placeholder="加标签…", on_submit=add_tag(record.id)),
+                ),
             ]
             player = _views.player(record, media, video_service())
             if player is not None:

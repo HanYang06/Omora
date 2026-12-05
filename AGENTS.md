@@ -8,7 +8,7 @@ Omora 正在从零重写。这份文件是根规则，只写每次都必须知�
 
 本地优先的灵感与项目管理工具：灵感、项目、需求互相可追溯；默认本地跑，网页形态（server）未实现，远期再看。
 
-当前状态：闭环已通，母 UI（浅色，三栏：图标栏 + 索引栏 + 主区）+ 界面库 + 灵感页 + 传统搜索 + 音频 / 视频捕获（两个独立插件、客户端设备门禁）+ uv workspace 已落——`omora-core` / `omora-sdk` / `omora-plugin-*`、boot / 配置、store（SQLite）/ manager / media / ui / audio / video / ideas / projects / requirements / net 插件、渲染引擎（`app/ui-engine/`）。React 已移除，渲染层直写 DOM。界面只有一种格式 **`dendro.tree/1`**：静态结构 + 最小节点更新，默认入口是 V1 树主会话（Python 产 base + 局部树 → TS compose → 按 id patch）；旧 Slot（`dendro.ui/1`、链接期组合、EngineRuntime/DocumentView、启动骨架）已删除，历史留在 `docs/decisions/`、`docs/engine/archive/` 与 [changelog](docs/changelog.md)。V1 已落：树契约 / 跨语言校验、`omora.scope/1` node scope、`omora.page/1` Page/State/When/Bind、构建期 compose（真实四页产物）、运行时 mount / replace / ops 文档层与运行时最小更新、`ui.tree` / `ui.tree_event` / `ui.changed`、导航与事件。仍待：Python 侧脏节点产线（现在事件后重建整页再差分）、树内规则（`reactions`）、权限 / 审计接 V1、远程来源、绑定值的运行时类型检查、渲染器接生成的 kind 类型。组件库已落；深色主题、转写、AI 待做；项目 / 需求仍是空页。方向 / 现状 / 队列 / 完成分别看 `docs/roadmap.md` / `docs/planning/state-of-project.md` / `docs/todo.md` / `docs/changelog.md`。
+当前状态：闭环已通，母 UI（浅色，三栏：图标栏 + 索引栏 + 主区）+ 界面库 + 灵感页 + 传统搜索 + 音频 / 视频捕获（两个独立插件、客户端设备门禁）+ uv workspace 已落——`omora-core` / `omora-sdk` / `omora-plugin-*`、boot / 配置、store（SQLite）/ manager / media / ui / audio / video / ideas / projects / requirements / net 插件、渲染引擎（`app/ui-engine/`）。React 已移除，渲染层直写 DOM。界面只有一种格式 **`dendro.tree/1`**：静态结构 + 最小节点更新，默认入口是 V1 树主会话（Python 产 base + 局部树 → TS compose → 按 id patch）；旧 Slot（`dendro.ui/1`、链接期组合、EngineRuntime/DocumentView、启动骨架）已删除，历史留在 `docs/decisions/`、`docs/engine/archive/` 与 [changelog](docs/changelog.md)。V1 已落：树契约 / 跨语言校验、构建期 compose（真实四页产物）、运行时 mount / replace / ops 文档层与运行时最小更新、`ui.tree` / `ui.tree_event` / `ui.changed`、导航与事件、authoring（`omora.sdk.ui` + `tree_build`，见 [authoring](docs/design/authoring.md)）。仍待：Python 侧脏节点产线（现在事件后重建整页再差分）、树内规则（`reactions`）、权限 / 审计接 V1、远程来源、绑定值的运行时类型检查、渲染器接生成的 kind 类型。组件库已落；深色主题、转写、AI 待做；项目 / 需求仍是空页。方向 / 现状 / 队列 / 完成分别看 `docs/roadmap.md` / `docs/planning/state-of-project.md` / `docs/todo.md` / `docs/changelog.md`。
 
 ## 结构
 
@@ -19,7 +19,7 @@ Omora 正在从零重写。这份文件是根规则，只写每次都必须知�
 | `packages/`      | 系统插件：`omora-plugin-*`，uv workspace 的 member                               | Python  |
 | `app/ui-engine/` | 渲染引擎 + 桌面壳：V1 树运行时、组件、构建期 compose；Electron 主进程在 `shell/` | TS / JS |
 | 运行后插件目录   | 生态插件，单独装；现在为空                                                       | 待定    |
-| `schema/`        | 机器可读契约：`dendro.tree/1` / `omora.scope/1` / `omora.page/1`                 | JSON    |
+| `schema/`        | 机器可读契约：`dendro.tree/1` / kind settings                                    | JSON    |
 | `docs/`          | 架构与事实来源                                                                   | —       |
 
 两个进程、两个 runtime：Python（内核 + 插件）与 TS（渲染引擎）。中间只有一条消息协议，由 net 插件（系统插件）持有。

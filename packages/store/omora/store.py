@@ -91,14 +91,17 @@ class Store:
 
 
 def _search_fields(fields: Mapping[str, Field], searchable: Sequence[str]) -> tuple[str, ...]:
-    """校验可搜字段：必须声明过、必须是 text。第一个算标题，排名靠它。"""
+    """校验可搜字段：必须声明过、是 text 或 json。第一个算标题，排名靠它。
+
+    json 按序列化后的文本做子串匹配：列表里任一元素命中就算这条命中。
+    """
     found: list[str] = []
     for name in searchable:
         field = fields.get(name)
         if field is None:
             raise ValueError(f"未知搜索字段: {name}")
-        if field.kind != "text":
-            raise ValueError(f"搜索字段必须是 text: {name}")
+        if field.kind not in {"text", "json"}:
+            raise ValueError(f"搜索字段必须是 text 或 json: {name}")
         if name not in found:
             found.append(name)
     return tuple(found)

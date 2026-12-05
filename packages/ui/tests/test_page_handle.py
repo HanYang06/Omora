@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 import pytest
 
 from omora.core.context import Context
+from omora.core.log import Log
 from omora.sdk.tree_build import compose
 from omora.sdk.ui import Button, Column, Page, Text
 from omora.ui import Ui
@@ -135,3 +137,37 @@ def test_rebuild_hook_runs_when_the_tree_is_built() -> None:
     assert "第 1 版" in _texts(ui, "notes")
     assert "第 2 版" in _texts(ui, "notes")
     assert state["n"] == 2
+
+
+def test_set_on_a_build_page_is_ignored_and_logged_once(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """build 页的树由 build 决定：set 只触发推送，传进来的页面被忽略，且只提醒一次。"""
+    caplog.set_level(logging.INFO)
+    logger = logging.getLogger("omora.test.ui.page.set-ignored")
+    ui = Ui(Log(logger, "ui", "kernel", logging.INFO))
+    ctx = Context(name="notes")
+
+    def build() -> Page:
+        return Page(Column(Text("来自 build")))
+
+    handle = ui.page(ctx, "notes", "笔记", build)
+    ui.tree()
+    handle.set(Page(Column(Text("来自 set"))))
+    handle.set(Page(Column(Text("来自 set 两次"))))
+
+    assert _texts(ui, "notes") == ["来自 build"]
+    warnings = [record for record in caplog.records if record.getMessage() == "ui.page.set-ignored"]
+    assert len(warnings) == 1
+    assert vars(warnings[0])["data"] == {"page": "notes"}
+
+
+def test_page_tree_uses_the_rebuild_hook_before_any_tree_is_set() -> None:
+    """只登记了 rebuild 钩子的页面（ideas 就是这样）也要能取到当前树，构建期工具靠它。"""
+    ui, ctx = _ui()
+    handle = ui.page(ctx, "notes", "笔记")
+    handle.rebuild(lambda: Page(Column(Text("钩子建的"))))
+
+    page = ui.page_tree("notes")
+
+    assert page.content == Column(Text("钩子建的"))

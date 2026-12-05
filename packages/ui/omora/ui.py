@@ -107,6 +107,8 @@ class Ui:
         self._pending_data: list[DataOp] = []
         # 已经报过的树 warning：同一处只报一次，别让每次重建都刷日志。
         self._warned: set[tuple[str, str]] = set()
+        # build 页上调用 set 的页面：每页只提醒一次。
+        self._set_warned: set[str] = set()
 
     def page(  # noqa: PLR0913, PLR0917 —— 页面登记的声明式参数
         self,
@@ -136,13 +138,25 @@ class Ui:
         return PageHandle(self, name)
 
     def set_page(self, name: str, page: Page) -> None:
-        """插件交来一页当前的树；active 页立即推一帧 `ui.changed`。"""
-        self._entry(name).tree = page
+        """插件交来一页当前的树；active 页立即推一帧 `ui.changed`。
+
+        页面是用 build 回调登记时，树由 build 决定：这里传的 page 会被忽略，只触发
+        一次推送（异步里让 build 页重画请用 `refresh_page`）。第一次忽略记一条
+        warning，免得作者以为交上去的树生效了。
+        """
+        entry = self._entry(name)
+        if entry.build is not None and name not in self._set_warned:
+            self._set_warned.add(name)
+            self._log.warning("ui.page.set-ignored", page=name)
+        entry.tree = page
         if self._active is None or name == self._active:
             self._push()
 
     def refresh_page(self, name: str) -> None:
-        """让 active 页按最新状态重建，并推一帧 `ui.changed`。"""
+        """让 active 页按最新状态重建，并推一帧 `ui.changed`。
+
+        事件回调里不需要它：回包本来就会重建；异步（服务回调）里才用它。
+        """
         self._entry(name)
         if self._active is None or name == self._active:
             self._push()
@@ -244,7 +258,8 @@ class Ui:
         return self._tree_document
 
     def page_tree(self, name: str) -> Page:
-        """这一页当前的节点树（拉取式 build 或插件交上来的树）；构建期工具用。"""
+        """这一页当前的节点树（build / rebuild 钩子 / 插件交上来的树）；构建期工具用。"""
+        self._rebuild(name)
         return self._page_body(name, self._entry(name))
 
     def tree(self, page: str | None = None) -> dict[str, Any]:

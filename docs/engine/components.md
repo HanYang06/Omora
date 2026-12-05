@@ -27,7 +27,7 @@
 - Python authoring：`app/sdk/omora/sdk/ui.py`（Node / Page）、`controls.py`（输入控件形状）。
 - TS 实现：`app/ui-engine/src/components/`；V1 注册表是 `components/tree_kinds.ts` 的
   `treeKinds`（裸名字 + `app` + `page-link`）。构建期 kind 存在性与运行时注册表共用它。
-- 组件 DOM 协调器见 [renderer.md](renderer.md)。
+- 组件 DOM 协调器见 [renderer.md](renderer.md)；写页面见 [authoring](../design/authoring.md)。
 
 ## 3. schema 单一来源（settings 已落）
 

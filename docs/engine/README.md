@@ -40,9 +40,12 @@ TS 文档层按集合声明的 `key` 折叠成全量 `items`，运行时按 key 
 | [build.md](build.md)                         | 构建期 compose 与 `dist/tree/` 产物                                         |
 | [wire.md](wire.md)                           | 线上 payload：`tree` / `ops` / `ui.changed` / 事件回传与诊断                |
 | [renderer.md](renderer.md)                   | kind 接口、DOM 协调、V1 适配层、测试约定                                    |
-| [components.md](components.md)               | 组件词表、authoring API、schema 单一来源仍是【建议】                        |
+| [components.md](components.md)               | 组件词表、authoring API、kind settings 契约                                 |
 | [layering.md](layering.md)                   | 当前目录分层与依赖方向                                                      |
 | [testing.md](testing.md)                     | 测试分层、命令、覆盖范围                                                    |
+
+写插件页面的现行范式（Page / Node、两种更新、列表、事件、数据源）见
+[authoring](../design/authoring.md)。
 
 历史（Slot 时期，代码已删除，仅作设计记录）：
 
