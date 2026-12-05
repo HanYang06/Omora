@@ -79,6 +79,8 @@ components/*（现有 38 个 kind，不改）
   自己的实例子树（含模板里的嵌套节点）；集合实例的事件 payload 带 `item`（实例 key）。
 - 重排步长：`host.reorder` 批量提交，宿主用 LIS 只移动必要元素；末条置顶 1 次
   `insertBefore`、头部插入 0 次移动、删除 0 次移动。
-- 还没接：`changes` 增量（整批 `E-PAYLOAD`）、嵌套集合、窗口化；挂载期与整树 replace 仍是
+- `changes` 增量：文档层按集合 `key` 折叠成全量 items 后走同一套 reconcile，
+  运行时没有第二条路径。
+- 还没接：嵌套集合、窗口化；挂载期与整树 replace 仍是
   逐节点 `host.update`（同一类剩余整列提交）。
 - 权限 / 审计 / 树内规则未接。

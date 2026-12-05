@@ -1,9 +1,9 @@
 # V1 更新操作（ops）
 
-> 状态：**现状**（2026-11-22）。形状 + 文档层应用 + 运行时最小更新 /
-> `data` 文档层已落。Python 的 `tree_event` 产线只发 `setProps` / `mount` / `unmount`，
-> 表达不了就回整树；`replace` 形状与应用端已实现但产线未发；
-> `data` 由 `PageHandle.data` 单独发（不经过差分），`changes` 增量还没接。
+> 状态：**现状**（2026-12-05）。形状 + 文档层应用 + 运行时最小更新 /
+> `data` 文档层与 `changes` 增量已落。Python 的 `tree_event` 产线只发 `setProps` /
+> `mount` / `unmount`，表达不了就回整树；`replace` 形状与应用端已实现但产线未发；
+> `data` 由 `PageHandle.data` 单独发（不经过差分）。
 > 相关：[V1 树](../planning/v1-tree.md) · [V1 运行时](tree-runtime.md) · [wire](wire.md)
 
 ## 0. 一句话
@@ -31,18 +31,18 @@ ops 是“按 id 改一份已存在的 `dendro.tree/1` 文档”的批量：不�
 
 五种 op：
 
-| op         | 载荷                                                   | 语义（应用端实现）                                               |
-| ---------- | ------------------------------------------------------ | ---------------------------------------------------------------- |
-| `setProps` | `id` + `props`                                         | 浅合并进节点的 `settings`；未提到的键保留                        |
-| `mount`    | `parent` + `node`                                      | 挂到父节点 layout；位置由 `node.order` 决定（同级 order 唯一）   |
-| `unmount`  | `id`                                                   | 摘掉整棵子树；根不能卸                                           |
-| `replace`  | `id` + `node`                                          | 原位替换；id 可换，chain 由应用端按父链校验                      |
-| `data`     | `source` + `revision` + `value`/`items`/`changes` 之一 | 纯数据；写 `data[source] = {revision, value \| items}`，不改结构 |
+| op         | 载荷                                                   | 语义（应用端实现）                                                                         |
+| ---------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| `setProps` | `id` + `props`                                         | 浅合并进节点的 `settings`；未提到的键保留                                                  |
+| `mount`    | `parent` + `node`                                      | 挂到父节点 layout；位置由 `node.order` 决定（同级 order 唯一）                             |
+| `unmount`  | `id`                                                   | 摘掉整棵子树；根不能卸                                                                     |
+| `replace`  | `id` + `node`                                          | 原位替换；id 可换，chain 由应用端按父链校验                                                |
+| `data`     | `source` + `revision` + `value`/`items`/`changes` 之一 | 纯数据；写 `data[source] = {revision, value \| items}`（`changes` 先折叠成全量），不改结构 |
 
 - 空 `ops` 合法：不改变结构，但仍推进版本。
 - 节点载荷仍是完整 `dendro.tree/1` node（带 chain）；ops 不另造一套节点形状。
 - `data` 的三种载荷与 Slot 时期的 data 形状同义：标量 `value`、全量 `items`、
-  增量 `changes`（`changes` 产线未接，遇到整批 `E-PAYLOAD`）。
+  增量 `changes`（四种 change 与折叠规则见 [collection](collection.md) §5）。
 
 ## 2. 版本与失败
 
@@ -70,7 +70,9 @@ ops 是“按 id 改一份已存在的 `dendro.tree/1` 文档”的批量：不�
 - 模板边界：`collection.templates` 里的节点可以 `setProps`，但不能 mount / unmount / replace。
 - `data` 文档层：把 `data[source]` 写成 `{revision, value}` 或 `{revision, items}`；
   revision 相等是幂等 no-op、更小是过期（忽略并记 `E-DATA-STALE`）、更大才应用。
-  只改文档数据，不改结构、不进 `changed`；`changes` 增量还没接，遇到整批 `E-PAYLOAD`。
+  只改文档数据，不改结构、不进 `changed`。`changes` 先按消费该 source 的集合声明的
+  `key` 折叠成新的全量 `items` 再写；坏 change 只跳过自己（`E-PAYLOAD`），没有全量底 /
+  找不到集合时忽略整条 op 并记 `E-DATA-BASE`（不推进 revision）。
 - 运行时没有 data 的 patch 阶段：数据不进 `changed`，已挂载节点一个不动。
 - 运行时 `setProps`（内容更新）：只替换目标已挂载节点的 `node` 引用并 `update` 渲染器；
   元素复用、兄弟不动；版本 / 原子失败沿用文档层，失败时整批不生效。
@@ -82,12 +84,13 @@ ops 是“按 id 改一份已存在的 `dendro.tree/1` 文档”的批量：不�
 已接的 `data` 产线：
 
 - 发射端：`PageHandle.data(source, value=… | items=…)` 直接产一帧 data op
-  （revision 按 source 递增），整树 / 重连时 `base.data` 带同一份快照。
+  （revision 按 source 递增），整树 / 重连时 `base.data` 带同一份快照。`items` 会跟
+  上一份快照按 key 比过，变化少时只发 `changes`（字节 O(k)），快照仍存全量。
 - 编写端：`Collection(source, key, templates)` + `bound(node, prop="item.x")`，
   ideas 的 rail / feed 各用一个 source，列表条目不再进页面节点。
 
 还没做：
 
-- `changes` 增量：仍然遇整批 `E-PAYLOAD`；现在每次发 items 全量（字节 O(N)）。
 - `replace` 的产线：形状与应用端已落，`tree_event` 差分暂不产。
+- 嵌套集合与窗口化之上的数据消费（见 [collection](collection.md) §8）。
 - 权限 / 审计：不在引擎，归宿主策略（V1 宿主侧还没接）。
