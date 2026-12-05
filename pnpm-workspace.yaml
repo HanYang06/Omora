@@ -1,5 +1,10 @@
 packages:
   - "app/ui-engine"
+overrides:
+  # cross-spawn 的三条 advisory（1 critical + 2 high）在 7.1.2 修复；
+  # 只在 electron-builder / stryker 的 dev 链里，升 minor 安全。
+  cross-spawn: ^7.1.2
+
 allowBuilds:
   # electron-builder 的 Squirrel 目标（electron-winstaller）只需 install 脚本挑
   # 7z 架构；项目只用 NSIS，显式拒绝，免得 pnpm 因未批准的构建脚本让 install 失败。
@@ -8,5 +13,31 @@ allowBuilds:
 auditConfig:
   # GHSA-fc5q-39xc-vjpf: picomatch ReDoS, dev-only, no patched release
   # as of 2026-11-17. Recheck by 2026-12-31 and remove when fixed.
+  #
+  # tar：electron-builder / node-gyp 的 dev-only 提取链；修复版是 tar 8（major），
+  # electron-builder 26.18 仍锁 tar ^7.5.7，未升级前不能安全 override。
+  # 21 条 advisory 都是同一个包，统一到 2027-01-31 复审；0.2 打包前必须处理。
+  # 记录：docs/design/ci.md「安全与供应链」。
   ignoreGhsas:
     - GHSA-fc5q-39xc-vjpf
+    - GHSA-25mm-r35j-6hgm
+    - GHSA-3wwj-8j6r-q339
+    - GHSA-4pf9-5fpx-xmr6
+    - GHSA-6wwr-g865-f46r
+    - GHSA-72fp-85cc-g945
+    - GHSA-7c32-79xj-j3jp
+    - GHSA-9239-v992-p74f
+    - GHSA-98v3-7xjr-fg83
+    - GHSA-9hmx-4f52-v64x
+    - GHSA-ffhw-4r4q-5cwv
+    - GHSA-gvrf-jx37-rjv5
+    - GHSA-hqgx-p3r3-2cfg
+    - GHSA-jmj2-9c5q-vw73
+    - GHSA-mhqm-9wj8-w7r4
+    - GHSA-mpg7-vg3p-wc3m
+    - GHSA-p96f-8xj2-g85p
+    - GHSA-ph3c-p786-j4rp
+    - GHSA-qv2w-fc3h-pm27
+    - GHSA-rgjp-p5j7-w36x
+    - GHSA-wpwg-r92p-fjjh
+    - GHSA-xm6h-2993-3ch9
