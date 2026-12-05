@@ -266,6 +266,44 @@ describe("buildTreeArtifacts：失败不产半套产物", () => {
   });
 });
 
+describe("buildTreeArtifacts：kind settings 只出 warning", () => {
+  it("拼错 settings 键：产物照出，warning 带页下标与字段路径", () => {
+    const content = contentPartial();
+    content.root.settings = { text: "空", toon: "muted" };
+
+    const result = buildTreeArtifacts(
+      input([
+        {
+          name: "ideas",
+          title: "灵感",
+          route: "/ideas",
+          base: baseDocument(),
+          partials: [navPartial(), content],
+        },
+      ]),
+    );
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.warnings).toEqual([
+      {
+        code: "W-TREE-SETTING",
+        path: "pages[0].root/layout[1]/layout[0]/settings/toon",
+        message: 'kind "text" 不认识 settings.toon',
+      },
+    ]);
+    expect(result.documents).toHaveLength(1);
+  });
+
+  it("干净的页面：warnings 为空", () => {
+    const result = buildTreeArtifacts(input());
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.warnings).toEqual([]);
+  });
+});
+
 describe("artifactFile", () => {
   it("文件路径固定为 tree/pages/<name>.json", () => {
     expect(artifactFile("ideas")).toBe("tree/pages/ideas.json");

@@ -19,6 +19,7 @@ from omora.core.log import Log, NullLog
 from omora.sdk import Context
 from omora.sdk.realtime import emit
 from omora.sdk.tree_build import NavEntry, build_page, compose
+from omora.sdk.tree_check import TreeWarning, check_tree
 from omora.sdk.tree_diff import diff_documents, needs_full
 from omora.sdk.tree_ops import UNSET, DataOp, op_wire, serialize_ops
 from omora.sdk.ui import Page
@@ -104,6 +105,8 @@ class Ui:
         self._tree_seq = 0
         # 事件回调里交上来的 data op：跟进这次事件的 ops 一起回包，不单独推一帧。
         self._pending_data: list[DataOp] = []
+        # 已经报过的树 warning：同一处只报一次，别让每次重建都刷日志。
+        self._warned: set[tuple[str, str]] = set()
 
     def page(  # noqa: PLR0913, PLR0917 —— 页面登记的声明式参数
         self,
@@ -347,11 +350,23 @@ class Ui:
             ms=(time.perf_counter() - started) * 1000,
         )
         document = compose(built["base"], built["partials"])
+        self._report_warnings(check_tree(document))
         # 本地文档始终指向页面数据快照；wire 上只有整树带 data，事件只带 ops。
         document["data"] = entry.data
         if with_data:
             built["base"]["data"] = entry.data
         return built, document
+
+    def _report_warnings(self, warnings: list[TreeWarning]) -> None:
+        """树检查的 warning 只报一次：同一 (code, path) 不重复刷。"""
+        for warning in warnings:
+            key = (warning.code, warning.path)
+            if key in self._warned:
+                continue
+            self._warned.add(key)
+            self._log.warning(
+                "ui.tree.warn", code=warning.code, path=warning.path, message=warning.message
+            )
 
     def _with_data(self, built: dict[str, Any]) -> dict[str, Any]:
         """整树回退时把页面数据快照塞进 base（引用，不深拷）。"""

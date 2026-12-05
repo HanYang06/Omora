@@ -60,6 +60,9 @@ export function treeArtifactsPlugin(options: TreeArtifactsOptions = {}): Plugin 
       if (!result.ok) {
         throw new Error(formatTreeFailure(inputPath, result.diagnostics));
       }
+      for (const warning of result.warnings) {
+        this.warn(`  ${warning.code} @ ${warning.path}: ${warning.message}`);
+      }
       for (const document of result.documents) {
         this.emitFile({ type: "asset", fileName: document.file, source: document.json });
       }

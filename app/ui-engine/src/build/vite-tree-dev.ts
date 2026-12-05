@@ -30,6 +30,9 @@ export function loadTreeAssets(inputPath: string): TreeAssets {
   if (!result.ok) {
     throw new Error(formatTreeFailure(inputPath, result.diagnostics));
   }
+  for (const warning of result.warnings) {
+    console.warn(`[tree] ${warning.code} @ ${warning.path}: ${warning.message}`);
+  }
   return {
     manifest: result.manifestJson,
     pages: new Map(result.documents.map((document) => ["/" + document.file, document.json])),

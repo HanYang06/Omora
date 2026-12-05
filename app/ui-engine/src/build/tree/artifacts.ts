@@ -15,6 +15,7 @@
 
 import { createHash } from "node:crypto";
 import { validateTree } from "../../contract/tree";
+import { checkTreeSettings } from "./kind_check";
 import type { Node } from "../../contract/tree_generated";
 import { composeTree } from "../../link/tree_compose";
 
@@ -73,7 +74,14 @@ export interface TreeManifest {
 }
 
 export type TreeArtifactsResult =
-  | { ok: true; documents: TreeArtifact[]; manifest: TreeManifest; manifestJson: string }
+  | {
+      ok: true;
+      documents: TreeArtifact[];
+      manifest: TreeManifest;
+      manifestJson: string;
+      /** 非致命诊断（settings / bind）；构建不因它们失败。 */
+      warnings: TreeBuildDiagnostic[];
+    }
   | { ok: false; diagnostics: TreeBuildDiagnostic[] };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -251,6 +259,7 @@ export function buildTreeArtifacts(
   }
   const documents: TreeArtifact[] = [];
   const diagnostics: TreeBuildDiagnostic[] = [];
+  const warnings: TreeBuildDiagnostic[] = [];
   parsed.input.pages.forEach((page, index) => {
     const composed = composeTree(page.base, page.partials);
     if (!composed.ok) {
@@ -287,6 +296,13 @@ export function buildTreeArtifacts(
         return;
       }
     }
+    for (const warning of checkTreeSettings(document.root)) {
+      warnings.push({
+        code: warning.code,
+        path: `pages[${String(index)}].${warning.path}`,
+        message: warning.message,
+      });
+    }
     const json = JSON.stringify(document);
     documents.push({
       name: page.name,
@@ -313,5 +329,5 @@ export function buildTreeArtifacts(
       nodes: document.nodes,
     })),
   };
-  return { ok: true, documents, manifest, manifestJson: JSON.stringify(manifest) };
+  return { ok: true, documents, manifest, manifestJson: JSON.stringify(manifest), warnings };
 }
