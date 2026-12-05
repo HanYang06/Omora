@@ -28,13 +28,14 @@ def _fixture() -> dict[str, Any]:
 
 def _ops_of(batch: dict[str, Any]) -> list[Any]:
     ops = cast(list[dict[str, Any]], batch["ops"])
-    set_props, mount, unmount, replace, data = ops
+    set_props, mount, unmount, replace, data, changes = ops
     return [
         SetPropsOp(set_props["id"], set_props["props"]),
         MountOp(mount["parent"], mount["node"]),
         UnmountOp(unmount["id"]),
         ReplaceOp(replace["id"], replace["node"]),
         DataOp(data["source"], data["revision"], items=data["items"]),
+        DataOp(changes["source"], changes["revision"], changes=changes["changes"]),
     ]
 
 

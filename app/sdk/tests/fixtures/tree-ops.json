@@ -65,6 +65,24 @@
           "title": "新条目"
         }
       ]
+    },
+    {
+      "op": "data",
+      "source": "ideas.feed",
+      "revision": 7,
+      "changes": [
+        {
+          "kind": "update",
+          "key": "43",
+          "item": {
+            "title": "改过的条目"
+          }
+        },
+        {
+          "kind": "remove",
+          "key": "42"
+        }
+      ]
     }
   ]
 }

@@ -20,7 +20,7 @@ function codesOf(value: unknown): Array<[string, string]> {
 }
 
 describe("parseOps：共享 fixture", () => {
-  it("解析 fixture：五个 op、版本与 seq 都在", () => {
+  it("解析 fixture：六个 op、版本与 seq 都在", () => {
     const result = parseOps(fixture());
 
     expect(result.ok).toBe(true);
@@ -35,11 +35,15 @@ describe("parseOps：共享 fixture", () => {
       "unmount",
       "replace",
       "data",
+      "data",
     ]);
     const mount = result.batch.ops[1];
     expect(mount?.op === "mount" ? mount.node.id : undefined).toBe("9f0a1b2c3d4e5f60");
     const data = result.batch.ops[4];
     expect(data?.op === "data" ? data.items?.length : undefined).toBe(1);
+    const changes = result.batch.ops[5];
+    expect(changes?.op === "data" ? changes.changes?.length : undefined).toBe(2);
+    expect(changes?.op === "data" ? changes.changes?.[0]?.kind : undefined).toBe("update");
   });
 
   it("空 ops 合法", () => {
