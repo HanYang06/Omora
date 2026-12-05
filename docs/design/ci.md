@@ -55,7 +55,9 @@ Python 侧暂未接入：mutmut 3 按仓库相对路径推导模块名（期望 
 ## 安全与供应链
 
 - `uv audit` 与 `pnpm audit --audit-level high` 每次 CI 跑。
-- 例外：`GHSA-fc5q-39xc-vjpf`（picomatch，仅 dev 工具链）当前无 patched 版本，CI 临时 ignore；2026-12-31 前复审，有修复就移除。
+- 例外一：`GHSA-fc5q-39xc-vjpf`（picomatch，仅 dev 工具链）当前无 patched 版本，CI 临时 ignore；2026-12-31 前复审，有修复就移除。
+- 例外二（2026-12-05）：`cross-spawn` 用 `pnpm-workspace.yaml` 的 workspace override 升到 `^7.1.2`（真修，1 critical + 2 high）；`tar` 的 21 条 advisory 是 electron-builder / node-gyp 的 **dev-only** 提取链，上游最新仍锁 `tar ^7.5.7`，修复版 `tar 8` 是 major，暂时按 id ignore，**2027-01-31 到期**。
+  复审与处理清单在 [#198](https://github.com/HanYang06/Omora/issues/198)；0.2 打包前必须清掉。`glob` / `minimatch` / `qs` 的 moderate / low 不计入 `--audit-level high`，一并在那条 issue 里复审。
 - `zizmor` 审 workflow 安全（权限、模板注入、action 固定）；`actionlint` 查语法与 shell。
 - 所有 action 固定到 commit SHA，由 Dependabot 每周升级。
 - PR 上跑 `dependency-review-action`，新增依赖的漏洞与许可证变化要显式过目。
