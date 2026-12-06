@@ -5,6 +5,7 @@
 ## 2026-12-06
 
 - **布局描述符**：`slot` 增加 flow / gap / justify / items / scroll，渲染器映射为内联 flex / overflow；SDK 用 `placed()` 挂描述符；ideas 的标签行改成 `row-wrap`，标签上限 8 → 12（ADR-0009）。
+- **Dialog 作者 API**：SDK 增加 `Dialog(*children, open=..., label=..., on_close=...)`，落到已有原生 `<dialog>` kind；焦点、Esc、返回焦点交给平台，关闭回 `close` 事件（M3 第一段）。
 
 ## 2026-12-05
 

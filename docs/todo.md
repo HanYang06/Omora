@@ -14,7 +14,7 @@
 - [ ] **事件性能观测（先量再优化）** — owner: engine — next: dev 下记录每次事件的 build / compose / walk 节点数与序列化字节，拿 ideas 真实页面量一遍；有数据再决定缓存 / 特化，不造 JIT。
 - [ ] **受约束的 code 逃生舱** — owner: engine — next: 见 #184；触发条件写在 issue 里，触发前不动 schema。
 - [ ] **布局 vocabulary** — owner: engine — next: 第一段（flow/gap/justify/items/scroll + `placed()`）已落；grid / stack 与第二页等真实需求，不自研布局算法。
-- [ ] **层 / 焦点** — owner: engine — next: 平台 dialog/popover/inert + `@floating-ui/dom` 定位 + `focus-trap`；Zag dialog/menu/popover 状态机，DOM 仍由 kind 建。
+- [ ] **层 / 焦点** — owner: engine — next: dialog 作者 API 已落；补 popover/menu/tooltip + `@floating-ui/dom` 定位 + `focus-trap`。
 - [ ] **组件广度（Zag adapter）** — owner: engine — next: 先做 `zag_adapter`；按 net-delete 顺序换 combobox/tabs/accordion → select/tooltip/toast/tree-view；表格用 `@tanstack/table-core`；每个替换记录净行数，净增不合并。
 - [ ] **i18n 完整化** — owner: engine — next: message 参数、复数/select、locale 切换、catalog 抽取；`i18n` schema additive；至少一页可切 locale。
 - [ ] **主题 / 动效** — owner: engine — next: CSS token + 暗色（`open-props`）；列表进出用 `auto-animate`，层用 CSS 过渡；不自研设计系统/动画引擎。
