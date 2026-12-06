@@ -2,11 +2,12 @@ import { Connection } from "./connection";
 import { reportDevicesOnce } from "./device_report";
 import { createLogger } from "./log";
 import { TreeLiveApp } from "./tree/live";
+import { ViewSession } from "./tree/view_session";
 import "../styles/styles.css";
 import "../styles/media.css";
 
-/** 入口模式：默认 V1 树主会话；`?engine=tree` / `tree-live` / `virtual` / `dialog` 是内置预览。 */
-export type EngineMode = "tree" | "tree-live" | "virtual" | "dialog";
+/** 入口模式：默认 V1 树主会话；`?engine=rooted` 是新协议；其余是内置预览。 */
+export type EngineMode = "tree" | "tree-live" | "rooted" | "virtual" | "dialog";
 
 /**
  * 解析入口模式（可单独测试）：
@@ -18,6 +19,9 @@ export function engineMode(search: string): EngineMode {
   const engine = new URLSearchParams(search).get("engine");
   if (engine === "tree") {
     return "tree";
+  }
+  if (engine === "rooted") {
+    return "rooted";
   }
   if (engine === "virtual") {
     return "virtual";
@@ -38,6 +42,16 @@ function startTreeLive(container: HTMLElement): void {
     prepare: () => reportDevicesOnce(connection),
   });
   tree.mount(container);
+}
+
+/** 新协议入口：引擎持有 root，插件只交页树（`ui.views` / `ui.view`）。 */
+function startRooted(container: HTMLElement): void {
+  const connection = new Connection();
+  const logger = createLogger({
+    call: (target, method, args) => connection.call(target, method, args),
+  });
+  const session = new ViewSession(connection, logger);
+  session.mount(container);
 }
 
 /** 虚拟列表预览：1000 行，验证只挂窗口内的行。 */
@@ -85,6 +99,10 @@ export function bootstrap(container: HTMLElement, search: string): void {
   const mode = engineMode(search);
   if (mode === "tree") {
     startTree(container);
+    return;
+  }
+  if (mode === "rooted") {
+    startRooted(container);
     return;
   }
   if (mode === "virtual") {
