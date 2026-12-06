@@ -2,6 +2,10 @@
 
 > 只记已经完成、可验证的变化。方向在 [路线图](roadmap.md)，未完成在 [TODO](todo.md)。
 
+## 2026-12-06
+
+- **布局描述符**：`slot` 增加 flow / gap / justify / items / scroll，渲染器映射为内联 flex / overflow；SDK 用 `placed()` 挂描述符；ideas 的标签行改成 `row-wrap`，标签上限 8 → 12（ADR-0009）。
+
 ## 2026-12-05
 
 - **灵感标签**：ideas 加 `tags`，详情里加 / 删标签；首页多一行标签筛选（点一下筛、再点一下撤），标签进卡片 meta，搜索能命中标签（Idea 闭环第一段）。

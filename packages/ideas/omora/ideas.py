@@ -16,6 +16,7 @@ from typing import Any
 
 from omora.sdk import Context
 from omora.sdk.node_css import styled
+from omora.sdk.node_layout import placed
 from omora.sdk.ui import (
     Button,
     Chip,
@@ -48,7 +49,7 @@ _FIELDS = {
     "tags": "json?",
 }
 _SUGGESTIONS = 5
-_TAG_CHIPS = 8
+_TAG_CHIPS = 12
 _RESULTS = 20
 _LIMIT = 200
 _STALE_DAYS = 30
@@ -333,12 +334,16 @@ class IdeasPlugin:
             tag_row: list[Node] = []
             if tags:
                 tag_row = [
-                    Row(
-                        Text("标签", kind="muted"),
-                        *[
-                            Chip(tag, active=state["tag"] == tag, on_click=choose_tag(tag))
-                            for tag in tags
-                        ],
+                    placed(
+                        Row(
+                            Text("标签", kind="muted"),
+                            *[
+                                Chip(tag, active=state["tag"] == tag, on_click=choose_tag(tag))
+                                for tag in tags
+                            ],
+                        ),
+                        flow="row-wrap",
+                        gap="var(--s2)",
                     )
                 ]
             return Page(
@@ -379,13 +384,17 @@ class IdeasPlugin:
                 ),
                 # 长标题不许撑破列宽：这是 css 字段的第一个真实用法（见 #183）。
                 styled(Text(record.title, kind="title"), "overflow-wrap: anywhere"),
-                Row(
-                    Text("标签", kind="muted"),
-                    *[
-                        Chip("×" + tag, on_click=remove_tag(record.id, tag))
-                        for tag in _views.tags_of(record)
-                    ],
-                    Input(placeholder="加标签…", on_submit=add_tag(record.id)),
+                placed(
+                    Row(
+                        Text("标签", kind="muted"),
+                        *[
+                            Chip("×" + tag, on_click=remove_tag(record.id, tag))
+                            for tag in _views.tags_of(record)
+                        ],
+                        Input(placeholder="加标签…", on_submit=add_tag(record.id)),
+                    ),
+                    flow="row-wrap",
+                    gap="var(--s2)",
                 ),
             ]
             player = _views.player(record, media, video_service())

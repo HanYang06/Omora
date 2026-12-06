@@ -62,6 +62,7 @@ def _as_slot(node: dict[str, Any]) -> dict[str, Any]:
     slot: dict[str, Any] = {
         "kind": "dendro:" + str(node["kind"]),
         "props": dict(node["settings"]),
+        "slot": dict(node.get("slot") or {}),
         "events": dict(node["on"]),
         "children": [_as_slot(child) for child in node["layout"]],
     }
@@ -587,14 +588,16 @@ def test_search_matches_a_tag(tmp_path: Path) -> None:
     assert [node["props"]["title"] for node in _nodes(_main(results), "result")] == ["买牛奶"]
 
 
-def test_the_tag_row_is_capped_before_wrap_layout_exists(tmp_path: Path) -> None:
+def test_the_tag_row_shows_at_most_twelve_tags(tmp_path: Path) -> None:
     kernel = _kernel(tmp_path)
     ui = kernel.resolve("ui")
     _capture_text(ui, "买牛奶")
     _open_rail(ui, "买牛奶")
-    for index in range(10):
+    for index in range(20):
         _fire(ui, _tag_input(_tree_view(ui))["events"]["submit"], {"value": f"标签{index}"})
 
     home = _click_button(ui, "← 返回")
 
-    assert len(_chips(home)) - 4 == 8
+    assert len(_chips(home)) - 4 == 12
+    rows = [node for node in _nodes(_main(home), "row") if node["slot"].get("flow") == "row-wrap"]
+    assert len(rows) == 1, "标签行要按 flow=row-wrap 排"

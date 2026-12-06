@@ -21,7 +21,7 @@
 | data / collection 产线 | 已落：data + items / changes 增量 + collection | —                                               | 无（自写）                                                              | L    | M1     |
 | 类型检查后半           | 已落：kind settings 契约 + warning             | —                                               | 生成的 JSON / Python / TS 表                                            | M    | M1     |
 | 复杂度护栏             | 已进 CI：棘轮 + ideas 常数断言                 | 换页面时照抄同一套断言                          | 自写斜率测试                                                            | M    | M1     |
-| 布局                   | 只有 `slot.size/align`                         | 声明式 flow/grid/stack/scroll/gap → CSS         | CSS 本身；gridstack/muuri 仅按需                                        | S/M  | M2     |
+| 布局                   | 已落：flow / gap / justify / items / scroll    | grid / stack 等真实需求再补                     | CSS 本身；gridstack/muuri 仅按需                                        | S/M  | M2     |
 | 层 / 焦点              | 原生 `<dialog>`                                | popover/menu/tooltip + focus scope + 定位       | `@floating-ui/dom`、`focus-trap`、Zag dialog/menu/popover               | M    | M3     |
 | 组件广度               | 38 kind；tabs/accordion/combobox 手写或缺失    | 统一 adapter，逐个换；先量净行数                | Zag：tabs / accordion / select / combobox / tooltip / toast / tree-view | L    | M4     |
 | 表格                   | 无                                             | headless 表格                                   | `@tanstack/table-core`                                                  | M    | M4     |
@@ -48,7 +48,10 @@
 - 补声明式 vocabulary：flow（row/column/wrap）、gap、align/justify、grid（columns/rows/span）、scroll、stack。
 - 映射到 CSS Grid/Flex/overflow，**不自研布局算法**。
 - 只有仪表盘/瀑布流等真实需求出现，才评估 `gridstack.js`（dashboard）或 `muuri`（masonry）；不引 `yoga-layout`（WASM flex + 绝对定位，丢无障碍）。
-- **退出**：四页里至少两页用 vocabulary 排，不再写 kind 私有布局。
+- **已落第一段**（2026-12-06，[ADR-0009](../decisions/0009-layout-descriptors.md)）：`slot` 加
+  flow / gap / justify / items / scroll，渲染器映射 CSS，SDK 用 `placed()`；ideas 的标签行
+  （首页 + 详情）改用 `flow=row-wrap`。
+- **退出**：四页里至少两页用 vocabulary 排，不再写 kind 私有布局。（第二页与 grid 等真实需求。）
 
 ### M3 层 / 焦点
 
