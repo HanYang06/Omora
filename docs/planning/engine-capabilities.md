@@ -22,11 +22,11 @@
 | 类型检查后半           | 已落：kind settings 契约 + warning             | —                                               | 生成的 JSON / Python / TS 表                                            | M    | M1     |
 | 复杂度护栏             | 已进 CI：棘轮 + ideas 常数断言                 | 换页面时照抄同一套断言                          | 自写斜率测试                                                            | M    | M1     |
 | 布局                   | 已落：flow / gap / justify / items / scroll    | grid / stack 等真实需求再补                     | CSS 本身；gridstack/muuri 仅按需                                        | S/M  | M2     |
-| 层 / 焦点              | 原生 `<dialog>`                                | popover/menu/tooltip + focus scope + 定位       | `@floating-ui/dom`、`focus-trap`、Zag dialog/menu/popover               | M    | M3     |
+| 层 / 焦点              | 已落：原生 dialog 作者 API；其余待补           | popover/menu/tooltip + focus scope + 定位       | `@floating-ui/dom`、`focus-trap`、Zag dialog/menu/popover               | M    | M3     |
 | 组件广度               | 38 kind；tabs/accordion/combobox 手写或缺失    | 统一 adapter，逐个换；先量净行数                | Zag：tabs / accordion / select / combobox / tooltip / toast / tree-view | L    | M4     |
 | 表格                   | 无                                             | headless 表格                                   | `@tanstack/table-core`                                                  | M    | M4     |
 | i18n 完整化            | prop→key 静态渲染                              | 参数/复数/select、locale 切换、catalog          | `@formatjs/intl`、`@formatjs/cli`、已有 `intl-messageformat`            | M    | M5     |
-| 主题                   | 浅色                                           | CSS 变量 + token；暗色 `[data-theme]`           | `open-props`                                                            | S    | M5     |
+| 主题                   | 已落：token + 暗色（跟随系统 / data-theme）    | 动效待补；不自研设计系统                        | 纯 CSS token；暂不引 open-props                                         | S    | M5     |
 | 动效                   | 无                                             | 列表进出 + 层过渡                               | `@formkit/auto-animate` + CSS                                           | S    | M5     |
 | 拖拽排序               | 无                                             | 列表排序 / 置顶 / 跨容器                        | `sortablejs`                                                            | M    | M6     |
 | 快捷键                 | 插件级 hotkey                                  | 引擎 command 注册 + 快捷键                      | `tinykeys`；命令面板复用 Zag combobox                                   | M    | M6     |
@@ -55,6 +55,8 @@
 
 ### M3 层 / 焦点
 
+- **已落第一段**（2026-12-06）：`Dialog` 作者 API（`open` / `label` / `on_close`），
+  焦点与 Esc 交给原生 `<dialog>`。
 - 定位：`@floating-ui/dom` + autoUpdate；平台优先 `<dialog>` / `popover` / `inert`。
 - 焦点：`focus-trap` / `tabbable`；模态与 popover 的 focus scope 统一。
 - 组件：Zag dialog/menu/popover 状态机，DOM 仍由 `Kind` 建。
@@ -69,6 +71,8 @@
 
 ### M5 i18n / 主题 / 动效
 
+- **已落第一段**（2026-12-06）：token 层 + 暗色主题。暗色跟随 `prefers-color-scheme`，
+  也可以用 `:root[data-theme="dark"|"light"]` 显式覆盖；阴影 / 遮罩 / 媒体底也 token 化。
 - i18n：message 参数、复数/select、locale 切换、catalog 抽取；schema additive。
 - 主题：token + 暗色；不自研设计系统。
 - 动效：`auto-animate` 列表 + CSS 层过渡。

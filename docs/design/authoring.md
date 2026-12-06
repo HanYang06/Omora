@@ -152,5 +152,5 @@ placed(Row(*chips), flow="row-wrap", gap="var(--s2)")
 - 不 import 内核；只用 `omora.sdk.*`。
 - 不引 React / JSX / hooks；没有组件局部状态，也没有双向绑定。
 - 不把业务逻辑写进页面构造：页面只读 state、发事件。
-- **没有 dialog / 弹层 / 下拉菜单的 Python 作者 API**（引擎词表里有 `dialog`，但还没接到
-  SDK，见 M3）；需要时用展开区域或换页。
+- dialog 有作者 API：`Dialog(*children, open=..., label=..., on_close=...)`（原生
+  `<dialog>`，焦点与 Esc 交给平台）；popover / menu / tooltip 还没有（M3 剩余）。
