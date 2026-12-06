@@ -136,7 +136,7 @@
   aspect-ratio: 16 / 9;
   border: 1px solid var(--line);
   border-radius: var(--r-md);
-  background: #10130f;
+  background: var(--media-bg);
   object-fit: cover;
 }
 
