@@ -19,6 +19,7 @@ class RequirementsPlugin:
 
         page = ui.page(ctx, "requirements", "需求", icon="requirements")
         page.set(Page(content=Empty("还没有需求。")))
+        ui.add_view(ctx, "requirements", "需求", lambda: Empty("还没有需求。"), icon="requirements")
 
 
 __all__ = ["RequirementsPlugin"]

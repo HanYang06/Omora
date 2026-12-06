@@ -36,6 +36,11 @@ export interface ViewConnection {
   connect(): void;
 }
 
+/** 主会话的宿主钩子：首帧前的一次性准备（例如上报设备）。 */
+export interface ViewSessionOptions {
+  readonly prepare?: () => Promise<void>;
+}
+
 export class ViewSession {
   private runtime: TreeRuntime | null = null;
   private host: HTMLElement | null = null;
@@ -46,12 +51,14 @@ export class ViewSession {
   private queue: Promise<void> = Promise.resolve();
   private loading = false;
   private subscribed = false;
+  private prepared = false;
   private offPush: (() => void) | null = null;
   private readonly log: Logger;
 
   constructor(
     private readonly connection: ViewConnection,
     logger: Logger,
+    private readonly options: ViewSessionOptions = {},
   ) {
     this.log = logger.child("view");
   }
@@ -99,6 +106,14 @@ export class ViewSession {
           await this.connection.subscribe([CHANGED_TOPIC]);
         } catch (error) {
           this.log.warning("view.subscribe.failed", { err: textOf(error) });
+        }
+      }
+      if (!this.prepared) {
+        this.prepared = true;
+        try {
+          await this.options.prepare?.();
+        } catch (error) {
+          this.log.error("view.prepare.failed", { err: textOf(error) });
         }
       }
       const list = parseViewList(await this.connection.call("ui", "views", {}));

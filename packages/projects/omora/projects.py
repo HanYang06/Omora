@@ -19,6 +19,7 @@ class ProjectsPlugin:
 
         page = ui.page(ctx, "projects", "项目", icon="projects")
         page.set(Page(content=Empty("还没有项目。")))
+        ui.add_view(ctx, "projects", "项目", lambda: Empty("还没有项目。"), icon="projects")
 
 
 __all__ = ["ProjectsPlugin"]

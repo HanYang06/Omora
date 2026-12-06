@@ -13,15 +13,16 @@ export type EngineMode = "tree" | "tree-live" | "rooted" | "virtual" | "dialog";
  * 解析入口模式（可单独测试）：
  * - `engine=tree` → V1 构建产物预览（读 `/tree/`，挂 TreeRuntime）；
  * - `engine=virtual` / `engine=dialog` → 组件预览（不连 Python）；
- * - 其它（含空查询、`engine=tree-live`、未知值）→ V1 树主会话（连 Python）。
+ * - `engine=tree-live` → 旧协议入口（临时回退）；
+ * - 其它（含空查询、未知值）→ 引擎持有 root 的主会话。
  */
 export function engineMode(search: string): EngineMode {
   const engine = new URLSearchParams(search).get("engine");
   if (engine === "tree") {
     return "tree";
   }
-  if (engine === "rooted") {
-    return "rooted";
+  if (engine === "tree-live") {
+    return "tree-live";
   }
   if (engine === "virtual") {
     return "virtual";
@@ -29,7 +30,7 @@ export function engineMode(search: string): EngineMode {
   if (engine === "dialog") {
     return "dialog";
   }
-  return "tree-live";
+  return "rooted";
 }
 
 /** 主会话入口：只走 V1 树（连 Python，拉 ui.tree）；不再退回 Slot。 */
@@ -50,7 +51,9 @@ function startRooted(container: HTMLElement): void {
   const logger = createLogger({
     call: (target, method, args) => connection.call(target, method, args),
   });
-  const session = new ViewSession(connection, logger);
+  const session = new ViewSession(connection, logger, {
+    prepare: () => reportDevicesOnce(connection),
+  });
   session.mount(container);
 }
 
@@ -90,8 +93,8 @@ function startTree(container: HTMLElement): void {
 }
 
 /**
- * 启动入口：默认走 V1 树主会话（连 Python）；`?engine=tree` / `virtual` / `dialog`
- * 是内置预览，不连 Python。
+ * 启动入口：默认走引擎持有 root 的主会话（连 Python）；`?engine=tree-live` 是旧协议回退，
+ * `?engine=tree` / `virtual` / `dialog` 是内置预览，不连 Python。
  *
  * 单独导出便于入口级测试；HTML 加载本模块时 `#root` 一定在。
  */
@@ -101,8 +104,8 @@ export function bootstrap(container: HTMLElement, search: string): void {
     startTree(container);
     return;
   }
-  if (mode === "rooted") {
-    startRooted(container);
+  if (mode === "tree-live") {
+    startTreeLive(container);
     return;
   }
   if (mode === "virtual") {
@@ -113,7 +116,7 @@ export function bootstrap(container: HTMLElement, search: string): void {
     startDialog(container);
     return;
   }
-  startTreeLive(container);
+  startRooted(container);
 }
 
 // 被测试 / 工具 import 时没有 #root，不能起副作用；真正入口（index.html）一定有。

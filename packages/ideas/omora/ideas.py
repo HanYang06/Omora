@@ -14,13 +14,14 @@ from __future__ import annotations
 from datetime import timedelta
 from typing import Any
 
-from omora.sdk import Context
+from omora.sdk import Context, Data, For
+from omora.sdk import data as send_data
+from omora.sdk import refresh as refresh_view
 from omora.sdk.node_css import styled
 from omora.sdk.node_layout import placed
 from omora.sdk.ui import (
     Button,
     Chip,
-    Collection,
     Column,
     Empty,
     Handler,
@@ -93,6 +94,8 @@ class IdeasPlugin:
             searchable=["title", "tags"],
             pinned="pinned",
         )
+        rail_data = Data("ideas.rail")
+        feed_data = Data("ideas.feed")
         state: dict[str, Any] = {
             "mode": HOME,
             "query": "",
@@ -116,15 +119,19 @@ class IdeasPlugin:
 
         def push_items() -> None:
             """列表变了才推数据：结构不动，客户端按 key 只改动的那些条目。"""
-            if handle is None:
-                return
-            handle.data("ideas.rail", items=[item(record) for record in state["items"]])
-            handle.data("ideas.feed", items=[item(record) for record in state["feed"]])
+            rail_items = [item(record) for record in state["items"]]
+            feed_items = [item(record) for record in state["feed"]]
+            if handle is not None:
+                handle.data("ideas.rail", items=rail_items)
+                handle.data("ideas.feed", items=feed_items)
+            send_data(rail_data, items=rail_items)
+            send_data(feed_data, items=feed_items)
 
         def refresh() -> None:
             """异步（服务回调）里让 build 页按最新 state 重画；事件回包里本来就会重建。"""
             if handle is not None:
                 handle.refresh()
+            refresh_view(view="ideas")
 
         def tag_names() -> list[str]:
             """条目上出现过的标签（去重、排序）；筛选与截断都看它。"""
@@ -312,7 +319,7 @@ class IdeasPlugin:
             # 索引栏也是一个集合槽：条目再多，这一页的节点数不变。
             return Rail(
                 "全部灵感",
-                Collection("ideas.rail", "id", {"item": _views.rail_template(open_item)}),
+                For(rail_data, item=_views.rail_template(open_item)),
             )
 
         def feed() -> Node:
@@ -322,7 +329,7 @@ class IdeasPlugin:
                     return Empty(f"「{tag}」下还没有灵感。", "换一个标签，或再点一下它。")
                 title, hint = _EMPTY[str(state["filter"])]
                 return Empty(title, hint)
-            return Collection("ideas.feed", "id", {"item": _views.card_template(open_item)})
+            return For(feed_data, item=_views.card_template(open_item))
 
         def home() -> Page:
             items = state["items"]
@@ -434,6 +441,7 @@ class IdeasPlugin:
             icon="ideas",
         )
         handle.rebuild(build)
+        ui.add_view(ctx, "ideas", "灵感", build, icon="ideas")
         refresh_items()
 
 

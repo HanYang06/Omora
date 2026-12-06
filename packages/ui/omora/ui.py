@@ -117,6 +117,9 @@ class Ui:
         self._tree_handlers: dict[str, Callable[[dict[str, Any]], None]] = {}
         # 上一代 handler 留一次宽限：组件卸载时提交带的 id 属于上一代，不能丢。
         self._previous_handlers: dict[str, Callable[[dict[str, Any]], None]] = {}
+        # 新视图走独立的一套 handler：旧 tree 路径还在时，两代不能互相顶掉。
+        self._view_handlers: dict[str, Callable[[dict[str, Any]], None]] = {}
+        self._previous_view_handlers: dict[str, Callable[[dict[str, Any]], None]] = {}
         self._tree_document: dict[str, Any] | None = None
         self._tree_version = 0
         self._tree_seq = 0
@@ -210,20 +213,9 @@ class Ui:
         if isinstance(content, Page):
             content = content.content
         handlers: dict[str, Callable[[dict[str, Any]], None]] = {}
-
-        def register(callback: Callable[[dict[str, Any]], None], node_id: str, event: str) -> str:
-            handler = f"tree:{node_id}:{event}"
-            handlers[handler] = callback
-            return handler
-
-        root = content_tree(
-            content,
-            name=name,
-            register=register,
-            tag=self._tag_view(name),
-        )
-        self._previous_handlers = self._tree_handlers
-        self._tree_handlers = handlers
+        root = self._record_tree(content, name, handlers)
+        self._previous_view_handlers = self._view_handlers
+        self._view_handlers = handlers
         self._active_view = name
         self._log.debug("ui.view", view=name)
         payload: dict[str, Any] = {"kind": "tree", "root": root}
@@ -234,10 +226,10 @@ class Ui:
 
     def event(self, handler: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
         """派发一个 handler，把这次回调里交的更新合成一批。"""
-        callback = self._tree_handlers.get(handler)
+        callback = self._view_handlers.get(handler)
         late = False
         if callback is None:
-            callback = self._previous_handlers.get(handler)
+            callback = self._previous_view_handlers.get(handler)
             late = callback is not None
         if callback is None:
             self._log.warning("ui.view.event.unknown", handler=handler)
@@ -311,7 +303,7 @@ class Ui:
         if target is None or target not in self._views:
             raise LookupError("找不到节点所属的视图")
         content = new.content if isinstance(new, Page) else new
-        root = self._record_tree(content, target, self._tree_handlers)
+        root = self._record_tree(content, target, self._view_handlers)
         self.enqueue_update({"kind": "node", "id": node_id, "root": root}, view=target)
 
     def refresh_view(self, *, view: str | None = None) -> None:
@@ -319,6 +311,9 @@ class Ui:
         target = view or self._active_view
         if target is None or target not in self._views:
             raise LookupError("找不到要刷新的视图")
+        if self._active_view != target:
+            # 引擎没在看这一页：下一次 ui.view 会现算，不推一帧没人听的树。
+            return
         payload = self.view(target)
         update: dict[str, Any] = {"kind": "tree", "root": payload["root"]}
         data = payload.get("data")

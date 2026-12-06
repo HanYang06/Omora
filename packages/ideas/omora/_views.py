@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from omora.sdk.node_bind import bound
+from omora.sdk import item as item_field
 from omora.sdk.ui import (
     Audio,
     Button,
@@ -29,7 +29,7 @@ from ._format import snippet, when
 
 def rail_template(on_click: Handler) -> Item:
     """索引栏一行的模板：标题 / 时间从条目投影，点哪行由事件 payload 的 item 决定。"""
-    return bound(Item("", meta="", on_click=on_click), title="item.title", meta="item.meta")
+    return Item(item_field.title, meta=item_field.meta, on_click=on_click)
 
 
 def back_bar(handler: Handler) -> Node:
@@ -75,7 +75,7 @@ def saved(  # noqa: PLR0913 —— 面板装配的命名参数
 
 def card_template(on_click: Handler) -> Card:
     """feed 里一张卡的模板：标题 / 时间从条目投影；媒体只在详情里放。"""
-    return bound(Card("", meta="", on_click=on_click), title="item.title", meta="item.meta")
+    return Card(item_field.title, meta=item_field.meta, on_click=on_click)
 
 
 def result(record: Any, query: str, media: Any, on_click: Handler) -> Result:

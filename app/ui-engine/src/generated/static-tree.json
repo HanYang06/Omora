@@ -220,13 +220,10 @@
                           "kind": "item",
                           "order": 10,
                           "layout": [],
-                          "settings": {
-                            "meta": "",
-                            "title": ""
-                          },
+                          "settings": {},
                           "bind": {
-                            "title": "item.title",
-                            "meta": "item.meta"
+                            "meta": "item.meta",
+                            "title": "item.title"
                           },
                           "on": {},
                           "emit": {}

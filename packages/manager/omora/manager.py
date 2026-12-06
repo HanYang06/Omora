@@ -14,6 +14,7 @@ from collections.abc import Callable
 from typing import Any, Protocol
 
 from omora.sdk import Context
+from omora.sdk import refresh as refresh_view
 from omora.sdk.ui import Page
 
 from ._metadata import Catalog, InstalledCatalog, Metadata, MetadataError, PluginRecord
@@ -260,6 +261,7 @@ class Manager:
         """状态变了就把设置页的树重交一次；客户端没在看这一页时 ui 不会推。"""
         if self._page is not None:
             self._page.set(self._build_page())
+            refresh_view(view="plugins")
 
     def _sync_page(self) -> None:
         if not self._ctx.has("ui"):
@@ -275,6 +277,7 @@ class Manager:
             icon="settings",
         )
         self._page.set(self._build_page())
+        ui.add_view(self._ctx, "plugins", "插件", self._build_page, icon="settings")
         self._ui = ui
 
     def _build_page(self) -> Page:
