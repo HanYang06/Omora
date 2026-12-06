@@ -116,15 +116,17 @@ def _node_record(  # noqa: PLR0913 —— 节点字段与 schema 一致
 
 
 Register = Callable[[Callable[[dict[str, Any]], None], str, str], str]
+NodeTag = Callable[[Node, str], None]
 
 
-def _collection_node(
+def _collection_node(  # noqa: PLR0913 —— 节点字段与 schema 一致
     node: Collection,
     *,
     parent_chain: str,
     key: str,
     order: int,
     register: Register | None = None,
+    tag: NodeTag | None = None,
 ) -> dict[str, Any]:
     """集合槽：模板各建一棵不挂载的子树（chain 挂在槽下面），条目由运行时展开。"""
     node_id = tree_id(key)
@@ -136,9 +138,12 @@ def _collection_node(
             key=f"{key}/template/{name}",
             order=ORDER_STEP,
             register=register,
+            tag=tag,
         )
         for name, template in node.templates
     }
+    if tag is not None:
+        tag(node, node_id)
     return _node_record(
         node_id=node_id,
         chain=chain,
@@ -154,18 +159,24 @@ def _collection_node(
     )
 
 
-def _ui_node(
+def _ui_node(  # noqa: PLR0913 —— 节点字段与 schema 一致
     node: Node,
     *,
     parent_chain: str,
     key: str,
     order: int,
     register: Register | None = None,
+    tag: NodeTag | None = None,
 ) -> dict[str, Any]:
     """legacy Node → V1 节点：children 进 layout，on_* 换成 handler id，其余进 settings。"""
     if isinstance(node, Collection):
         return _collection_node(
-            node, parent_chain=parent_chain, key=key, order=order, register=register
+            node,
+            parent_chain=parent_chain,
+            key=key,
+            order=order,
+            register=register,
+            tag=tag,
         )
     node_id = tree_id(key)
     chain = _chain(parent_chain, node_id)
@@ -182,6 +193,7 @@ def _ui_node(
                     key=f"{key}/{index}",
                     order=(index + 1) * ORDER_STEP,
                     register=register,
+                    tag=tag,
                 )
                 for index, child in enumerate(value)
             ]
@@ -192,6 +204,8 @@ def _ui_node(
             continue
         elif value is not None:
             settings[field.name] = value
+    if tag is not None:
+        tag(node, node_id)
     return _node_record(
         node_id=node_id,
         chain=chain,
@@ -355,6 +369,31 @@ def content_partial(
     }
 
 
+def content_tree(
+    content: Node,
+    *,
+    name: str,
+    register: Register | None = None,
+    tag: NodeTag | None = None,
+) -> dict[str, Any]:
+    """一页的内容树：根 chain 是引擎挂载前的相对值，引擎会重算。
+
+    根节点仍是普通 `dendro.tree/1` 节点；插件不需要知道页面容器 / root 的 id。
+    """
+    if not isinstance(content, Node):
+        raise TypeError("view 必须返回 omora.sdk.ui.Node")
+    _text(name, "view.name")
+    parent_chain = tree_id(f"omora.view/{name}")
+    return _ui_node(
+        content,
+        parent_chain=parent_chain,
+        key=f"omora.view/{name}/root",
+        order=ORDER_STEP,
+        register=register,
+        tag=tag,
+    )
+
+
 def build_page(  # noqa: PLR0913 —— 一页的构建输入
     *,
     name: str,
@@ -432,6 +471,7 @@ __all__ = [
     "build_page",
     "compose",
     "content_partial",
+    "content_tree",
     "nav_partials",
     "tree_id",
 ]

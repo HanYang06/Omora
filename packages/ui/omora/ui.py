@@ -18,16 +18,17 @@ from typing import Any
 from omora.core.log import Log, NullLog
 from omora.sdk import Context
 from omora.sdk.realtime import emit
-from omora.sdk.tree_build import NavEntry, build_page, compose
+from omora.sdk.tree_build import NavEntry, build_page, compose, content_tree
 from omora.sdk.tree_check import TreeWarning, check_tree
 from omora.sdk.tree_diff import diff_documents, needs_full
 from omora.sdk.tree_ops import UNSET, DataOp, op_wire, serialize_ops
-from omora.sdk.ui import Page
+from omora.sdk.ui import Node, Page
 
 from ._changes import changes_between
 from ._handle import PageHandle
 
 Builder = Callable[[], Page]
+ViewBuilder = Callable[[], Node]
 Counter = Callable[[], int]
 
 CHANGED_TOPIC = "ui.changed"
@@ -41,6 +42,16 @@ class PageInfo:
     label: str
     owner: str
     icon: str | None
+
+
+@dataclass(frozen=True)
+class _View:
+    """一个视图：导航上的一条，内容由插件自己的 `build()` 现算。"""
+
+    owner: str
+    title: str
+    icon: str | None
+    build: ViewBuilder
 
 
 class _Page:
@@ -91,6 +102,9 @@ def _find_collection_key(node: object, source: str) -> str | None:
 class Ui:
     def __init__(self, log: Log | None = None, ctx: Context | None = None) -> None:
         self._pages: dict[str, _Page] = {}
+        self._views: dict[str, _View] = {}
+        self._active_view: str | None = None
+        self._pending_updates: list[dict[str, Any]] = []
         self._log = log if log is not None else NullLog()
         self._ctx = ctx
         self._in_event = False
@@ -136,6 +150,121 @@ class Ui:
 
         ctx.effect(remove)
         return PageHandle(self, name)
+
+    def add_view(
+        self,
+        ctx: Context,
+        name: str,
+        title: str,
+        build: ViewBuilder,
+        icon: str | None = None,
+    ) -> None:
+        """登记一个视图；插件卸载时视图跟着消失。
+
+        视图只回答“这一页长什么样”：`build()` 现算一棵节点树，导航由引擎按
+        `views()` 生成，插件不持有 root / page 对象。
+        """
+        if not isinstance(name, str) or name.strip() == "":
+            raise ValueError("view.name 必须是非空字符串")
+        if not isinstance(title, str) or title.strip() == "":
+            raise ValueError(f"view.{name}.title 必须是非空字符串")
+        if icon is not None and (not isinstance(icon, str) or icon.strip() == ""):
+            raise ValueError(f"view.{name}.icon 必须是非空字符串")
+        if not callable(build):
+            raise TypeError("view.build 必须可调用")
+        if name in self._views:
+            raise ValueError(f"视图重复登记: {name}")
+        self._views[name] = _View(ctx.name, title, icon, build)
+
+        def remove() -> None:
+            self._views.pop(name, None)
+            if self._active_view == name:
+                self._active_view = None
+
+        ctx.effect(remove)
+
+    def views(self) -> dict[str, Any]:
+        """导航用的视图列表；保持登记顺序。"""
+        return {
+            "kind": "views",
+            "views": [
+                {
+                    "name": name,
+                    "title": entry.title,
+                    **({"icon": entry.icon} if entry.icon is not None else {}),
+                }
+                for name, entry in self._views.items()
+            ],
+        }
+
+    def view(self, name: str) -> dict[str, Any]:
+        """现算一个视图的页树；handler 按稳定 id 登记，给下一次 event 用。"""
+        entry = self._views.get(name)
+        if entry is None:
+            raise LookupError(f"未知视图: {name}")
+        content = entry.build()
+        if isinstance(content, Page):
+            content = content.content
+        handlers: dict[str, Callable[[dict[str, Any]], None]] = {}
+
+        def register(callback: Callable[[dict[str, Any]], None], node_id: str, event: str) -> str:
+            handler = f"tree:{node_id}:{event}"
+            handlers[handler] = callback
+            return handler
+
+        root = content_tree(
+            content,
+            name=name,
+            register=register,
+            tag=self._tag_view(name),
+        )
+        self._previous_handlers = self._tree_handlers
+        self._tree_handlers = handlers
+        self._active_view = name
+        self._pending_updates = []
+        self._log.debug("ui.view", view=name)
+        return {"kind": "tree", "root": root}
+
+    def event(self, handler: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+        """派发一个 handler，把这次回调里交的更新合成一批。"""
+        callback = self._tree_handlers.get(handler)
+        late = False
+        if callback is None:
+            callback = self._previous_handlers.get(handler)
+            late = callback is not None
+        if callback is None:
+            self._log.warning("ui.view.event.unknown", handler=handler)
+            raise LookupError(f"未知 handler: {handler}")
+        if late:
+            self._log.info("ui.view.event.stale", handler=handler, view=self._active_view)
+        self._pending_updates = []
+        self._in_event = True
+        try:
+            callback({} if payload is None else payload)
+        finally:
+            self._in_event = False
+        updates = self._pending_updates
+        self._pending_updates = []
+        return {
+            "kind": "updates",
+            "view": self._active_view or "",
+            "updates": updates,
+        }
+
+    def enqueue_update(self, update: dict[str, Any]) -> None:
+        """SDK 在事件回调里交的一条更新；由 `event()` 合成一批。"""
+        if not self._in_event:
+            raise RuntimeError("更新只能在事件回调里交")
+        self._pending_updates.append(update)
+
+    def _tag_view(self, view: str) -> Callable[[Node, str], None]:
+        """把节点对象和它在本视图里的 id 绑上：`ui.update(node, ...)` 靠它找目标。"""
+
+        def tag(node: Node, node_id: str) -> None:
+            object.__setattr__(node, "_view_node_id", node_id)
+            object.__setattr__(node, "_view_name", view)
+
+        return tag
 
     def set_page(self, name: str, page: Page) -> None:
         """插件交来一页当前的树；active 页立即推一帧 `ui.changed`。
