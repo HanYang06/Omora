@@ -17,7 +17,7 @@
 ```text
 插件 add_view / build() → ui.view(name)
   → 页树 root + data 快照
-  → src/generated/static-tree.json（omora.view.build/1；提交；--check 防漂移）
+  → app/ui-engine/build/static-tree.json（omora.view.build/1；提交；--check 防漂移）
 ```
 
 形状：

@@ -14,7 +14,7 @@ import { mountTreeDocument } from "../../../src/app/tree/tree_renderer";
 
 // jsdom 下 Vite 会把 new URL(..., import.meta.url) 改写成 dev server 地址，用 node:path。
 const HERE = dirname(fileURLToPath(import.meta.url));
-const INPUT_PATH = resolve(HERE, "../../../src/generated/static-tree.json");
+const INPUT_PATH = resolve(HERE, "../../../build/static-tree.json");
 
 function ideasInput(): TreeBuildInput {
   return JSON.parse(readFileSync(INPUT_PATH, "utf8")) as TreeBuildInput;

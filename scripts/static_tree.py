@@ -1,4 +1,4 @@
-"""构建期视图输入：把每个 `ui.view` 的页树 + 数据快照写进 generated/static-tree.json。
+"""构建期视图输入：把每个 `ui.view` 的页树 + 数据快照写进 app/ui-engine/build/static-tree.json。
 
     uv run python scripts/static_tree.py            # 重写产物
     uv run python scripts/static_tree.py --check    # 只校验是否最新（CI）
@@ -24,7 +24,7 @@ from boot import Config, build  # noqa: E402
 from main import SYSTEM_PLUGINS  # noqa: E402
 from omora.core.kernel import Kernel  # noqa: E402
 
-OUT = ROOT / "app" / "ui-engine" / "src" / "generated" / "static-tree.json"
+OUT = ROOT / "app" / "ui-engine" / "build" / "static-tree.json"
 
 
 @contextmanager

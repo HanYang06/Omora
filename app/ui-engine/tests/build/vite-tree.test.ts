@@ -50,7 +50,7 @@ afterAll(() => {
 describe("treeArtifactsPlugin：构建期产物", () => {
   it("默认输入是生成的 static-tree.json", () => {
     expect(defaultTreeInputPath().replaceAll("\\", "/")).toContain(
-      "app/ui-engine/src/generated/static-tree.json",
+      "app/ui-engine/build/static-tree.json",
     );
   });
 

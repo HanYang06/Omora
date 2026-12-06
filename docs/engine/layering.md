@@ -20,8 +20,9 @@ app/ui-engine/src/
   app/         入口 / 连接 / 日志 / 设备上报 / 视图会话 / V1 宿主与渲染适配 / 预览
   build/       Vite 插件：视图页树 → 每页文档与 /tree/ 产物（dev 与 build）
   platform/    media / capture / search 等宿主工具
-  generated/   static-tree.json、keys.ts（生成物）
   styles/      CSS
+
+app/ui-engine/build/  static-tree.json（生成的构建输入，不进 src）
 ```
 
 ## 2. 依赖规则
