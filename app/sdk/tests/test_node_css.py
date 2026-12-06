@@ -8,7 +8,7 @@ import pytest
 
 from omora.sdk.node_css import styled
 from omora.sdk.tree import TreeError, parse_node
-from omora.sdk.tree_build import build_page, compose
+from omora.sdk.tree_build import content_tree
 from omora.sdk.ui import Column, Page, Text
 
 ID = "a" * 16
@@ -56,8 +56,7 @@ def test_css_must_be_a_plain_declaration_block(css: str) -> None:
 
 def test_build_writes_css_and_collection_templates_keep_it() -> None:
     page = Page(content=Column(styled(Text(text="x"), "color: red")))
-    built = build_page(name="p", title="t", route="/p", page=page, owner="ideas", nav=[])
-    document = compose(built["base"], built["partials"])
+    document = content_tree(page.content, name="p")
 
     def find(node: dict[str, Any]) -> dict[str, Any] | None:
         if node["kind"] == "text":
@@ -68,7 +67,7 @@ def test_build_writes_css_and_collection_templates_keep_it() -> None:
                 return found
         return None
 
-    text = find(document["root"])
+    text = find(document)
     assert text is not None
     assert text["css"] == "color: red"
 

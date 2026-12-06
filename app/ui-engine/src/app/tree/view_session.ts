@@ -14,7 +14,7 @@ import { fetchMedia } from "../../platform/media";
 import type { RenderContext } from "../../renderer/types";
 import { CallError } from "../connection";
 import type { Logger } from "../log";
-import { buildRootDocument, isNavHandler, navNameOf } from "./root";
+import { buildRootDocument, isNavHandler, navNameOf } from "../../contract/shell";
 import { mountTreeDocument } from "./tree_renderer";
 import {
   applyPage,

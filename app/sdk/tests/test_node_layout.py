@@ -8,8 +8,8 @@ import pytest
 
 from omora.sdk.node_layout import placed
 from omora.sdk.tree import Placement, parse_node
-from omora.sdk.tree_build import build_page
-from omora.sdk.ui import Column, Page, Row, Text
+from omora.sdk.tree_build import content_tree
+from omora.sdk.ui import Column, Row, Text
 
 
 def test_placed_writes_the_slot_spec() -> None:
@@ -26,16 +26,10 @@ def test_placed_validates_enums_and_span() -> None:
 
 
 def test_tree_build_carries_the_slot() -> None:
-    built: dict[str, Any] = build_page(
+    root: dict[str, Any] = content_tree(
+        placed(Row(Text("甲")), flow="row-wrap", gap=6),
         name="ideas",
-        title="灵感",
-        route="/ideas",
-        page=Page(content=placed(Row(Text("甲")), flow="row-wrap", gap=6)),
-        owner="test",
-        nav=[],
     )
-
-    root = built["partials"][-1]["root"]
 
     assert root["slot"] == {"flow": "row-wrap", "gap": 6}
 

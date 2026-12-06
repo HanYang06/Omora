@@ -1,282 +1,192 @@
 {
-  "format": "omora.tree.build/1",
+  "format": "omora.view.build/1",
   "default": "ideas",
-  "pages": [
+  "views": [
     {
       "name": "ideas",
       "title": "灵感",
       "route": "/ideas",
-      "base": {
-        "schema": "dendro.tree/1",
-        "version": 1,
-        "root": {
-          "id": "774cd5671b9ad811",
-          "chain": "774cd5671b9ad811",
-          "kind": "app",
-          "order": 0,
-          "layout": [
-            {
-              "id": "dcc3ca018d365b00",
-              "chain": "774cd5671b9ad811.dcc3ca018d365b00",
-              "kind": "column",
-              "order": 10,
-              "layout": [],
-              "settings": {},
-              "bind": {},
-              "on": {},
-              "emit": {},
-              "title": "nav"
-            },
-            {
-              "id": "1a99fbf45836c39e",
-              "chain": "774cd5671b9ad811.1a99fbf45836c39e",
-              "kind": "column",
-              "order": 20,
-              "layout": [
-                {
-                  "id": "fca56174e5ff50cf",
-                  "chain": "774cd5671b9ad811.1a99fbf45836c39e.fca56174e5ff50cf",
-                  "kind": "column",
-                  "order": 10,
-                  "layout": [],
-                  "settings": {},
-                  "bind": {},
-                  "on": {},
-                  "emit": {},
-                  "title": "灵感",
-                  "slot": {
-                    "size": {
-                      "width": "fill"
-                    }
-                  }
-                }
-              ],
-              "settings": {},
-              "bind": {},
-              "on": {},
-              "emit": {},
-              "title": "main",
-              "slot": {
-                "size": {
-                  "width": "fill"
-                }
-              }
-            }
-          ],
-          "settings": {},
-          "bind": {},
-          "on": {},
-          "emit": {},
-          "title": "root"
-        },
-        "pages": [
+      "root": {
+        "id": "fb337cb32fef8303",
+        "chain": "f6bbf96a0bf40206.fb337cb32fef8303",
+        "kind": "split",
+        "order": 10,
+        "layout": [
           {
-            "id": "fca56174e5ff50cf",
-            "title": "灵感",
-            "route": "/ideas"
-          }
-        ],
-        "active": "fca56174e5ff50cf",
-        "data": {}
-      },
-      "partials": [
-        {
-          "schema": "dendro.tree/1",
-          "source": "ui",
-          "mount": {
-            "parent": "dcc3ca018d365b00",
-            "mode": "new"
-          },
-          "root": {
-            "id": "991a7b50ccd51efa",
-            "chain": "774cd5671b9ad811.dcc3ca018d365b00.991a7b50ccd51efa",
-            "kind": "page-link",
-            "order": 10,
-            "layout": [],
-            "settings": {
-              "label": "灵感",
-              "route": "/ideas",
-              "active": true,
-              "icon": "ideas"
-            },
-            "bind": {},
-            "on": {},
-            "emit": {},
-            "title": "灵感"
-          }
-        },
-        {
-          "schema": "dendro.tree/1",
-          "source": "ui",
-          "mount": {
-            "parent": "dcc3ca018d365b00",
-            "mode": "new"
-          },
-          "root": {
-            "id": "0781aaeef7699444",
-            "chain": "774cd5671b9ad811.dcc3ca018d365b00.0781aaeef7699444",
-            "kind": "page-link",
-            "order": 20,
-            "layout": [],
-            "settings": {
-              "label": "项目",
-              "route": "/projects",
-              "active": false,
-              "icon": "projects"
-            },
-            "bind": {},
-            "on": {},
-            "emit": {},
-            "title": "项目"
-          }
-        },
-        {
-          "schema": "dendro.tree/1",
-          "source": "ui",
-          "mount": {
-            "parent": "dcc3ca018d365b00",
-            "mode": "new"
-          },
-          "root": {
-            "id": "1bd055c8647222f5",
-            "chain": "774cd5671b9ad811.dcc3ca018d365b00.1bd055c8647222f5",
-            "kind": "page-link",
-            "order": 30,
-            "layout": [],
-            "settings": {
-              "label": "需求",
-              "route": "/requirements",
-              "active": false,
-              "icon": "requirements"
-            },
-            "bind": {},
-            "on": {},
-            "emit": {},
-            "title": "需求"
-          }
-        },
-        {
-          "schema": "dendro.tree/1",
-          "source": "ui",
-          "mount": {
-            "parent": "dcc3ca018d365b00",
-            "mode": "new"
-          },
-          "root": {
-            "id": "580c3f82107e319a",
-            "chain": "774cd5671b9ad811.dcc3ca018d365b00.580c3f82107e319a",
-            "kind": "page-link",
-            "order": 40,
-            "layout": [],
-            "settings": {
-              "label": "插件",
-              "route": "/plugins",
-              "active": false,
-              "icon": "settings"
-            },
-            "bind": {},
-            "on": {},
-            "emit": {},
-            "title": "插件"
-          }
-        },
-        {
-          "schema": "dendro.tree/1",
-          "source": "ideas",
-          "mount": {
-            "parent": "fca56174e5ff50cf",
-            "mode": "new"
-          },
-          "root": {
-            "id": "beeb99ae14a069f0",
-            "chain": "774cd5671b9ad811.1a99fbf45836c39e.fca56174e5ff50cf.beeb99ae14a069f0",
-            "kind": "split",
+            "id": "359558f9175b506e",
+            "chain": "f6bbf96a0bf40206.fb337cb32fef8303.359558f9175b506e",
+            "kind": "rail",
             "order": 10,
             "layout": [
               {
-                "id": "4f92399372e20125",
-                "chain": "774cd5671b9ad811.1a99fbf45836c39e.fca56174e5ff50cf.beeb99ae14a069f0.4f92399372e20125",
-                "kind": "rail",
+                "id": "85529bb32e6fbe6c",
+                "chain": "f6bbf96a0bf40206.fb337cb32fef8303.359558f9175b506e.85529bb32e6fbe6c",
+                "kind": "column",
                 "order": 10,
+                "layout": [],
+                "settings": {},
+                "bind": {},
+                "on": {},
+                "emit": {},
+                "collection": {
+                  "source": "ideas.rail",
+                  "key": "id",
+                  "select": "template",
+                  "templates": {
+                    "item": {
+                      "id": "ec588ffb642ed4bd",
+                      "chain": "f6bbf96a0bf40206.fb337cb32fef8303.359558f9175b506e.85529bb32e6fbe6c.ec588ffb642ed4bd",
+                      "kind": "item",
+                      "order": 10,
+                      "layout": [],
+                      "settings": {},
+                      "bind": {
+                        "meta": "item.meta",
+                        "title": "item.title"
+                      },
+                      "on": {
+                        "click": "tree:ec588ffb642ed4bd:click"
+                      },
+                      "emit": {}
+                    }
+                  }
+                }
+              }
+            ],
+            "settings": {
+              "title": "全部灵感"
+            },
+            "bind": {},
+            "on": {},
+            "emit": {}
+          },
+          {
+            "id": "249f03439d6c9027",
+            "chain": "f6bbf96a0bf40206.fb337cb32fef8303.249f03439d6c9027",
+            "kind": "column",
+            "order": 20,
+            "layout": [
+              {
+                "id": "e9502de25a17905f",
+                "chain": "f6bbf96a0bf40206.fb337cb32fef8303.249f03439d6c9027.e9502de25a17905f",
+                "kind": "search",
+                "order": 10,
+                "layout": [],
+                "settings": {
+                  "placeholder": "搜索灵感…",
+                  "value": ""
+                },
+                "bind": {},
+                "on": {
+                  "query": "tree:e9502de25a17905f:query",
+                  "submit": "tree:e9502de25a17905f:submit"
+                },
+                "emit": {}
+              },
+              {
+                "id": "8e163fc458fa11df",
+                "chain": "f6bbf96a0bf40206.fb337cb32fef8303.249f03439d6c9027.8e163fc458fa11df",
+                "kind": "row",
+                "order": 20,
                 "layout": [
                   {
-                    "id": "1b40d5f697ed1190",
-                    "chain": "774cd5671b9ad811.1a99fbf45836c39e.fca56174e5ff50cf.beeb99ae14a069f0.4f92399372e20125.1b40d5f697ed1190",
-                    "kind": "column",
+                    "id": "6284c1cb3acb839e",
+                    "chain": "f6bbf96a0bf40206.fb337cb32fef8303.249f03439d6c9027.8e163fc458fa11df.6284c1cb3acb839e",
+                    "kind": "tile",
                     "order": 10,
                     "layout": [],
-                    "settings": {},
+                    "settings": {
+                      "icon": "text",
+                      "title": "文字"
+                    },
                     "bind": {},
-                    "on": {},
-                    "emit": {},
-                    "collection": {
-                      "source": "ideas.rail",
-                      "key": "id",
-                      "select": "template",
-                      "templates": {
-                        "item": {
-                          "id": "fe5ac6077bf73a27",
-                          "chain": "774cd5671b9ad811.1a99fbf45836c39e.fca56174e5ff50cf.beeb99ae14a069f0.4f92399372e20125.1b40d5f697ed1190.fe5ac6077bf73a27",
-                          "kind": "item",
-                          "order": 10,
-                          "layout": [],
-                          "settings": {},
-                          "bind": {
-                            "meta": "item.meta",
-                            "title": "item.title"
-                          },
-                          "on": {},
-                          "emit": {}
-                        }
-                      }
-                    }
+                    "on": {
+                      "click": "tree:6284c1cb3acb839e:click"
+                    },
+                    "emit": {}
                   }
                 ],
                 "settings": {
-                  "title": "全部灵感"
+                  "spread": false
                 },
                 "bind": {},
                 "on": {},
                 "emit": {}
               },
               {
-                "id": "2dab97e4990f89d2",
-                "chain": "774cd5671b9ad811.1a99fbf45836c39e.fca56174e5ff50cf.beeb99ae14a069f0.2dab97e4990f89d2",
-                "kind": "column",
-                "order": 20,
+                "id": "b83578a38a5e4cf5",
+                "chain": "f6bbf96a0bf40206.fb337cb32fef8303.249f03439d6c9027.b83578a38a5e4cf5",
+                "kind": "panel",
+                "order": 30,
                 "layout": [
                   {
-                    "id": "7c292d05c4169d82",
-                    "chain": "774cd5671b9ad811.1a99fbf45836c39e.fca56174e5ff50cf.beeb99ae14a069f0.2dab97e4990f89d2.7c292d05c4169d82",
-                    "kind": "search",
-                    "order": 10,
-                    "layout": [],
-                    "settings": {
-                      "placeholder": "搜索灵感…",
-                      "value": ""
-                    },
-                    "bind": {},
-                    "on": {},
-                    "emit": {}
-                  },
-                  {
-                    "id": "1253e1445e74bdd1",
-                    "chain": "774cd5671b9ad811.1a99fbf45836c39e.fca56174e5ff50cf.beeb99ae14a069f0.2dab97e4990f89d2.1253e1445e74bdd1",
+                    "id": "9945be77bc8ecd21",
+                    "chain": "f6bbf96a0bf40206.fb337cb32fef8303.249f03439d6c9027.b83578a38a5e4cf5.9945be77bc8ecd21",
                     "kind": "row",
-                    "order": 20,
+                    "order": 10,
                     "layout": [
                       {
-                        "id": "fc51989423e60348",
-                        "chain": "774cd5671b9ad811.1a99fbf45836c39e.fca56174e5ff50cf.beeb99ae14a069f0.2dab97e4990f89d2.1253e1445e74bdd1.fc51989423e60348",
-                        "kind": "tile",
+                        "id": "61255dd373d17925",
+                        "chain": "f6bbf96a0bf40206.fb337cb32fef8303.249f03439d6c9027.b83578a38a5e4cf5.9945be77bc8ecd21.61255dd373d17925",
+                        "kind": "chip",
                         "order": 10,
                         "layout": [],
                         "settings": {
-                          "icon": "text",
-                          "title": "文字"
+                          "text": "全部",
+                          "active": true
                         },
                         "bind": {},
-                        "on": {},
+                        "on": {
+                          "click": "tree:61255dd373d17925:click"
+                        },
+                        "emit": {}
+                      },
+                      {
+                        "id": "2b9949d567488f8e",
+                        "chain": "f6bbf96a0bf40206.fb337cb32fef8303.249f03439d6c9027.b83578a38a5e4cf5.9945be77bc8ecd21.2b9949d567488f8e",
+                        "kind": "chip",
+                        "order": 20,
+                        "layout": [],
+                        "settings": {
+                          "text": "置顶",
+                          "active": false
+                        },
+                        "bind": {},
+                        "on": {
+                          "click": "tree:2b9949d567488f8e:click"
+                        },
+                        "emit": {}
+                      },
+                      {
+                        "id": "8fc4dd08788e0ee1",
+                        "chain": "f6bbf96a0bf40206.fb337cb32fef8303.249f03439d6c9027.b83578a38a5e4cf5.9945be77bc8ecd21.8fc4dd08788e0ee1",
+                        "kind": "chip",
+                        "order": 30,
+                        "layout": [],
+                        "settings": {
+                          "text": "最近",
+                          "active": false
+                        },
+                        "bind": {},
+                        "on": {
+                          "click": "tree:8fc4dd08788e0ee1:click"
+                        },
+                        "emit": {}
+                      },
+                      {
+                        "id": "5c99bb0da36408fd",
+                        "chain": "f6bbf96a0bf40206.fb337cb32fef8303.249f03439d6c9027.b83578a38a5e4cf5.9945be77bc8ecd21.5c99bb0da36408fd",
+                        "kind": "chip",
+                        "order": 40,
+                        "layout": [],
+                        "settings": {
+                          "text": "久未打开",
+                          "active": false
+                        },
+                        "bind": {},
+                        "on": {
+                          "click": "tree:5c99bb0da36408fd:click"
+                        },
                         "emit": {}
                       }
                     ],
@@ -288,109 +198,14 @@
                     "emit": {}
                   },
                   {
-                    "id": "d68d6364e8e08bab",
-                    "chain": "774cd5671b9ad811.1a99fbf45836c39e.fca56174e5ff50cf.beeb99ae14a069f0.2dab97e4990f89d2.d68d6364e8e08bab",
-                    "kind": "panel",
-                    "order": 30,
-                    "layout": [
-                      {
-                        "id": "b46b80fded79e457",
-                        "chain": "774cd5671b9ad811.1a99fbf45836c39e.fca56174e5ff50cf.beeb99ae14a069f0.2dab97e4990f89d2.d68d6364e8e08bab.b46b80fded79e457",
-                        "kind": "row",
-                        "order": 10,
-                        "layout": [
-                          {
-                            "id": "532c3dfa9b33af2b",
-                            "chain": "774cd5671b9ad811.1a99fbf45836c39e.fca56174e5ff50cf.beeb99ae14a069f0.2dab97e4990f89d2.d68d6364e8e08bab.b46b80fded79e457.532c3dfa9b33af2b",
-                            "kind": "chip",
-                            "order": 10,
-                            "layout": [],
-                            "settings": {
-                              "text": "全部",
-                              "active": true
-                            },
-                            "bind": {},
-                            "on": {},
-                            "emit": {}
-                          },
-                          {
-                            "id": "13e582b6d87e4ca9",
-                            "chain": "774cd5671b9ad811.1a99fbf45836c39e.fca56174e5ff50cf.beeb99ae14a069f0.2dab97e4990f89d2.d68d6364e8e08bab.b46b80fded79e457.13e582b6d87e4ca9",
-                            "kind": "chip",
-                            "order": 20,
-                            "layout": [],
-                            "settings": {
-                              "text": "置顶",
-                              "active": false
-                            },
-                            "bind": {},
-                            "on": {},
-                            "emit": {}
-                          },
-                          {
-                            "id": "a4618c82141b9708",
-                            "chain": "774cd5671b9ad811.1a99fbf45836c39e.fca56174e5ff50cf.beeb99ae14a069f0.2dab97e4990f89d2.d68d6364e8e08bab.b46b80fded79e457.a4618c82141b9708",
-                            "kind": "chip",
-                            "order": 30,
-                            "layout": [],
-                            "settings": {
-                              "text": "最近",
-                              "active": false
-                            },
-                            "bind": {},
-                            "on": {},
-                            "emit": {}
-                          },
-                          {
-                            "id": "cbfdade2d5f24e6b",
-                            "chain": "774cd5671b9ad811.1a99fbf45836c39e.fca56174e5ff50cf.beeb99ae14a069f0.2dab97e4990f89d2.d68d6364e8e08bab.b46b80fded79e457.cbfdade2d5f24e6b",
-                            "kind": "chip",
-                            "order": 40,
-                            "layout": [],
-                            "settings": {
-                              "text": "久未打开",
-                              "active": false
-                            },
-                            "bind": {},
-                            "on": {},
-                            "emit": {}
-                          }
-                        ],
-                        "settings": {
-                          "spread": false
-                        },
-                        "bind": {},
-                        "on": {},
-                        "emit": {}
-                      },
-                      {
-                        "id": "2cc9e81ce1f50f21",
-                        "chain": "774cd5671b9ad811.1a99fbf45836c39e.fca56174e5ff50cf.beeb99ae14a069f0.2dab97e4990f89d2.d68d6364e8e08bab.2cc9e81ce1f50f21",
-                        "kind": "empty",
-                        "order": 20,
-                        "layout": [],
-                        "settings": {
-                          "title": "还没有灵感。",
-                          "hint": "记下的第一条会出现在这里。"
-                        },
-                        "bind": {},
-                        "on": {},
-                        "emit": {}
-                      }
-                    ],
-                    "settings": {},
-                    "bind": {},
-                    "on": {},
-                    "emit": {}
-                  },
-                  {
-                    "id": "2a4f217f50bc40fb",
-                    "chain": "774cd5671b9ad811.1a99fbf45836c39e.fca56174e5ff50cf.beeb99ae14a069f0.2dab97e4990f89d2.2a4f217f50bc40fb",
-                    "kind": "hotkey",
-                    "order": 40,
+                    "id": "f5af4ebe3b2bd36b",
+                    "chain": "f6bbf96a0bf40206.fb337cb32fef8303.249f03439d6c9027.b83578a38a5e4cf5.f5af4ebe3b2bd36b",
+                    "kind": "empty",
+                    "order": 20,
                     "layout": [],
                     "settings": {
-                      "key": "space"
+                      "title": "还没有灵感。",
+                      "hint": "记下的第一条会出现在这里。"
                     },
                     "bind": {},
                     "on": {},
@@ -401,6 +216,22 @@
                 "bind": {},
                 "on": {},
                 "emit": {}
+              },
+              {
+                "id": "5decba8ef665bd0d",
+                "chain": "f6bbf96a0bf40206.fb337cb32fef8303.249f03439d6c9027.5decba8ef665bd0d",
+                "kind": "hotkey",
+                "order": 40,
+                "layout": [],
+                "settings": {
+                  "key": "space"
+                },
+                "bind": {},
+                "on": {
+                  "press": "tree:5decba8ef665bd0d:press",
+                  "release": "tree:5decba8ef665bd0d:release"
+                },
+                "emit": {}
               }
             ],
             "settings": {},
@@ -408,1054 +239,532 @@
             "on": {},
             "emit": {}
           }
+        ],
+        "settings": {},
+        "bind": {},
+        "on": {},
+        "emit": {}
+      },
+      "icon": "ideas",
+      "data": {
+        "ideas.rail": {
+          "items": []
+        },
+        "ideas.feed": {
+          "items": []
         }
-      ]
+      }
     },
     {
       "name": "projects",
       "title": "项目",
       "route": "/projects",
-      "base": {
-        "schema": "dendro.tree/1",
-        "version": 1,
-        "root": {
-          "id": "774cd5671b9ad811",
-          "chain": "774cd5671b9ad811",
-          "kind": "app",
-          "order": 0,
-          "layout": [
-            {
-              "id": "dcc3ca018d365b00",
-              "chain": "774cd5671b9ad811.dcc3ca018d365b00",
-              "kind": "column",
-              "order": 10,
-              "layout": [],
-              "settings": {},
-              "bind": {},
-              "on": {},
-              "emit": {},
-              "title": "nav"
-            },
-            {
-              "id": "1a99fbf45836c39e",
-              "chain": "774cd5671b9ad811.1a99fbf45836c39e",
-              "kind": "column",
-              "order": 20,
-              "layout": [
-                {
-                  "id": "ae1299655b47610b",
-                  "chain": "774cd5671b9ad811.1a99fbf45836c39e.ae1299655b47610b",
-                  "kind": "column",
-                  "order": 10,
-                  "layout": [],
-                  "settings": {},
-                  "bind": {},
-                  "on": {},
-                  "emit": {},
-                  "title": "项目",
-                  "slot": {
-                    "size": {
-                      "width": "fill"
-                    }
-                  }
-                }
-              ],
-              "settings": {},
-              "bind": {},
-              "on": {},
-              "emit": {},
-              "title": "main",
-              "slot": {
-                "size": {
-                  "width": "fill"
-                }
-              }
-            }
-          ],
-          "settings": {},
-          "bind": {},
-          "on": {},
-          "emit": {},
-          "title": "root"
+      "root": {
+        "id": "156ab86382b8122b",
+        "chain": "716aa4ebc02c90d1.156ab86382b8122b",
+        "kind": "empty",
+        "order": 10,
+        "layout": [],
+        "settings": {
+          "title": "还没有项目。"
         },
-        "pages": [
-          {
-            "id": "ae1299655b47610b",
-            "title": "项目",
-            "route": "/projects"
-          }
-        ],
-        "active": "ae1299655b47610b",
-        "data": {}
+        "bind": {},
+        "on": {},
+        "emit": {}
       },
-      "partials": [
-        {
-          "schema": "dendro.tree/1",
-          "source": "ui",
-          "mount": {
-            "parent": "dcc3ca018d365b00",
-            "mode": "new"
-          },
-          "root": {
-            "id": "991a7b50ccd51efa",
-            "chain": "774cd5671b9ad811.dcc3ca018d365b00.991a7b50ccd51efa",
-            "kind": "page-link",
-            "order": 10,
-            "layout": [],
-            "settings": {
-              "label": "灵感",
-              "route": "/ideas",
-              "active": false,
-              "icon": "ideas"
-            },
-            "bind": {},
-            "on": {},
-            "emit": {},
-            "title": "灵感"
-          }
-        },
-        {
-          "schema": "dendro.tree/1",
-          "source": "ui",
-          "mount": {
-            "parent": "dcc3ca018d365b00",
-            "mode": "new"
-          },
-          "root": {
-            "id": "0781aaeef7699444",
-            "chain": "774cd5671b9ad811.dcc3ca018d365b00.0781aaeef7699444",
-            "kind": "page-link",
-            "order": 20,
-            "layout": [],
-            "settings": {
-              "label": "项目",
-              "route": "/projects",
-              "active": true,
-              "icon": "projects"
-            },
-            "bind": {},
-            "on": {},
-            "emit": {},
-            "title": "项目"
-          }
-        },
-        {
-          "schema": "dendro.tree/1",
-          "source": "ui",
-          "mount": {
-            "parent": "dcc3ca018d365b00",
-            "mode": "new"
-          },
-          "root": {
-            "id": "1bd055c8647222f5",
-            "chain": "774cd5671b9ad811.dcc3ca018d365b00.1bd055c8647222f5",
-            "kind": "page-link",
-            "order": 30,
-            "layout": [],
-            "settings": {
-              "label": "需求",
-              "route": "/requirements",
-              "active": false,
-              "icon": "requirements"
-            },
-            "bind": {},
-            "on": {},
-            "emit": {},
-            "title": "需求"
-          }
-        },
-        {
-          "schema": "dendro.tree/1",
-          "source": "ui",
-          "mount": {
-            "parent": "dcc3ca018d365b00",
-            "mode": "new"
-          },
-          "root": {
-            "id": "580c3f82107e319a",
-            "chain": "774cd5671b9ad811.dcc3ca018d365b00.580c3f82107e319a",
-            "kind": "page-link",
-            "order": 40,
-            "layout": [],
-            "settings": {
-              "label": "插件",
-              "route": "/plugins",
-              "active": false,
-              "icon": "settings"
-            },
-            "bind": {},
-            "on": {},
-            "emit": {},
-            "title": "插件"
-          }
-        },
-        {
-          "schema": "dendro.tree/1",
-          "source": "projects",
-          "mount": {
-            "parent": "ae1299655b47610b",
-            "mode": "new"
-          },
-          "root": {
-            "id": "0778e3bed6eb61d6",
-            "chain": "774cd5671b9ad811.1a99fbf45836c39e.ae1299655b47610b.0778e3bed6eb61d6",
-            "kind": "empty",
-            "order": 10,
-            "layout": [],
-            "settings": {
-              "title": "还没有项目。"
-            },
-            "bind": {},
-            "on": {},
-            "emit": {}
-          }
-        }
-      ]
+      "icon": "projects"
     },
     {
       "name": "requirements",
       "title": "需求",
       "route": "/requirements",
-      "base": {
-        "schema": "dendro.tree/1",
-        "version": 1,
-        "root": {
-          "id": "774cd5671b9ad811",
-          "chain": "774cd5671b9ad811",
-          "kind": "app",
-          "order": 0,
-          "layout": [
-            {
-              "id": "dcc3ca018d365b00",
-              "chain": "774cd5671b9ad811.dcc3ca018d365b00",
-              "kind": "column",
-              "order": 10,
-              "layout": [],
-              "settings": {},
-              "bind": {},
-              "on": {},
-              "emit": {},
-              "title": "nav"
-            },
-            {
-              "id": "1a99fbf45836c39e",
-              "chain": "774cd5671b9ad811.1a99fbf45836c39e",
-              "kind": "column",
-              "order": 20,
-              "layout": [
-                {
-                  "id": "80beef4bbe12b958",
-                  "chain": "774cd5671b9ad811.1a99fbf45836c39e.80beef4bbe12b958",
-                  "kind": "column",
-                  "order": 10,
-                  "layout": [],
-                  "settings": {},
-                  "bind": {},
-                  "on": {},
-                  "emit": {},
-                  "title": "需求",
-                  "slot": {
-                    "size": {
-                      "width": "fill"
-                    }
-                  }
-                }
-              ],
-              "settings": {},
-              "bind": {},
-              "on": {},
-              "emit": {},
-              "title": "main",
-              "slot": {
-                "size": {
-                  "width": "fill"
-                }
-              }
-            }
-          ],
-          "settings": {},
-          "bind": {},
-          "on": {},
-          "emit": {},
-          "title": "root"
+      "root": {
+        "id": "32e16b5fc29ceff4",
+        "chain": "2f0704c8577b9d95.32e16b5fc29ceff4",
+        "kind": "empty",
+        "order": 10,
+        "layout": [],
+        "settings": {
+          "title": "还没有需求。"
         },
-        "pages": [
-          {
-            "id": "80beef4bbe12b958",
-            "title": "需求",
-            "route": "/requirements"
-          }
-        ],
-        "active": "80beef4bbe12b958",
-        "data": {}
+        "bind": {},
+        "on": {},
+        "emit": {}
       },
-      "partials": [
-        {
-          "schema": "dendro.tree/1",
-          "source": "ui",
-          "mount": {
-            "parent": "dcc3ca018d365b00",
-            "mode": "new"
-          },
-          "root": {
-            "id": "991a7b50ccd51efa",
-            "chain": "774cd5671b9ad811.dcc3ca018d365b00.991a7b50ccd51efa",
-            "kind": "page-link",
-            "order": 10,
-            "layout": [],
-            "settings": {
-              "label": "灵感",
-              "route": "/ideas",
-              "active": false,
-              "icon": "ideas"
-            },
-            "bind": {},
-            "on": {},
-            "emit": {},
-            "title": "灵感"
-          }
-        },
-        {
-          "schema": "dendro.tree/1",
-          "source": "ui",
-          "mount": {
-            "parent": "dcc3ca018d365b00",
-            "mode": "new"
-          },
-          "root": {
-            "id": "0781aaeef7699444",
-            "chain": "774cd5671b9ad811.dcc3ca018d365b00.0781aaeef7699444",
-            "kind": "page-link",
-            "order": 20,
-            "layout": [],
-            "settings": {
-              "label": "项目",
-              "route": "/projects",
-              "active": false,
-              "icon": "projects"
-            },
-            "bind": {},
-            "on": {},
-            "emit": {},
-            "title": "项目"
-          }
-        },
-        {
-          "schema": "dendro.tree/1",
-          "source": "ui",
-          "mount": {
-            "parent": "dcc3ca018d365b00",
-            "mode": "new"
-          },
-          "root": {
-            "id": "1bd055c8647222f5",
-            "chain": "774cd5671b9ad811.dcc3ca018d365b00.1bd055c8647222f5",
-            "kind": "page-link",
-            "order": 30,
-            "layout": [],
-            "settings": {
-              "label": "需求",
-              "route": "/requirements",
-              "active": true,
-              "icon": "requirements"
-            },
-            "bind": {},
-            "on": {},
-            "emit": {},
-            "title": "需求"
-          }
-        },
-        {
-          "schema": "dendro.tree/1",
-          "source": "ui",
-          "mount": {
-            "parent": "dcc3ca018d365b00",
-            "mode": "new"
-          },
-          "root": {
-            "id": "580c3f82107e319a",
-            "chain": "774cd5671b9ad811.dcc3ca018d365b00.580c3f82107e319a",
-            "kind": "page-link",
-            "order": 40,
-            "layout": [],
-            "settings": {
-              "label": "插件",
-              "route": "/plugins",
-              "active": false,
-              "icon": "settings"
-            },
-            "bind": {},
-            "on": {},
-            "emit": {},
-            "title": "插件"
-          }
-        },
-        {
-          "schema": "dendro.tree/1",
-          "source": "requirements",
-          "mount": {
-            "parent": "80beef4bbe12b958",
-            "mode": "new"
-          },
-          "root": {
-            "id": "2a90dae8e9dfcd4b",
-            "chain": "774cd5671b9ad811.1a99fbf45836c39e.80beef4bbe12b958.2a90dae8e9dfcd4b",
-            "kind": "empty",
-            "order": 10,
-            "layout": [],
-            "settings": {
-              "title": "还没有需求。"
-            },
-            "bind": {},
-            "on": {},
-            "emit": {}
-          }
-        }
-      ]
+      "icon": "requirements"
     },
     {
       "name": "plugins",
       "title": "插件",
       "route": "/plugins",
-      "base": {
-        "schema": "dendro.tree/1",
-        "version": 1,
-        "root": {
-          "id": "774cd5671b9ad811",
-          "chain": "774cd5671b9ad811",
-          "kind": "app",
-          "order": 0,
-          "layout": [
-            {
-              "id": "dcc3ca018d365b00",
-              "chain": "774cd5671b9ad811.dcc3ca018d365b00",
-              "kind": "column",
-              "order": 10,
-              "layout": [],
-              "settings": {},
-              "bind": {},
-              "on": {},
-              "emit": {},
-              "title": "nav"
-            },
-            {
-              "id": "1a99fbf45836c39e",
-              "chain": "774cd5671b9ad811.1a99fbf45836c39e",
-              "kind": "column",
-              "order": 20,
-              "layout": [
-                {
-                  "id": "765c2f3d420dd68e",
-                  "chain": "774cd5671b9ad811.1a99fbf45836c39e.765c2f3d420dd68e",
-                  "kind": "column",
-                  "order": 10,
-                  "layout": [],
-                  "settings": {},
-                  "bind": {},
-                  "on": {},
-                  "emit": {},
-                  "title": "插件",
-                  "slot": {
-                    "size": {
-                      "width": "fill"
-                    }
-                  }
-                }
-              ],
-              "settings": {},
-              "bind": {},
-              "on": {},
-              "emit": {},
-              "title": "main",
-              "slot": {
-                "size": {
-                  "width": "fill"
-                }
-              }
-            }
-          ],
-          "settings": {},
-          "bind": {},
-          "on": {},
-          "emit": {},
-          "title": "root"
-        },
-        "pages": [
+      "root": {
+        "id": "d941dc4e47aa5eaf",
+        "chain": "0f1196e167485f6c.d941dc4e47aa5eaf",
+        "kind": "column",
+        "order": 10,
+        "layout": [
           {
-            "id": "765c2f3d420dd68e",
-            "title": "插件",
-            "route": "/plugins"
-          }
-        ],
-        "active": "765c2f3d420dd68e",
-        "data": {}
-      },
-      "partials": [
-        {
-          "schema": "dendro.tree/1",
-          "source": "ui",
-          "mount": {
-            "parent": "dcc3ca018d365b00",
-            "mode": "new"
-          },
-          "root": {
-            "id": "991a7b50ccd51efa",
-            "chain": "774cd5671b9ad811.dcc3ca018d365b00.991a7b50ccd51efa",
-            "kind": "page-link",
+            "id": "1c36f99d0220326f",
+            "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.1c36f99d0220326f",
+            "kind": "text",
             "order": 10,
             "layout": [],
             "settings": {
-              "label": "灵感",
-              "route": "/ideas",
-              "active": false,
-              "icon": "ideas"
+              "text": "客户端设备: 未上报",
+              "kind": "muted"
             },
             "bind": {},
             "on": {},
-            "emit": {},
-            "title": "灵感"
-          }
-        },
-        {
-          "schema": "dendro.tree/1",
-          "source": "ui",
-          "mount": {
-            "parent": "dcc3ca018d365b00",
-            "mode": "new"
+            "emit": {}
           },
-          "root": {
-            "id": "0781aaeef7699444",
-            "chain": "774cd5671b9ad811.dcc3ca018d365b00.0781aaeef7699444",
-            "kind": "page-link",
+          {
+            "id": "622e6338a92ac3ec",
+            "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec",
+            "kind": "list",
             "order": 20,
-            "layout": [],
-            "settings": {
-              "label": "项目",
-              "route": "/projects",
-              "active": false,
-              "icon": "projects"
-            },
-            "bind": {},
-            "on": {},
-            "emit": {},
-            "title": "项目"
-          }
-        },
-        {
-          "schema": "dendro.tree/1",
-          "source": "ui",
-          "mount": {
-            "parent": "dcc3ca018d365b00",
-            "mode": "new"
-          },
-          "root": {
-            "id": "1bd055c8647222f5",
-            "chain": "774cd5671b9ad811.dcc3ca018d365b00.1bd055c8647222f5",
-            "kind": "page-link",
-            "order": 30,
-            "layout": [],
-            "settings": {
-              "label": "需求",
-              "route": "/requirements",
-              "active": false,
-              "icon": "requirements"
-            },
-            "bind": {},
-            "on": {},
-            "emit": {},
-            "title": "需求"
-          }
-        },
-        {
-          "schema": "dendro.tree/1",
-          "source": "ui",
-          "mount": {
-            "parent": "dcc3ca018d365b00",
-            "mode": "new"
-          },
-          "root": {
-            "id": "580c3f82107e319a",
-            "chain": "774cd5671b9ad811.dcc3ca018d365b00.580c3f82107e319a",
-            "kind": "page-link",
-            "order": 40,
-            "layout": [],
-            "settings": {
-              "label": "插件",
-              "route": "/plugins",
-              "active": true,
-              "icon": "settings"
-            },
-            "bind": {},
-            "on": {},
-            "emit": {},
-            "title": "插件"
-          }
-        },
-        {
-          "schema": "dendro.tree/1",
-          "source": "manager",
-          "mount": {
-            "parent": "765c2f3d420dd68e",
-            "mode": "new"
-          },
-          "root": {
-            "id": "73cae8277c302828",
-            "chain": "774cd5671b9ad811.1a99fbf45836c39e.765c2f3d420dd68e.73cae8277c302828",
-            "kind": "column",
-            "order": 10,
             "layout": [
               {
-                "id": "3a6f3ea61cb716c8",
-                "chain": "774cd5671b9ad811.1a99fbf45836c39e.765c2f3d420dd68e.73cae8277c302828.3a6f3ea61cb716c8",
-                "kind": "text",
+                "id": "42b202dee12db843",
+                "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.42b202dee12db843",
+                "kind": "item",
                 "order": 10,
-                "layout": [],
+                "layout": [
+                  {
+                    "id": "d5a1c0579de7a38a",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.42b202dee12db843.d5a1c0579de7a38a",
+                    "kind": "text",
+                    "order": 10,
+                    "layout": [],
+                    "settings": {
+                      "text": "条目的持久化与查询",
+                      "kind": "muted"
+                    },
+                    "bind": {},
+                    "on": {},
+                    "emit": {}
+                  },
+                  {
+                    "id": "541213912e5f721a",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.42b202dee12db843.541213912e5f721a",
+                    "kind": "text",
+                    "order": 20,
+                    "layout": [],
+                    "settings": {
+                      "text": "启动项",
+                      "kind": "muted"
+                    },
+                    "bind": {},
+                    "on": {},
+                    "emit": {}
+                  }
+                ],
                 "settings": {
-                  "text": "客户端设备: 未上报",
-                  "kind": "muted"
+                  "meta": "运行中",
+                  "title": "store"
                 },
                 "bind": {},
                 "on": {},
                 "emit": {}
               },
               {
-                "id": "5d4332f1ac25ae00",
-                "chain": "774cd5671b9ad811.1a99fbf45836c39e.765c2f3d420dd68e.73cae8277c302828.5d4332f1ac25ae00",
-                "kind": "list",
+                "id": "4cfcc91e7a0fb311",
+                "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.4cfcc91e7a0fb311",
+                "kind": "item",
                 "order": 20,
                 "layout": [
                   {
-                    "id": "9dcbe51abf1a3925",
-                    "chain": "774cd5671b9ad811.1a99fbf45836c39e.765c2f3d420dd68e.73cae8277c302828.5d4332f1ac25ae00.9dcbe51abf1a3925",
-                    "kind": "item",
+                    "id": "fe59417a3a7186ac",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.4cfcc91e7a0fb311.fe59417a3a7186ac",
+                    "kind": "text",
                     "order": 10,
-                    "layout": [
-                      {
-                        "id": "192a875580bcc76f",
-                        "chain": "774cd5671b9ad811.1a99fbf45836c39e.765c2f3d420dd68e.73cae8277c302828.5d4332f1ac25ae00.9dcbe51abf1a3925.192a875580bcc76f",
-                        "kind": "text",
-                        "order": 10,
-                        "layout": [],
-                        "settings": {
-                          "text": "条目的持久化与查询",
-                          "kind": "muted"
-                        },
-                        "bind": {},
-                        "on": {},
-                        "emit": {}
-                      },
-                      {
-                        "id": "0fa1b44a8b22f6d8",
-                        "chain": "774cd5671b9ad811.1a99fbf45836c39e.765c2f3d420dd68e.73cae8277c302828.5d4332f1ac25ae00.9dcbe51abf1a3925.0fa1b44a8b22f6d8",
-                        "kind": "text",
-                        "order": 20,
-                        "layout": [],
-                        "settings": {
-                          "text": "启动项",
-                          "kind": "muted"
-                        },
-                        "bind": {},
-                        "on": {},
-                        "emit": {}
-                      }
-                    ],
+                    "layout": [],
                     "settings": {
-                      "meta": "运行中",
-                      "title": "store"
+                      "text": "插件清单、条件检查与开关 · 依赖: store",
+                      "kind": "muted"
                     },
                     "bind": {},
                     "on": {},
                     "emit": {}
                   },
                   {
-                    "id": "3e836211cbd31507",
-                    "chain": "774cd5671b9ad811.1a99fbf45836c39e.765c2f3d420dd68e.73cae8277c302828.5d4332f1ac25ae00.3e836211cbd31507",
-                    "kind": "item",
+                    "id": "bdd2a998cfdf9959",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.4cfcc91e7a0fb311.bdd2a998cfdf9959",
+                    "kind": "text",
                     "order": 20,
-                    "layout": [
-                      {
-                        "id": "1697eed3ed580e29",
-                        "chain": "774cd5671b9ad811.1a99fbf45836c39e.765c2f3d420dd68e.73cae8277c302828.5d4332f1ac25ae00.3e836211cbd31507.1697eed3ed580e29",
-                        "kind": "text",
-                        "order": 10,
-                        "layout": [],
-                        "settings": {
-                          "text": "插件清单、条件检查与开关 · 依赖: store",
-                          "kind": "muted"
-                        },
-                        "bind": {},
-                        "on": {},
-                        "emit": {}
-                      },
-                      {
-                        "id": "1e6f2ed3b9d8f454",
-                        "chain": "774cd5671b9ad811.1a99fbf45836c39e.765c2f3d420dd68e.73cae8277c302828.5d4332f1ac25ae00.3e836211cbd31507.1e6f2ed3b9d8f454",
-                        "kind": "text",
-                        "order": 20,
-                        "layout": [],
-                        "settings": {
-                          "text": "启动项",
-                          "kind": "muted"
-                        },
-                        "bind": {},
-                        "on": {},
-                        "emit": {}
-                      }
-                    ],
+                    "layout": [],
                     "settings": {
-                      "meta": "运行中",
-                      "title": "manager"
-                    },
-                    "bind": {},
-                    "on": {},
-                    "emit": {}
-                  },
-                  {
-                    "id": "4f1de9770bee0086",
-                    "chain": "774cd5671b9ad811.1a99fbf45836c39e.765c2f3d420dd68e.73cae8277c302828.5d4332f1ac25ae00.4f1de9770bee0086",
-                    "kind": "item",
-                    "order": 30,
-                    "layout": [
-                      {
-                        "id": "96844c41cd8beb29",
-                        "chain": "774cd5671b9ad811.1a99fbf45836c39e.765c2f3d420dd68e.73cae8277c302828.5d4332f1ac25ae00.4f1de9770bee0086.96844c41cd8beb29",
-                        "kind": "text",
-                        "order": 10,
-                        "layout": [],
-                        "settings": {
-                          "text": "音频 / 视频文件的存取",
-                          "kind": "muted"
-                        },
-                        "bind": {},
-                        "on": {},
-                        "emit": {}
-                      },
-                      {
-                        "id": "3f56e31111502fa5",
-                        "chain": "774cd5671b9ad811.1a99fbf45836c39e.765c2f3d420dd68e.73cae8277c302828.5d4332f1ac25ae00.4f1de9770bee0086.3f56e31111502fa5",
-                        "kind": "button",
-                        "order": 20,
-                        "layout": [],
-                        "settings": {
-                          "text": "禁用",
-                          "variant": "ghost"
-                        },
-                        "bind": {},
-                        "on": {},
-                        "emit": {}
-                      }
-                    ],
-                    "settings": {
-                      "meta": "运行中",
-                      "title": "media"
-                    },
-                    "bind": {},
-                    "on": {},
-                    "emit": {}
-                  },
-                  {
-                    "id": "8a2cc807bd5b70d1",
-                    "chain": "774cd5671b9ad811.1a99fbf45836c39e.765c2f3d420dd68e.73cae8277c302828.5d4332f1ac25ae00.8a2cc807bd5b70d1",
-                    "kind": "item",
-                    "order": 40,
-                    "layout": [
-                      {
-                        "id": "397841467673f37c",
-                        "chain": "774cd5671b9ad811.1a99fbf45836c39e.765c2f3d420dd68e.73cae8277c302828.5d4332f1ac25ae00.8a2cc807bd5b70d1.397841467673f37c",
-                        "kind": "text",
-                        "order": 10,
-                        "layout": [],
-                        "settings": {
-                          "text": "页面登记、渲染、事件派发",
-                          "kind": "muted"
-                        },
-                        "bind": {},
-                        "on": {},
-                        "emit": {}
-                      },
-                      {
-                        "id": "e08225bb7bbe4623",
-                        "chain": "774cd5671b9ad811.1a99fbf45836c39e.765c2f3d420dd68e.73cae8277c302828.5d4332f1ac25ae00.8a2cc807bd5b70d1.e08225bb7bbe4623",
-                        "kind": "button",
-                        "order": 20,
-                        "layout": [],
-                        "settings": {
-                          "text": "禁用",
-                          "variant": "ghost"
-                        },
-                        "bind": {},
-                        "on": {},
-                        "emit": {}
-                      }
-                    ],
-                    "settings": {
-                      "meta": "运行中",
-                      "title": "ui"
-                    },
-                    "bind": {},
-                    "on": {},
-                    "emit": {}
-                  },
-                  {
-                    "id": "5c7fcb20ab2f11d1",
-                    "chain": "774cd5671b9ad811.1a99fbf45836c39e.765c2f3d420dd68e.73cae8277c302828.5d4332f1ac25ae00.5c7fcb20ab2f11d1",
-                    "kind": "item",
-                    "order": 50,
-                    "layout": [
-                      {
-                        "id": "5de40759a7f69b18",
-                        "chain": "774cd5671b9ad811.1a99fbf45836c39e.765c2f3d420dd68e.73cae8277c302828.5d4332f1ac25ae00.5c7fcb20ab2f11d1.5de40759a7f69b18",
-                        "kind": "text",
-                        "order": 10,
-                        "layout": [],
-                        "settings": {
-                          "text": "音频捕捉：质量档、降噪、时限与后期处理钩子 · 平台: win32/darwin/linux · 需要: microphone · 依赖: media",
-                          "kind": "muted"
-                        },
-                        "bind": {},
-                        "on": {},
-                        "emit": {}
-                      },
-                      {
-                        "id": "1de5675931e6fcfa",
-                        "chain": "774cd5671b9ad811.1a99fbf45836c39e.765c2f3d420dd68e.73cae8277c302828.5d4332f1ac25ae00.5c7fcb20ab2f11d1.1de5675931e6fcfa",
-                        "kind": "button",
-                        "order": 20,
-                        "layout": [],
-                        "settings": {
-                          "text": "禁用",
-                          "variant": "ghost"
-                        },
-                        "bind": {},
-                        "on": {},
-                        "emit": {}
-                      }
-                    ],
-                    "settings": {
-                      "meta": "运行中",
-                      "title": "audio"
-                    },
-                    "bind": {},
-                    "on": {},
-                    "emit": {}
-                  },
-                  {
-                    "id": "0e5fdbd8cb0b6f46",
-                    "chain": "774cd5671b9ad811.1a99fbf45836c39e.765c2f3d420dd68e.73cae8277c302828.5d4332f1ac25ae00.0e5fdbd8cb0b6f46",
-                    "kind": "item",
-                    "order": 60,
-                    "layout": [
-                      {
-                        "id": "188142f4a7d87ba9",
-                        "chain": "774cd5671b9ad811.1a99fbf45836c39e.765c2f3d420dd68e.73cae8277c302828.5d4332f1ac25ae00.0e5fdbd8cb0b6f46.188142f4a7d87ba9",
-                        "kind": "text",
-                        "order": 10,
-                        "layout": [],
-                        "settings": {
-                          "text": "视频捕捉：分辨率档、时限、大小上限与后期处理钩子 · 平台: win32/darwin/linux · 需要: camera · 依赖: media",
-                          "kind": "muted"
-                        },
-                        "bind": {},
-                        "on": {},
-                        "emit": {}
-                      },
-                      {
-                        "id": "4acdce29241dd744",
-                        "chain": "774cd5671b9ad811.1a99fbf45836c39e.765c2f3d420dd68e.73cae8277c302828.5d4332f1ac25ae00.0e5fdbd8cb0b6f46.4acdce29241dd744",
-                        "kind": "button",
-                        "order": 20,
-                        "layout": [],
-                        "settings": {
-                          "text": "禁用",
-                          "variant": "ghost"
-                        },
-                        "bind": {},
-                        "on": {},
-                        "emit": {}
-                      }
-                    ],
-                    "settings": {
-                      "meta": "运行中",
-                      "title": "video"
-                    },
-                    "bind": {},
-                    "on": {},
-                    "emit": {}
-                  },
-                  {
-                    "id": "0edc8e18b48028e2",
-                    "chain": "774cd5671b9ad811.1a99fbf45836c39e.765c2f3d420dd68e.73cae8277c302828.5d4332f1ac25ae00.0edc8e18b48028e2",
-                    "kind": "item",
-                    "order": 70,
-                    "layout": [
-                      {
-                        "id": "b9724c5a7b46e58d",
-                        "chain": "774cd5671b9ad811.1a99fbf45836c39e.765c2f3d420dd68e.73cae8277c302828.5d4332f1ac25ae00.0edc8e18b48028e2.b9724c5a7b46e58d",
-                        "kind": "text",
-                        "order": 10,
-                        "layout": [],
-                        "settings": {
-                          "text": "灵感页：录音、文字捕捉、账本列表 · 依赖: store, media, ui",
-                          "kind": "muted"
-                        },
-                        "bind": {},
-                        "on": {},
-                        "emit": {}
-                      },
-                      {
-                        "id": "d25e4da23cd615bb",
-                        "chain": "774cd5671b9ad811.1a99fbf45836c39e.765c2f3d420dd68e.73cae8277c302828.5d4332f1ac25ae00.0edc8e18b48028e2.d25e4da23cd615bb",
-                        "kind": "button",
-                        "order": 20,
-                        "layout": [],
-                        "settings": {
-                          "text": "禁用",
-                          "variant": "ghost"
-                        },
-                        "bind": {},
-                        "on": {},
-                        "emit": {}
-                      }
-                    ],
-                    "settings": {
-                      "meta": "运行中",
-                      "title": "ideas"
-                    },
-                    "bind": {},
-                    "on": {},
-                    "emit": {}
-                  },
-                  {
-                    "id": "e94e09b3b2434f9b",
-                    "chain": "774cd5671b9ad811.1a99fbf45836c39e.765c2f3d420dd68e.73cae8277c302828.5d4332f1ac25ae00.e94e09b3b2434f9b",
-                    "kind": "item",
-                    "order": 80,
-                    "layout": [
-                      {
-                        "id": "41e36a8af259600d",
-                        "chain": "774cd5671b9ad811.1a99fbf45836c39e.765c2f3d420dd68e.73cae8277c302828.5d4332f1ac25ae00.e94e09b3b2434f9b.41e36a8af259600d",
-                        "kind": "text",
-                        "order": 10,
-                        "layout": [],
-                        "settings": {
-                          "text": "项目页（占位） · 依赖: ui",
-                          "kind": "muted"
-                        },
-                        "bind": {},
-                        "on": {},
-                        "emit": {}
-                      },
-                      {
-                        "id": "f6ea05282becb648",
-                        "chain": "774cd5671b9ad811.1a99fbf45836c39e.765c2f3d420dd68e.73cae8277c302828.5d4332f1ac25ae00.e94e09b3b2434f9b.f6ea05282becb648",
-                        "kind": "button",
-                        "order": 20,
-                        "layout": [],
-                        "settings": {
-                          "text": "禁用",
-                          "variant": "ghost"
-                        },
-                        "bind": {},
-                        "on": {},
-                        "emit": {}
-                      }
-                    ],
-                    "settings": {
-                      "meta": "运行中",
-                      "title": "projects"
-                    },
-                    "bind": {},
-                    "on": {},
-                    "emit": {}
-                  },
-                  {
-                    "id": "5ea171fed73b5561",
-                    "chain": "774cd5671b9ad811.1a99fbf45836c39e.765c2f3d420dd68e.73cae8277c302828.5d4332f1ac25ae00.5ea171fed73b5561",
-                    "kind": "item",
-                    "order": 90,
-                    "layout": [
-                      {
-                        "id": "e27f97617c8241ae",
-                        "chain": "774cd5671b9ad811.1a99fbf45836c39e.765c2f3d420dd68e.73cae8277c302828.5d4332f1ac25ae00.5ea171fed73b5561.e27f97617c8241ae",
-                        "kind": "text",
-                        "order": 10,
-                        "layout": [],
-                        "settings": {
-                          "text": "需求页（占位） · 依赖: ui",
-                          "kind": "muted"
-                        },
-                        "bind": {},
-                        "on": {},
-                        "emit": {}
-                      },
-                      {
-                        "id": "ea5d00c46dbed85e",
-                        "chain": "774cd5671b9ad811.1a99fbf45836c39e.765c2f3d420dd68e.73cae8277c302828.5d4332f1ac25ae00.5ea171fed73b5561.ea5d00c46dbed85e",
-                        "kind": "button",
-                        "order": 20,
-                        "layout": [],
-                        "settings": {
-                          "text": "禁用",
-                          "variant": "ghost"
-                        },
-                        "bind": {},
-                        "on": {},
-                        "emit": {}
-                      }
-                    ],
-                    "settings": {
-                      "meta": "运行中",
-                      "title": "requirements"
-                    },
-                    "bind": {},
-                    "on": {},
-                    "emit": {}
-                  },
-                  {
-                    "id": "ba39e34471448792",
-                    "chain": "774cd5671b9ad811.1a99fbf45836c39e.765c2f3d420dd68e.73cae8277c302828.5d4332f1ac25ae00.ba39e34471448792",
-                    "kind": "item",
-                    "order": 100,
-                    "layout": [
-                      {
-                        "id": "e451f5ad5f15d78e",
-                        "chain": "774cd5671b9ad811.1a99fbf45836c39e.765c2f3d420dd68e.73cae8277c302828.5d4332f1ac25ae00.ba39e34471448792.e451f5ad5f15d78e",
-                        "kind": "text",
-                        "order": 10,
-                        "layout": [],
-                        "settings": {
-                          "text": "WebSocket 与帧分发",
-                          "kind": "muted"
-                        },
-                        "bind": {},
-                        "on": {},
-                        "emit": {}
-                      },
-                      {
-                        "id": "2440f2b6fc305445",
-                        "chain": "774cd5671b9ad811.1a99fbf45836c39e.765c2f3d420dd68e.73cae8277c302828.5d4332f1ac25ae00.ba39e34471448792.2440f2b6fc305445",
-                        "kind": "button",
-                        "order": 20,
-                        "layout": [],
-                        "settings": {
-                          "text": "禁用",
-                          "variant": "ghost"
-                        },
-                        "bind": {},
-                        "on": {},
-                        "emit": {}
-                      }
-                    ],
-                    "settings": {
-                      "meta": "运行中",
-                      "title": "net"
+                      "text": "启动项",
+                      "kind": "muted"
                     },
                     "bind": {},
                     "on": {},
                     "emit": {}
                   }
                 ],
-                "settings": {},
+                "settings": {
+                  "meta": "运行中",
+                  "title": "manager"
+                },
+                "bind": {},
+                "on": {},
+                "emit": {}
+              },
+              {
+                "id": "0412df5e746ad0ef",
+                "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.0412df5e746ad0ef",
+                "kind": "item",
+                "order": 30,
+                "layout": [
+                  {
+                    "id": "e1ea52f49c9eaf60",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.0412df5e746ad0ef.e1ea52f49c9eaf60",
+                    "kind": "text",
+                    "order": 10,
+                    "layout": [],
+                    "settings": {
+                      "text": "音频 / 视频文件的存取",
+                      "kind": "muted"
+                    },
+                    "bind": {},
+                    "on": {},
+                    "emit": {}
+                  },
+                  {
+                    "id": "47a8d881edaf1bd8",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.0412df5e746ad0ef.47a8d881edaf1bd8",
+                    "kind": "button",
+                    "order": 20,
+                    "layout": [],
+                    "settings": {
+                      "text": "禁用",
+                      "variant": "ghost"
+                    },
+                    "bind": {},
+                    "on": {
+                      "click": "tree:47a8d881edaf1bd8:click"
+                    },
+                    "emit": {}
+                  }
+                ],
+                "settings": {
+                  "meta": "运行中",
+                  "title": "media"
+                },
+                "bind": {},
+                "on": {},
+                "emit": {}
+              },
+              {
+                "id": "7bec6e5af9f23d81",
+                "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.7bec6e5af9f23d81",
+                "kind": "item",
+                "order": 40,
+                "layout": [
+                  {
+                    "id": "c8c43197c1bf8f8f",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.7bec6e5af9f23d81.c8c43197c1bf8f8f",
+                    "kind": "text",
+                    "order": 10,
+                    "layout": [],
+                    "settings": {
+                      "text": "页面登记、渲染、事件派发",
+                      "kind": "muted"
+                    },
+                    "bind": {},
+                    "on": {},
+                    "emit": {}
+                  },
+                  {
+                    "id": "79147453bcdb3387",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.7bec6e5af9f23d81.79147453bcdb3387",
+                    "kind": "button",
+                    "order": 20,
+                    "layout": [],
+                    "settings": {
+                      "text": "禁用",
+                      "variant": "ghost"
+                    },
+                    "bind": {},
+                    "on": {
+                      "click": "tree:79147453bcdb3387:click"
+                    },
+                    "emit": {}
+                  }
+                ],
+                "settings": {
+                  "meta": "运行中",
+                  "title": "ui"
+                },
+                "bind": {},
+                "on": {},
+                "emit": {}
+              },
+              {
+                "id": "7952b2d3367fef59",
+                "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.7952b2d3367fef59",
+                "kind": "item",
+                "order": 50,
+                "layout": [
+                  {
+                    "id": "0c67c861ae9b3795",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.7952b2d3367fef59.0c67c861ae9b3795",
+                    "kind": "text",
+                    "order": 10,
+                    "layout": [],
+                    "settings": {
+                      "text": "音频捕捉：质量档、降噪、时限与后期处理钩子 · 平台: win32/darwin/linux · 需要: microphone · 依赖: media",
+                      "kind": "muted"
+                    },
+                    "bind": {},
+                    "on": {},
+                    "emit": {}
+                  },
+                  {
+                    "id": "a9a1bc54f9e50c47",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.7952b2d3367fef59.a9a1bc54f9e50c47",
+                    "kind": "button",
+                    "order": 20,
+                    "layout": [],
+                    "settings": {
+                      "text": "禁用",
+                      "variant": "ghost"
+                    },
+                    "bind": {},
+                    "on": {
+                      "click": "tree:a9a1bc54f9e50c47:click"
+                    },
+                    "emit": {}
+                  }
+                ],
+                "settings": {
+                  "meta": "运行中",
+                  "title": "audio"
+                },
+                "bind": {},
+                "on": {},
+                "emit": {}
+              },
+              {
+                "id": "b7f7a308113b8b08",
+                "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.b7f7a308113b8b08",
+                "kind": "item",
+                "order": 60,
+                "layout": [
+                  {
+                    "id": "2d8af52c5331cadb",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.b7f7a308113b8b08.2d8af52c5331cadb",
+                    "kind": "text",
+                    "order": 10,
+                    "layout": [],
+                    "settings": {
+                      "text": "视频捕捉：分辨率档、时限、大小上限与后期处理钩子 · 平台: win32/darwin/linux · 需要: camera · 依赖: media",
+                      "kind": "muted"
+                    },
+                    "bind": {},
+                    "on": {},
+                    "emit": {}
+                  },
+                  {
+                    "id": "5bda4500e7807b9e",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.b7f7a308113b8b08.5bda4500e7807b9e",
+                    "kind": "button",
+                    "order": 20,
+                    "layout": [],
+                    "settings": {
+                      "text": "禁用",
+                      "variant": "ghost"
+                    },
+                    "bind": {},
+                    "on": {
+                      "click": "tree:5bda4500e7807b9e:click"
+                    },
+                    "emit": {}
+                  }
+                ],
+                "settings": {
+                  "meta": "运行中",
+                  "title": "video"
+                },
+                "bind": {},
+                "on": {},
+                "emit": {}
+              },
+              {
+                "id": "44e6c47564d83740",
+                "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.44e6c47564d83740",
+                "kind": "item",
+                "order": 70,
+                "layout": [
+                  {
+                    "id": "03c375c74cd73d3c",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.44e6c47564d83740.03c375c74cd73d3c",
+                    "kind": "text",
+                    "order": 10,
+                    "layout": [],
+                    "settings": {
+                      "text": "灵感页：录音、文字捕捉、账本列表 · 依赖: store, media, ui",
+                      "kind": "muted"
+                    },
+                    "bind": {},
+                    "on": {},
+                    "emit": {}
+                  },
+                  {
+                    "id": "dddf484465ea37b7",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.44e6c47564d83740.dddf484465ea37b7",
+                    "kind": "button",
+                    "order": 20,
+                    "layout": [],
+                    "settings": {
+                      "text": "禁用",
+                      "variant": "ghost"
+                    },
+                    "bind": {},
+                    "on": {
+                      "click": "tree:dddf484465ea37b7:click"
+                    },
+                    "emit": {}
+                  }
+                ],
+                "settings": {
+                  "meta": "运行中",
+                  "title": "ideas"
+                },
+                "bind": {},
+                "on": {},
+                "emit": {}
+              },
+              {
+                "id": "34e13fc14c1810d8",
+                "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.34e13fc14c1810d8",
+                "kind": "item",
+                "order": 80,
+                "layout": [
+                  {
+                    "id": "b7e26ee67ec9b12d",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.34e13fc14c1810d8.b7e26ee67ec9b12d",
+                    "kind": "text",
+                    "order": 10,
+                    "layout": [],
+                    "settings": {
+                      "text": "项目页（占位） · 依赖: ui",
+                      "kind": "muted"
+                    },
+                    "bind": {},
+                    "on": {},
+                    "emit": {}
+                  },
+                  {
+                    "id": "520aabb8933fbae3",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.34e13fc14c1810d8.520aabb8933fbae3",
+                    "kind": "button",
+                    "order": 20,
+                    "layout": [],
+                    "settings": {
+                      "text": "禁用",
+                      "variant": "ghost"
+                    },
+                    "bind": {},
+                    "on": {
+                      "click": "tree:520aabb8933fbae3:click"
+                    },
+                    "emit": {}
+                  }
+                ],
+                "settings": {
+                  "meta": "运行中",
+                  "title": "projects"
+                },
+                "bind": {},
+                "on": {},
+                "emit": {}
+              },
+              {
+                "id": "21f2a4d660ed0c60",
+                "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.21f2a4d660ed0c60",
+                "kind": "item",
+                "order": 90,
+                "layout": [
+                  {
+                    "id": "55b2f5c9900f20ce",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.21f2a4d660ed0c60.55b2f5c9900f20ce",
+                    "kind": "text",
+                    "order": 10,
+                    "layout": [],
+                    "settings": {
+                      "text": "需求页（占位） · 依赖: ui",
+                      "kind": "muted"
+                    },
+                    "bind": {},
+                    "on": {},
+                    "emit": {}
+                  },
+                  {
+                    "id": "d7c6b09de008e8ec",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.21f2a4d660ed0c60.d7c6b09de008e8ec",
+                    "kind": "button",
+                    "order": 20,
+                    "layout": [],
+                    "settings": {
+                      "text": "禁用",
+                      "variant": "ghost"
+                    },
+                    "bind": {},
+                    "on": {
+                      "click": "tree:d7c6b09de008e8ec:click"
+                    },
+                    "emit": {}
+                  }
+                ],
+                "settings": {
+                  "meta": "运行中",
+                  "title": "requirements"
+                },
+                "bind": {},
+                "on": {},
+                "emit": {}
+              },
+              {
+                "id": "fb623e134903fc1c",
+                "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.fb623e134903fc1c",
+                "kind": "item",
+                "order": 100,
+                "layout": [
+                  {
+                    "id": "8503474efdb5aecf",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.fb623e134903fc1c.8503474efdb5aecf",
+                    "kind": "text",
+                    "order": 10,
+                    "layout": [],
+                    "settings": {
+                      "text": "WebSocket 与帧分发",
+                      "kind": "muted"
+                    },
+                    "bind": {},
+                    "on": {},
+                    "emit": {}
+                  },
+                  {
+                    "id": "30b88be7d6e67630",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.fb623e134903fc1c.30b88be7d6e67630",
+                    "kind": "button",
+                    "order": 20,
+                    "layout": [],
+                    "settings": {
+                      "text": "禁用",
+                      "variant": "ghost"
+                    },
+                    "bind": {},
+                    "on": {
+                      "click": "tree:30b88be7d6e67630:click"
+                    },
+                    "emit": {}
+                  }
+                ],
+                "settings": {
+                  "meta": "运行中",
+                  "title": "net"
+                },
                 "bind": {},
                 "on": {},
                 "emit": {}
@@ -1466,8 +775,13 @@
             "on": {},
             "emit": {}
           }
-        }
-      ]
+        ],
+        "settings": {},
+        "bind": {},
+        "on": {},
+        "emit": {}
+      },
+      "icon": "settings"
     }
   ]
 }

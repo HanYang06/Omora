@@ -7,9 +7,8 @@
  * 页面容器是唯一挂载点：一页内容整棵挂进去，切页就是换这一棵子树。
  */
 
-import type { Document, Node } from "../../contract/tree_generated";
-import type { ViewInfo } from "../../contract/view";
-import type { SetPropsOp } from "../../engine/tree/ops";
+import type { Document, Node } from "./tree_generated";
+import type { ViewInfo } from "./view";
 
 const FNV_OFFSET = 0xcbf29ce484222325n;
 const FNV_PRIME = 0x100000001b3n;
@@ -122,7 +121,13 @@ export function buildRootDocument(views: readonly ViewInfo[], active: string): D
 }
 
 /** 切页时只改导航的 active；每个导航项一条 setProps。 */
-export function navActiveOps(views: readonly ViewInfo[], active: string): SetPropsOp[] {
+export interface NavActiveOp {
+  op: "setProps";
+  id: string;
+  props: { active: boolean };
+}
+
+export function navActiveOps(views: readonly ViewInfo[], active: string): NavActiveOp[] {
   return views.map((view) => ({
     op: "setProps",
     id: navNodeId(view.name),

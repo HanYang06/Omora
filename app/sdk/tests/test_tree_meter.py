@@ -6,14 +6,16 @@ from typing import Any
 
 import pytest
 
-from omora.sdk.tree_build import build_page, compose
+from omora.sdk.tree_build import content_tree
 from omora.sdk.tree_meter import bump, measuring
-from omora.sdk.ui import Column, Page, Text
+from omora.sdk.ui import Column, Text
 
 
 def _built(count: int) -> dict[str, Any]:
-    page = Page(content=Column(*[Text(text=f"item-{index}") for index in range(count)]))
-    return build_page(name="feed", title="流", route="/feed", page=page, owner="ideas", nav=[])
+    return content_tree(
+        Column(*[Text(text=f"item-{index}") for index in range(count)]),
+        name="feed",
+    )
 
 
 def _count(node: dict[str, Any]) -> int:
@@ -24,23 +26,18 @@ def test_bump_without_measuring_is_a_no_op() -> None:
     """产线默认零开销：不开计量时 bump 不抛错、不改变任何结果。"""
     bump("build")
 
-    document = compose(**_parts(_built(2)))
+    built = _built(2)
 
-    assert document["schema"] == "dendro.tree/1"
-
-
-def _parts(built: dict[str, Any]) -> dict[str, Any]:
-    return {"base": built["base"], "partials": built["partials"]}
+    assert built["kind"] == "column"
 
 
-def test_build_count_equals_composed_node_count() -> None:
-    """每个文档节点恰好构建一次；计数器和文档结构对得上才可信。"""
+def test_build_count_equals_page_node_count() -> None:
+    """每个页树节点恰好构建一次；计数器和树结构对得上才可信。"""
     with measuring() as meter:
         built = _built(3)
-        document = compose(**_parts(built))
 
-    assert meter.counts["build"] == _count(document["root"])
-    assert meter.counts["compose"] == 2 * _count(document["root"])
+    assert meter.counts["build"] == _count(built)
+    assert meter.counts["compose"] == 0
 
 
 def test_nested_measuring_stays_out_of_the_outer_meter() -> None:

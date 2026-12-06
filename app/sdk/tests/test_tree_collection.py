@@ -8,27 +8,17 @@ from typing import Any
 import pytest
 
 from omora.sdk.node_bind import bound
-from omora.sdk.tree_build import build_page, compose
+from omora.sdk.tree_build import content_tree
 from omora.sdk.ui import Card, Collection, Column, Page, Text
 
 Register = Callable[[Callable[[dict[str, Any]], None], str, str], str]
 
 
 def _build(built_page: Page, register: Register | None = None) -> dict[str, Any]:
-    return build_page(
-        name="feed",
-        title="流",
-        route="/feed",
-        page=built_page,
-        owner="ideas",
-        nav=[],
-        register=register,
-    )
+    return content_tree(built_page.content, name="feed", register=register)
 
 
 def _collection(built: dict[str, Any], source: str) -> dict[str, Any]:
-    document = compose(built["base"], built["partials"])
-
     def walk(node: dict[str, Any]) -> dict[str, Any] | None:
         collection = node.get("collection")
         if isinstance(collection, dict) and collection.get("source") == source:
@@ -43,7 +33,7 @@ def _collection(built: dict[str, Any], source: str) -> dict[str, Any]:
                 return found
         return None
 
-    found = walk(document["root"])
+    found = walk(built)
     assert found is not None, f"文档里没有集合 {source}"
     return found
 

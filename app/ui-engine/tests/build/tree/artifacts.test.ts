@@ -1,81 +1,44 @@
 import { describe, expect, it } from "vitest";
-import type { Document, Node, Partial } from "../../../src/contract/tree_generated";
+import type { Document, Node } from "../../../src/contract/tree_generated";
 import {
+  TREE_ARTIFACT_FORMAT,
   TREE_BUILD_FORMAT,
   artifactFile,
   buildTreeArtifacts,
   countNodes,
   type TreeBuildInput,
+  type TreeViewInput,
 } from "../../../src/build/tree/artifacts";
 
-const ROOT = "aaaaaaaaaaaaaaaa";
-const NAV = "bbbbbbbbbbbbbbbb";
-const PAGE = "cccccccccccccccc";
-const LINK = "dddddddddddddddd";
 const TEXT = "eeeeeeeeeeeeeeee";
+const TEMPLATE = "ffffffffffffffff";
 
-function node(id: string, chain: string, order: number, layout: Node[] = []): Node {
+function node(id: string, order: number, over: Partial<Node> = {}): Node {
   return {
     id,
-    chain,
-    kind: "column",
+    chain: id,
+    kind: "text",
     order,
-    layout,
+    layout: [],
     settings: {},
     bind: {},
     on: {},
     emit: {},
+    ...over,
   };
 }
 
-function baseDocument(): Document {
+function view(name = "ideas", over: Partial<Node> = {}): TreeViewInput {
   return {
-    schema: "dendro.tree/1",
-    version: 1,
-    root: {
-      ...node(ROOT, ROOT, 0, [node(NAV, `${ROOT}.${NAV}`, 10), node(PAGE, `${ROOT}.${PAGE}`, 20)]),
-      kind: "app",
-    },
-    pages: [{ id: PAGE, title: "灵感", route: "/ideas" }],
-    active: PAGE,
-    data: {},
+    name,
+    title: name === "ideas" ? "灵感" : "项目",
+    route: "/" + name,
+    root: node(TEXT, 10, { settings: { text: "空" }, ...over }),
   };
 }
 
-function navPartial(): Partial {
-  return {
-    schema: "dendro.tree/1",
-    source: "ui",
-    mount: { parent: NAV, mode: "new" },
-    root: {
-      ...node(LINK, `${ROOT}.${NAV}.${LINK}`, 10),
-      kind: "page-link",
-      settings: { label: "灵感", route: "/ideas", active: true },
-    },
-  };
-}
-
-function contentPartial(): Partial {
-  return {
-    schema: "dendro.tree/1",
-    source: "ideas",
-    mount: { parent: PAGE, mode: "new" },
-    root: { ...node(TEXT, `${ROOT}.${PAGE}.${TEXT}`, 10), kind: "text", settings: { text: "空" } },
-  };
-}
-
-function input(
-  pages: TreeBuildInput["pages"] = [
-    {
-      name: "ideas",
-      title: "灵感",
-      route: "/ideas",
-      base: baseDocument(),
-      partials: [navPartial(), contentPartial()],
-    },
-  ],
-): TreeBuildInput {
-  return { format: TREE_BUILD_FORMAT, default: pages[0]?.name ?? "ideas", pages };
+function input(views: TreeViewInput[] = [view()]): TreeBuildInput {
+  return { format: TREE_BUILD_FORMAT, default: views[0]?.name ?? "ideas", views };
 }
 
 function walk(node: Node): Node[] {
@@ -84,24 +47,7 @@ function walk(node: Node): Node[] {
 
 describe("buildTreeArtifacts：每页一份文档 + manifest", () => {
   it("按页拆文件：一页一个 doc，manifest 指过去", () => {
-    const result = buildTreeArtifacts(
-      input([
-        {
-          name: "ideas",
-          title: "灵感",
-          route: "/ideas",
-          base: baseDocument(),
-          partials: [contentPartial()],
-        },
-        {
-          name: "projects",
-          title: "项目",
-          route: "/projects",
-          base: baseDocument(),
-          partials: [contentPartial()],
-        },
-      ]),
-    );
+    const result = buildTreeArtifacts(input([view("ideas"), view("projects")]));
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
@@ -109,22 +55,24 @@ describe("buildTreeArtifacts：每页一份文档 + manifest", () => {
       "tree/pages/ideas.json",
       "tree/pages/projects.json",
     ]);
-    expect(result.manifest.format).toBe(TREE_BUILD_FORMAT);
+    expect(result.manifest.format).toBe(TREE_ARTIFACT_FORMAT);
     expect(result.manifest.default).toBe("ideas");
     expect(result.manifest.pages.map((page) => page.name)).toEqual(["ideas", "projects"]);
     expect(result.manifestJson).toContain('"tree/pages/ideas.json"');
   });
 
-  it("组合后的文档里真有局部树挂上去的节点", () => {
+  it("文档里有引擎 root、导航与页树挂载后的节点", () => {
     const result = buildTreeArtifacts(input());
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     const document = JSON.parse(result.documents[0]?.json ?? "{}") as Document;
     const ids = walk(document.root).map((entry) => entry.id);
-    expect(ids).toContain(LINK);
     expect(ids).toContain(TEXT);
-    expect(document.active).toBe(PAGE);
+    expect(document.root.kind).toBe("app");
+    expect(document.pages).toHaveLength(1);
+    expect(document.active).toBe(document.pages[0]?.id);
+    expect(document.data).toEqual({});
   });
 
   it("hash 是 16 位十六进制，节点数按 layout 统计", () => {
@@ -134,8 +82,9 @@ describe("buildTreeArtifacts：每页一份文档 + manifest", () => {
     if (!result.ok) return;
     const document = result.documents[0];
     expect(document?.hash).toMatch(/^[0-9a-f]{16}$/);
-    expect(document?.nodes).toBe(5);
-    expect(countNodes(baseDocument().root)).toBe(3);
+    // app + nav + page-link + main + page + 内容
+    expect(document?.nodes).toBe(6);
+    expect(countNodes(node(TEXT, 10))).toBe(1);
   });
 
   it("两份相同输入得到同一批文件名与 hash", () => {
@@ -153,25 +102,14 @@ describe("buildTreeArtifacts：kind 存在性", () => {
   const known = new Set(["app", "column", "page-link", "text"]);
 
   it("未知 kind -> E-TREE-KIND，带节点路径，构建失败", () => {
-    const partial = contentPartial();
-    partial.root.kind = "mystery";
-    const result = buildTreeArtifacts(
-      input([
-        {
-          name: "ideas",
-          title: "灵感",
-          route: "/ideas",
-          base: baseDocument(),
-          partials: [partial],
-        },
-      ]),
-      { kinds: known },
-    );
+    const result = buildTreeArtifacts(input([view("ideas", { kind: "mystery" })]), {
+      kinds: known,
+    });
 
     expect(result.ok).toBe(false);
     if (result.ok) return;
     const diagnostic = result.diagnostics.find((entry) => entry.code === "E-TREE-KIND");
-    expect(diagnostic?.path).toBe("pages[0].root/layout[1]/layout[0]/kind");
+    expect(diagnostic?.path).toBe("views[0].root/layout[1]/layout[0]/layout[0]/kind");
     expect(diagnostic?.message).toContain("mystery");
   });
 
@@ -180,61 +118,37 @@ describe("buildTreeArtifacts：kind 存在性", () => {
   });
 
   it("collection.templates 里的 kind 也要有实现", () => {
-    const partial = contentPartial();
-    const template: Node = {
-      ...node("ffffffffffffffff", partial.root.chain + ".ffffffffffffffff", 10),
-      kind: "mystery",
-    };
-    partial.root.collection = {
-      source: "ideas.feed",
-      key: "id",
-      templates: { item: template },
-    };
+    const template = node(TEMPLATE, 10, { kind: "mystery" });
+    const root = node(TEXT, 10, {
+      kind: "column",
+      collection: { source: "ideas.feed", key: "id", templates: { item: template } },
+    });
 
     const result = buildTreeArtifacts(
-      input([
-        {
-          name: "ideas",
-          title: "灵感",
-          route: "/ideas",
-          base: baseDocument(),
-          partials: [partial],
-        },
-      ]),
+      input([{ name: "ideas", title: "灵感", route: "/ideas", root }]),
       { kinds: known },
     );
 
     expect(result.ok).toBe(false);
     if (result.ok) return;
     expect(result.diagnostics.map((entry) => entry.path)).toContain(
-      "pages[0].root/layout[1]/layout[0]/collection/templates/item/kind",
+      "views[0].root/layout[1]/layout[0]/layout[0]/collection/templates/item/kind",
     );
   });
 });
 
 describe("buildTreeArtifacts：失败不产半套产物", () => {
-  it("局部树 chain 不对：报 E-TREE-CHAIN，路径带页下标", () => {
-    const broken = contentPartial();
-    broken.root.chain = `${ROOT}.${PAGE}.ffffffffffffffff`;
-    const result = buildTreeArtifacts(
-      input([
-        { name: "ideas", title: "灵感", route: "/ideas", base: baseDocument(), partials: [broken] },
-      ]),
-    );
+  it("节点形状不对：报 E-TREE-ID，路径带视图下标", () => {
+    const result = buildTreeArtifacts(input([view("ideas", { id: "nope" })]));
 
     expect(result.ok).toBe(false);
     if (result.ok) return;
-    expect(result.diagnostics.map((diagnostic) => diagnostic.code)).toContain("E-TREE-CHAIN");
-    expect(result.diagnostics[0]?.path.startsWith("pages[0].")).toBe(true);
+    expect(result.diagnostics.map((diagnostic) => diagnostic.code)).toContain("E-TREE-ID");
+    expect(result.diagnostics[0]?.path.startsWith("views[0].root")).toBe(true);
   });
 
-  it("重复页面名：E-BUILD-INPUT，不进入组合", () => {
-    const result = buildTreeArtifacts(
-      input([
-        { name: "ideas", title: "灵感", route: "/ideas", base: baseDocument(), partials: [] },
-        { name: "ideas", title: "又一个", route: "/ideas2", base: baseDocument(), partials: [] },
-      ]),
-    );
+  it("重复视图名：E-BUILD-INPUT，不进入组合", () => {
+    const result = buildTreeArtifacts(input([view("ideas"), view("ideas")]));
 
     expect(result.ok).toBe(false);
     if (result.ok) return;
@@ -242,14 +156,14 @@ describe("buildTreeArtifacts：失败不产半套产物", () => {
   });
 
   it("format 不对：E-BUILD-INPUT", () => {
-    const result = buildTreeArtifacts({ ...input(), format: "omora.tree.build/0" });
+    const result = buildTreeArtifacts({ ...input(), format: "omora.view.build/0" });
 
     expect(result.ok).toBe(false);
     if (result.ok) return;
     expect(result.diagnostics[0]?.path).toBe("format");
   });
 
-  it("default 不在页面里：E-BUILD-INPUT", () => {
+  it("default 不在视图里：E-BUILD-INPUT", () => {
     const result = buildTreeArtifacts({ ...input(), default: "missing" });
 
     expect(result.ok).toBe(false);
@@ -257,30 +171,21 @@ describe("buildTreeArtifacts：失败不产半套产物", () => {
     expect(result.diagnostics[0]?.path).toBe("default");
   });
 
-  it("空页面：E-BUILD-INPUT", () => {
-    const result = buildTreeArtifacts({ format: TREE_BUILD_FORMAT, default: "ideas", pages: [] });
+  it("空视图：E-BUILD-INPUT", () => {
+    const result = buildTreeArtifacts({ format: TREE_BUILD_FORMAT, default: "ideas", views: [] });
 
     expect(result.ok).toBe(false);
     if (result.ok) return;
-    expect(result.diagnostics.some((diagnostic) => diagnostic.path === "pages")).toBe(true);
+    expect(result.diagnostics.some((diagnostic) => diagnostic.path === "views")).toBe(true);
   });
 });
 
 describe("buildTreeArtifacts：kind settings 只出 warning", () => {
-  it("拼错 settings 键：产物照出，warning 带页下标与字段路径", () => {
-    const content = contentPartial();
-    content.root.settings = { text: "空", toon: "muted" };
+  it("拼错 settings 键：产物照出，warning 带视图下标与字段路径", () => {
+    const root = node(TEXT, 10, { settings: { text: "空", toon: "muted" } });
 
     const result = buildTreeArtifacts(
-      input([
-        {
-          name: "ideas",
-          title: "灵感",
-          route: "/ideas",
-          base: baseDocument(),
-          partials: [navPartial(), content],
-        },
-      ]),
+      input([{ name: "ideas", title: "灵感", route: "/ideas", root }]),
     );
 
     expect(result.ok).toBe(true);
@@ -288,7 +193,7 @@ describe("buildTreeArtifacts：kind settings 只出 warning", () => {
     expect(result.warnings).toEqual([
       {
         code: "W-TREE-SETTING",
-        path: "pages[0].root/layout[1]/layout[0]/settings/toon",
+        path: "views[0].root/layout[1]/layout[0]/layout[0]/settings/toon",
         message: 'kind "text" 不认识 settings.toon',
       },
     ]);

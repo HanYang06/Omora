@@ -7,7 +7,7 @@ import {
   buildRootDocument,
   navHandler,
   navNodeId,
-} from "../../../src/app/tree/root";
+} from "../../../src/contract/shell";
 import { validateTree } from "../../../src/contract/tree";
 
 const VIEWS = [

@@ -2,23 +2,18 @@
 
 from __future__ import annotations
 
-from typing import Any, cast
+from typing import Any
 
-from omora.sdk.tree_build import build_page
+from omora.sdk.tree_build import content_tree
 from omora.sdk.ui import Dialog, Page, Text
 
 
 def _built(page: Page) -> dict[str, Any]:
-    built = build_page(
+    return content_tree(
+        page.content,
         name="ideas",
-        title="灵感",
-        route="/ideas",
-        page=page,
-        owner="test",
-        nav=[],
         register=lambda _callback, node_id, event: f"tree:{node_id}:{event}",
     )
-    return cast(dict[str, Any], built["partials"][-1]["root"])
 
 
 def test_dialog_builds_kind_settings_and_close_event() -> None:

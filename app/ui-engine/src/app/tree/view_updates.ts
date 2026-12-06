@@ -18,8 +18,9 @@ import {
   type ViewTree,
 } from "../../contract/view";
 import type { WireOp } from "../../engine/tree/ops";
+import { rechainPageTree } from "../../contract/rechain";
+import { MAIN_ID, NAV_ID, PAGE_ID, ROOT_ID, navActiveOps } from "../../contract/shell";
 import type { TreeRuntime } from "../../engine/tree/runtime";
-import { MAIN_ID, NAV_ID, PAGE_ID, ROOT_ID, navActiveOps } from "./root";
 
 /** 引擎自己的节点不接受插件更新；否则页面容器会被换掉。 */
 const ENGINE_IDS: ReadonlySet<string> = new Set([ROOT_ID, NAV_ID, MAIN_ID, PAGE_ID]);
@@ -55,27 +56,6 @@ function validateNode(root: Node): void {
   if (first !== undefined) {
     throw new Error("页树形状不合法: " + first.path + " " + first.message);
   }
-}
-
-/** 按 id 重算整棵页树的 chain；collection.templates 也要跟着父链走。 */
-function rechain(node: Node, parentChain: string, order: number | undefined = undefined): Node {
-  const chain = parentChain + "." + node.id;
-  const layout = node.layout.map((child) => rechain(child, chain));
-  let collection = node.collection;
-  if (collection?.templates !== undefined) {
-    const templates: Record<string, Node> = {};
-    for (const [name, template] of Object.entries(collection.templates)) {
-      templates[name] = rechain(template, chain);
-    }
-    collection = { ...collection, templates };
-  }
-  return {
-    ...node,
-    chain,
-    order: order === undefined ? node.order : order,
-    layout,
-    ...(collection === undefined ? {} : { collection }),
-  };
 }
 
 interface Located {
@@ -158,7 +138,7 @@ function pageContentOps(
   const container = pageContainer(runtime);
   const child = container.layout[0];
   const order = child === undefined ? 10 : child.order;
-  const node = rechain(tree.root, container.chain, order);
+  const node = rechainPageTree(tree.root, container.chain, order);
   const op: WireOp =
     child === undefined
       ? { op: "mount", parent: PAGE_ID, node }
@@ -238,7 +218,7 @@ function updateOps(
         {
           op: "replace",
           id: update.id,
-          node: rechain(update.root, found.parent.chain, found.node.order),
+          node: rechainPageTree(update.root, found.parent.chain, found.node.order),
         },
       ];
     }

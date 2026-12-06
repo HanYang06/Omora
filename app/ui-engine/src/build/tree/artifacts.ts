@@ -1,48 +1,57 @@
 /**
- * 构建期产物：把 `scripts/static_tree.py` 产的输入 compose 成「每页一份 `dendro.tree/1`
- * 文档」，外加一份 manifest。纯函数，不做 IO；Vite 插件只负责读输入、写产物。
+ * 构建期产物：把 `scripts/static_tree.py` 产的「视图页树」拼成每页一份
+ * `dendro.tree/1` 文档，外加 manifest。纯函数，不做 IO；Vite 插件只负责读输入、写产物。
  *
- * 为什么按页拆：一棵树只有一份文档时，页数一多就是一个巨无霸；每页一份文档各自带骨架、
- * 导航与页面内容，按路由取用，文件大小只跟单页结构有关，不跟页数有关。
+ * 输入（`omora.view.build/1`）是 `ui.views / ui.view` 的结果：
+ * `{ name, title, icon?, route, root, data? }`。这里用引擎的 root 生成器把页树挂进
+ * 页面容器，补 chain / order / pages / active——和运行时的挂载语义一致，不再走
+ * base + partials 的链接期组合。
  *
  * 产物形状（`dist/tree/`）：
  * - `manifest.json`：default + 每页的 name / title / route / file / hash / nodes；
- * - `pages/<name>.json`：自包含的 `dendro.tree/1` 文档（base + 局部树已组合）。
- *
- * 失败语义：任何一页 compose 失败都让整次构建失败（不产出半套产物）；诊断带页下标与
- * 组合器原诊断路径，能给到具体节点。
+ * - `pages/<name>.json`：自包含的 `dendro.tree/1` 文档。
  */
 
 import { createHash } from "node:crypto";
+import { rechainPageTree } from "../../contract/rechain";
+import { buildRootDocument, PAGE_ID } from "../../contract/shell";
+import type { Document, Node } from "../../contract/tree_generated";
 import { validateTree } from "../../contract/tree";
 import { checkTreeSettings } from "./kind_check";
-import type { Node } from "../../contract/tree_generated";
-import { composeTree } from "../../link/tree_compose";
 
-/** 构建输入的格式标记；和 Python `tree_build.FORMAT` 同值。 */
-export const TREE_BUILD_FORMAT = "omora.tree.build/1";
+/** 输入格式；和 Python `scripts/static_tree.py` 同值。 */
+export const TREE_BUILD_FORMAT = "omora.view.build/1";
+/** 产物 manifest 的格式；`scripts/tree_artifacts.py` 按这个值验。 */
+export const TREE_ARTIFACT_FORMAT = "omora.tree.build/1";
 
-/** 一条构建诊断；path 是「输入定位 + 组合器原路径」。 */
+/** 一条构建诊断；path 是「输入定位 + 节点路径」。 */
 export interface TreeBuildDiagnostic {
   code: string;
   path: string;
   message: string;
 }
 
-/** 一页的构建输入：base 文档 + 挂进它的局部树。 */
-export interface TreePageInput {
+/** 一页的数据快照；items 与 value 二选一。 */
+export interface TreeViewData {
+  items?: Record<string, unknown>[];
+  value?: unknown;
+}
+
+/** 一个视图的构建输入：名字 / 标题 / 路由 / 页树 / 数据快照。 */
+export interface TreeViewInput {
   name: string;
   title: string;
+  icon?: string;
   route: string;
-  base: unknown;
-  partials: readonly unknown[];
+  root: Node;
+  data?: Record<string, TreeViewData>;
 }
 
 /** 整份构建输入。 */
 export interface TreeBuildInput {
   format: string;
   default: string;
-  pages: readonly TreePageInput[];
+  views: readonly TreeViewInput[];
 }
 
 /** 一页的产物：文件名 + 内容 + 内容哈希 + 节点数。 */
@@ -103,6 +112,31 @@ function fail(
   return { ok: false, diagnostics: [{ code, path, message }] };
 }
 
+/** 把文档 / 节点路径挂到视图下标下，统一成 `views[i].root/...`。 */
+function at(where: string, path: string): string {
+  if (path.startsWith("/root")) {
+    return where + ".root" + path.slice("/root".length);
+  }
+  return path.startsWith("/") ? where + path : where + "." + path;
+}
+
+function isViewData(value: unknown): value is TreeViewData {
+  if (!isRecord(value)) {
+    return false;
+  }
+  const items = value.items;
+  const hasItems = items !== undefined;
+  const hasValue = value.value !== undefined;
+  if (hasItems === hasValue) {
+    return false;
+  }
+  return !hasItems || (Array.isArray(items) && items.every(isRecord));
+}
+
+function isDataMap(value: unknown): value is Record<string, TreeViewData> {
+  return isRecord(value) && Object.values(value).every(isViewData);
+}
+
 /** 输入信封校验；错误全部收集，一次给出。 */
 function parseInput(
   value: unknown,
@@ -118,22 +152,22 @@ function parseInput(
       message: `format 必须是 "${TREE_BUILD_FORMAT}"`,
     });
   }
-  const rawPages = value.pages;
-  if (!Array.isArray(rawPages) || rawPages.length === 0) {
-    diagnostics.push({ code: "E-BUILD-INPUT", path: "pages", message: "pages 必须是非空数组" });
+  const rawViews = value.views;
+  if (!Array.isArray(rawViews) || rawViews.length === 0) {
+    diagnostics.push({ code: "E-BUILD-INPUT", path: "views", message: "views 必须是非空数组" });
   }
-  const pages: TreePageInput[] = [];
+  const views: TreeViewInput[] = [];
   const seen = new Set<string>();
-  if (Array.isArray(rawPages)) {
-    rawPages.forEach((entry: unknown, index) => {
-      const where = `pages[${String(index)}]`;
+  if (Array.isArray(rawViews)) {
+    rawViews.forEach((entry: unknown, index) => {
+      const where = `views[${String(index)}]`;
       if (!isRecord(entry)) {
-        diagnostics.push({ code: "E-BUILD-INPUT", path: where, message: "页面必须是对象" });
+        diagnostics.push({ code: "E-BUILD-INPUT", path: where, message: "视图必须是对象" });
         return;
       }
       const name = nonEmptyString(entry.name);
       const title = nonEmptyString(entry.title);
-      const route = nonEmptyString(entry.route);
+      const route = nonEmptyString(entry.route) ?? (name === null ? null : "/" + name);
       if (name === null) {
         diagnostics.push({
           code: "E-BUILD-INPUT",
@@ -146,7 +180,7 @@ function parseInput(
         diagnostics.push({
           code: "E-BUILD-INPUT",
           path: `${where}.name`,
-          message: `重复页面名: ${name}`,
+          message: `重复视图名: ${name}`,
         });
         return;
       }
@@ -165,36 +199,43 @@ function parseInput(
           message: "route 必须是非空字符串",
         });
       }
-      if (!Array.isArray(entry.partials)) {
+      if (!isRecord(entry.root)) {
         diagnostics.push({
           code: "E-BUILD-INPUT",
-          path: `${where}.partials`,
-          message: "partials 必须是数组",
+          path: `${where}.root`,
+          message: "root 必须是节点对象",
+        });
+      } else if (entry.data !== undefined && !isDataMap(entry.data)) {
+        diagnostics.push({
+          code: "E-BUILD-INPUT",
+          path: `${where}.data`,
+          message: "data 必须是 {items | value} 的快照表",
         });
       } else {
-        pages.push({
+        views.push({
           name,
           title: title ?? name,
-          route: route ?? `/${name}`,
-          base: entry.base,
-          partials: entry.partials,
+          ...(typeof entry.icon === "string" && entry.icon.length > 0 ? { icon: entry.icon } : {}),
+          route: route ?? "/" + name,
+          root: entry.root as unknown as Node,
+          ...(entry.data === undefined ? {} : { data: entry.data }),
         });
       }
     });
   }
-  const fallback = pages[0]?.name ?? "";
+  const fallback = views[0]?.name ?? "";
   const defaultValue = nonEmptyString(value.default) ?? fallback;
   if (defaultValue === "" || !seen.has(defaultValue)) {
     diagnostics.push({
       code: "E-BUILD-INPUT",
       path: "default",
-      message: `default 必须是 pages 里的一个 name`,
+      message: "default 必须是 views 里的一个 name",
     });
   }
   if (diagnostics.length > 0) {
     return { ok: false, diagnostics };
   }
-  return { ok: true, input: { format: TREE_BUILD_FORMAT, default: defaultValue, pages } };
+  return { ok: true, input: { format: TREE_BUILD_FORMAT, default: defaultValue, views } };
 }
 
 /** 产物文件名：`tree/pages/<name>.json`。 */
@@ -230,6 +271,40 @@ function unknownKinds(node: Node, known: ReadonlySet<string>, path: string): Tre
   return found;
 }
 
+function findNode(node: Node, id: string): Node | null {
+  if (node.id === id) {
+    return node;
+  }
+  for (const child of node.layout) {
+    const found = findNode(child, id);
+    if (found !== null) {
+      return found;
+    }
+  }
+  return null;
+}
+
+/** 视图 → 一份自包含文档：引擎 root + 页面容器里的页树 + 数据快照。 */
+export function buildViewDocument(views: readonly TreeViewInput[], view: TreeViewInput): Document {
+  const document = buildRootDocument(
+    views.map((entry) => ({
+      name: entry.name,
+      title: entry.title,
+      ...(entry.icon === undefined ? {} : { icon: entry.icon }),
+    })),
+    view.name,
+  );
+  const container = findNode(document.root, PAGE_ID);
+  if (container === null) {
+    throw new Error("引擎 root 里没有页面容器");
+  }
+  container.layout = [rechainPageTree(view.root, container.chain, 10)];
+  document.pages = [{ id: PAGE_ID, title: view.title, route: view.route }];
+  document.active = PAGE_ID;
+  document.data = view.data ?? {};
+  return document;
+}
+
 /** 文档的节点数：layout 递归，collection.templates 里的模板子树也算。 */
 export function countNodes(node: Node): number {
   let total = 1;
@@ -245,9 +320,6 @@ export function countNodes(node: Node): number {
 /**
  * 输入 → 每页文档 + manifest；任何一页失败就整次失败（不产出半套产物）。
  * 同一份输入永远得到同一批文件名、同一批 hash。
- *
- * 传了 `options.kinds` 就顺带做类型检查第一遍里的 kind 存在性：每个节点
- * （含 collection.templates）的 kind 都必须有实现，否则 E-TREE-KIND。
  */
 export function buildTreeArtifacts(
   value: unknown,
@@ -260,37 +332,38 @@ export function buildTreeArtifacts(
   const documents: TreeArtifact[] = [];
   const diagnostics: TreeBuildDiagnostic[] = [];
   const warnings: TreeBuildDiagnostic[] = [];
-  parsed.input.pages.forEach((page, index) => {
-    const composed = composeTree(page.base, page.partials);
-    if (!composed.ok) {
-      for (const diagnostic of composed.diagnostics) {
-        diagnostics.push({
-          code: diagnostic.code,
-          path: `pages[${String(index)}].${diagnostic.path}`,
-          message: diagnostic.message,
-        });
-      }
-      return;
-    }
-    const shape = validateTree(composed.document, "document");
+  parsed.input.views.forEach((view, index) => {
+    const where = `views[${String(index)}]`;
+    const shape = validateTree(view.root, "node");
     if (shape.length > 0) {
       for (const diagnostic of shape) {
         diagnostics.push({
           code: diagnostic.code,
-          path: `pages[${String(index)}].${diagnostic.path}`,
+          path: at(where + ".root", diagnostic.path),
           message: diagnostic.message,
         });
       }
       return;
     }
-    const document = composed.document;
+    const document = buildViewDocument(parsed.input.views, view);
+    const documentShape = validateTree(document, "document");
+    if (documentShape.length > 0) {
+      for (const diagnostic of documentShape) {
+        diagnostics.push({
+          code: diagnostic.code,
+          path: at(where, diagnostic.path),
+          message: diagnostic.message,
+        });
+      }
+      return;
+    }
     if (options.kinds !== undefined) {
       const unknown = unknownKinds(document.root, options.kinds, "root");
       if (unknown.length > 0) {
         for (const diagnostic of unknown) {
           diagnostics.push({
             ...diagnostic,
-            path: `pages[${String(index)}].${diagnostic.path}`,
+            path: at(where, diagnostic.path),
           });
         }
         return;
@@ -299,26 +372,26 @@ export function buildTreeArtifacts(
     for (const warning of checkTreeSettings(document.root)) {
       warnings.push({
         code: warning.code,
-        path: `pages[${String(index)}].${warning.path}`,
+        path: at(where, warning.path),
         message: warning.message,
       });
     }
     const json = JSON.stringify(document);
     documents.push({
-      name: page.name,
-      title: page.title,
-      route: page.route,
-      file: artifactFile(page.name),
+      name: view.name,
+      title: view.title,
+      route: view.route,
+      file: artifactFile(view.name),
       hash: hashOf(json),
       nodes: countNodes(document.root),
       json,
     });
   });
-  if (diagnostics.length > 0 || documents.length !== parsed.input.pages.length) {
+  if (diagnostics.length > 0 || documents.length !== parsed.input.views.length) {
     return { ok: false, diagnostics };
   }
   const manifest: TreeManifest = {
-    format: TREE_BUILD_FORMAT,
+    format: TREE_ARTIFACT_FORMAT,
     default: parsed.input.default,
     pages: documents.map((document) => ({
       name: document.name,

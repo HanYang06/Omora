@@ -26,16 +26,6 @@ CHANGED_TOPIC = "ui.changed"
 
 
 @dataclass(frozen=True)
-class PageInfo:
-    """构建期用的视图信息；运行时不进 wire。"""
-
-    name: str
-    label: str
-    owner: str
-    icon: str | None
-
-
-@dataclass(frozen=True)
 class _View:
     """一个视图：导航上的一条，内容由插件自己的 `build()` 现算。"""
 
@@ -268,21 +258,6 @@ class Ui:
 
         return tag
 
-    def pages(self) -> tuple[PageInfo, ...]:
-        """按登记顺序列出视图（构建期工具用）。"""
-        return tuple(
-            PageInfo(name, entry.title, entry.owner, entry.icon)
-            for name, entry in self._views.items()
-        )
-
-    def page_tree(self, name: str) -> Page:
-        """构建期用：取视图的 authoring 树，包成旧构建产物要的 Page。"""
-        entry = self._views.get(name)
-        if entry is None:
-            raise LookupError(f"未知视图: {name}")
-        content = entry.build()
-        return content if isinstance(content, Page) else Page(content=content)
-
     @property
     def active_view(self) -> str | None:
         """当前视图的名字；还没打开任何视图时 None。"""
@@ -298,4 +273,4 @@ class UiPlugin:
         configure(service)
 
 
-__all__ = ["CHANGED_TOPIC", "PageInfo", "Ui", "UiPlugin"]
+__all__ = ["CHANGED_TOPIC", "Ui", "UiPlugin"]

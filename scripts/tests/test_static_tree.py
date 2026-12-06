@@ -1,4 +1,4 @@
-"""构建期 V1 输入：页面顺序、默认页、产物文本。"""
+"""构建期视图输入：顺序、默认页、确定性文本。"""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from typing import Any
 import static_tree
 
 from omora.core.kernel import Kernel
-from omora.sdk.tree import parse_document, parse_partial
+from omora.sdk.tree import parse_node
 from omora.sdk.ui import Column, Page, Text
 from omora.ui import UiPlugin
 
@@ -20,9 +20,9 @@ def _body(text: str) -> Callable[[], Page]:
     return build
 
 
-class _Pages:
+class _Views:
     def __init__(self, names: tuple[str, ...]) -> None:
-        self.name = "pages"
+        self.name = "views"
         self._names = names
 
     def apply(self, ctx: Any) -> None:
@@ -34,26 +34,26 @@ class _Pages:
 def _kernel(*names: str) -> Kernel:
     kernel = Kernel()
     kernel.install(UiPlugin())
-    kernel.install(_Pages(names))
+    kernel.install(_Views(names))
     return kernel
 
 
-def test_collect_keeps_page_order_and_default() -> None:
+def test_collect_keeps_view_order_and_default() -> None:
     payload = static_tree.collect(_kernel("ideas", "projects"))
 
-    assert payload["format"] == "omora.tree.build/1"
+    assert payload["format"] == "omora.view.build/1"
     assert payload["default"] == "ideas"
-    assert [page["name"] for page in payload["pages"]] == ["ideas", "projects"]
+    assert [view["name"] for view in payload["views"]] == ["ideas", "projects"]
+    assert [view["route"] for view in payload["views"]] == ["/ideas", "/projects"]
 
 
-def test_collect_outputs_valid_documents_and_partials() -> None:
+def test_collect_outputs_valid_page_trees_with_snapshots() -> None:
     payload = static_tree.collect(_kernel("ideas", "projects"))
 
-    for page in payload["pages"]:
-        parse_document(page["base"])
-        assert len(page["partials"]) == 3  # 两条导航 + 页面内容
-        for partial in page["partials"]:
-            parse_partial(partial)
+    for view in payload["views"]:
+        parse_node(view["root"])
+        assert view["root"]["kind"] == "column"
+        assert "data" not in view
 
 
 def test_render_file_is_stable_and_ends_with_newline() -> None:

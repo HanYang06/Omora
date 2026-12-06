@@ -1,9 +1,9 @@
-"""构建期 V1 树输入：空数据下把每个页面转成 base + 局部树，写进 generated/static-tree.json。
+"""构建期视图输入：把每个 `ui.view` 的页树 + 数据快照写进 generated/static-tree.json。
 
     uv run python scripts/static_tree.py            # 重写产物
     uv run python scripts/static_tree.py --check    # 只校验是否最新（CI）
 
-Vite 构建期把这份输入 compose 成每页一份 `dendro.tree/1` 文档，放进 `dist/tree/`。
+Vite 构建期用引擎 root 把页树拼成每页一份 `dendro.tree/1` 文档，放进 `dist/tree/`。
 """
 
 from __future__ import annotations
@@ -23,7 +23,6 @@ sys.path.insert(0, str(ROOT / "app"))
 from boot import Config, build  # noqa: E402
 from main import SYSTEM_PLUGINS  # noqa: E402
 from omora.core.kernel import Kernel  # noqa: E402
-from omora.sdk.tree_build import FORMAT, NavEntry, build_page  # noqa: E402
 
 OUT = ROOT / "app" / "ui-engine" / "src" / "generated" / "static-tree.json"
 
@@ -52,24 +51,28 @@ def system_kernel() -> Iterator[Kernel]:
 
 
 def collect(kernel: Kernel) -> dict[str, Any]:
-    """每一页：内容树 → base + 导航 / 内容局部树；返回整份构建输入。"""
+    """每一个视图：`ui.view` 的页树 + 数据快照；返回整份构建输入。"""
     ui = kernel.resolve("ui")
-    listing = ui.pages()
+    listing = ui.views()["views"]
     if not listing:
-        raise LookupError("没有登记任何页面")
-    entries = [NavEntry(name=item.name, title=item.label, icon=item.icon) for item in listing]
-    pages = [
-        build_page(
-            name=entry.name,
-            title=entry.title,
-            route=f"/{entry.name}",
-            page=ui.page_tree(entry.name),
-            owner=item.owner,
-            nav=entries,
-        )
-        for item, entry in zip(listing, entries, strict=True)
-    ]
-    return {"format": FORMAT, "default": entries[0].name, "pages": pages}
+        raise LookupError("没有登记任何视图")
+    views: list[dict[str, Any]] = []
+    for entry in listing:
+        name = str(entry["name"])
+        payload = ui.view(name)
+        view: dict[str, Any] = {
+            "name": name,
+            "title": str(entry["title"]),
+            "route": "/" + name,
+            "root": payload["root"],
+        }
+        if entry.get("icon") is not None:
+            view["icon"] = entry["icon"]
+        data = payload.get("data")
+        if data:
+            view["data"] = data
+        views.append(view)
+    return {"format": "omora.view.build/1", "default": views[0]["name"], "views": views}
 
 
 def render_file(payload: dict[str, Any]) -> str:
@@ -97,8 +100,8 @@ def main(argv: list[str] | None = None) -> int:
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(expected, encoding="utf-8", newline="\n")
-    names = [page["name"] for page in payload["pages"]]
-    print(f"WROTE {len(names)} pages: {', '.join(names)}")
+    names = [view["name"] for view in payload["views"]]
+    print(f"WROTE {len(names)} views: {', '.join(names)}")
     return 0
 
 

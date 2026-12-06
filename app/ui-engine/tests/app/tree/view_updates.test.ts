@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Node } from "../../../src/contract/tree_generated";
 import { TreeRuntime } from "../../../src/engine/tree/runtime";
 import { fakeHarness } from "../../engine/tree/test_fixtures";
-import { PAGE_ID, buildRootDocument, navNodeId } from "../../../src/app/tree/root";
+import { PAGE_ID, buildRootDocument, navNodeId } from "../../../src/contract/shell";
 import {
   MissingTargetError,
   applyPage,
