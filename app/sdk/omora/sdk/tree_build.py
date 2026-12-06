@@ -24,6 +24,7 @@ from copy import deepcopy
 from dataclasses import dataclass, fields
 from typing import Any
 
+from .node_bind import BoundValue
 from .tree_meter import bump
 from .ui import Collection, Node, Page
 
@@ -183,6 +184,7 @@ def _ui_node(  # noqa: PLR0913 —— 节点字段与 schema 一致
     settings: dict[str, Any] = {}
     layout: list[dict[str, Any]] = []
     on: dict[str, str] = {}
+    bind: dict[str, str] = {}
     for field in fields(node):
         value: Any = getattr(node, field.name)
         if field.name == "children":
@@ -197,6 +199,8 @@ def _ui_node(  # noqa: PLR0913 —— 节点字段与 schema 一致
                 )
                 for index, child in enumerate(value)
             ]
+        elif isinstance(value, BoundValue):
+            bind[field.name] = value.path
         elif callable(value):
             if register is not None and field.name.startswith("on_"):
                 event = field.name[3:]
@@ -214,7 +218,7 @@ def _ui_node(  # noqa: PLR0913 —— 节点字段与 schema 一致
         layout=layout,
         settings=settings,
         slot=getattr(node, "slot_spec", None),
-        bind=dict(getattr(node, "bind_props", {})) or None,
+        bind={**getattr(node, "bind_props", {}), **bind} or None,
         on=on,
         css=getattr(node, "css_text", None),
     )
