@@ -97,8 +97,8 @@
 - 折叠在**文档层**完成：`data[source]` 永远存全量 `items`，增量只是线上省字节。
 - 坏 change（未知 kind、缺 key、key 不存在、insert 的 key 已存在）只跳过这一条并记
   `E-PAYLOAD`，列表其余照常。
-- 发送端（Python `PageHandle.data(items=…)`）自动把新列表与上一份快照按 key 比对成
-  `changes`；变化数不少于条目数时仍发全量。
+- 当前线上发送端（`data(feed, items=…)`）发**全量 items**；`changes` 的折叠形状仍保留在
+  文档层 / fixture 里，但 Python 不再产增量。数据量说话后再接发送端增量。
 
 ## 6. 校验与失败隔离
 
@@ -152,14 +152,13 @@ Slot 的 `collection` 原样进 V1 节点，字段同名同义：
 - `templates` 是唯一允许在 `layout` 之外出现节点的地方：它是具名模板表，不是第二套嵌套。
 - `virtual: true` 时不实例化条目：运行时把 `data[source].items` 投影给 kind 的 `props.items`，
   `templates` 可省；只给窗口化 kind（`virtual-list`）用。
-- 模板节点参与 id / chain 唯一性检查，但**不能**作为 partial 的 `mount.parent`——组合器报
-  `E-PARENT-MISSING`（模板不挂载）。
-- 组合器把模板子树一起索引：模板里的 id / chain 撞上已组合树 → `E-COLLISION`。
-- 已落：schema、Python / TS 形状校验、Python 语义（模板身份）、组合器；V1 挂载期实例化
+- 模板节点参与 id / chain 唯一性检查，但**不是** live 节点：节点更新 / 挂载的目标不能是
+  模板里的 id（引擎按 live layout 找目标，找不到就回“重发整页”）。
+- 模板子树由 `rechainPageTree` 一起重链；撞 id 由页树形状 / 挂载校验拒绝。
+- 已落：schema、Python / TS 形状校验、Python 语义（模板身份）；V1 挂载期实例化
   （`engine/tree/collection.ts`）、replace 按 key 复用、data op 定向 reconcile
-  （`engine/tree/runtime_collections.ts`）；Python 侧 `PageHandle.data` 发 data op
-  （`value` / `items` / `changes`），整树 / 重连时 `base.data` 带全量快照。
-- 编写端已落：`Collection(source, key, templates)` + `bound(node, prop="item.x")`；
+  （`engine/tree/runtime_collections.ts`）；`ui.view` 的 `data` 带全量快照。
+- 编写端已落：`Data / For(feed, item=...)` + `item.title`；`data(feed, items=…)` 发全量；
   ideas 的 rail / feed 各用一个 source，条目不再进页面节点（`packages/ideas/omora/ideas.py`）。
 - data op 的运行时 reconcile 是**定向**的：同 key 实例先比内容（order 不参与），内容没变
   就不进 `changed`；变化的那条只更新新旧共有节点与新增 / 消失的最上层根，模板里的嵌套节点

@@ -183,61 +183,52 @@ max_mb = 64
 
 ```python
 class Ui:
-    def page(
+    def add_view(
         self,
         ctx: Context,
         name: str,
-        label: str,
-        build: Callable[[], Page] | None = None,
-        count: Callable[[], int] | None = None,
+        title: str,
+        build: Callable[[], Node],
         icon: str | None = None,
-    ) -> PageHandle: ...
-    def render(self, page: str | None = None) -> dict[str, object]: ...
+    ) -> None: ...
+    def views(self) -> dict[str, object]: ...
+    def view(self, name: str) -> dict[str, object]: ...
     def event(self, handler: str, payload: dict[str, object]) -> dict[str, object]: ...
 ```
 
-### 7.0 多来源组合（已删旧模型）
+### 7.0 多来源组合
 
-- 旧的 `contribute` / `topics` API 与快照 contributions 字段已随 legacy 组合器在 S6.5 删除。
-- 多来源组合的目标模型是链接期局部树（[composition](../engine/composition.md)）：每个来源交自己的
-  局部树，引擎链接成权威根树；运行后来源已接示例（`app/runtime_sources/` 自动发现 + 热更新）。
+当前一页只有一个内容根，由登记它的插件负责；没有跨来源的键 / 贡献机制。
+多区域 / 一个插件多棵树等真实需求出现再加具名 slot（[ADR-0010](../decisions/0010-engine-owns-root.md)）。
 
-### 7.1 页面登记
+### 7.1 视图登记
 
-- `page()` 把 name / label / build / count 存进表，并在传入的 ctx 上登记一条移除副作用——插件卸载时页面自动消失。
-- 返回一个页面对象：`handle.set(Page(...))` 自己交树（推送式），`handle.refresh()` 把当前树重交一次，
-  `handle.rebuild(build)` 登记重建回调（客户端明确要这一页时重建，吸收插件装卸这类变化）；
-  给了 `build` 回调的还是拉取式。四个页面插件（ideas / projects / requirements / manager）都已用推送式。
-- 同名页面重复登记 → `ValueError`（v0 不允许覆盖）。
-- `render()` 不指定页面名时画当前页；还没有当前页（首次）时画第一个登记的。
+- `add_view()` 把 name / title / build / icon 存进表，并在传入的 ctx 上登记移除副作用——插件卸载时视图消失。
+- 视图不返回页面对象；插件要改结构就 `refresh`，改数据就 `data`，改节点就 `update`。
+- 同名视图重复登记 → `ValueError`。
+- `views()` 的返回顺序就是导航顺序；引擎按它建 `page-link`。
 
-### 7.2 渲染：整份 view
+### 7.2 渲染：一页页树
 
-一次渲染产出**整份主会话视图**，不是页面快照：
+`view(name)` 产出这一页的页树，不是整份文档：
 
-1. `tree(page)` 定目标页：显式给了就校验并用，否则用 active（还在登记）→ 第一个登记的；
-   先跑该页的 `rebuild` 钩子（吸收插件装卸这类外部变化），再设 active；
-2. 页面列表与 active 由 Ui 自己记；导航条目按登记顺序，每页一条 `page-link`；
-3. 取该页的 Page，经 `omora.sdk.tree_build` 升成 V1 节点：字段名 → `settings`，
-   `on_*` 回调 → handler id，`children` → `layout`（`order` = 下标 × 10）；
-4. 出 `ui.tree`：`{kind:"tree", name, title, route, base, partials}`；
-   base 是骨架（app 根 + 导航 / 主区 + 页面容器 + 页面侧表），partials 是导航 + 页面内容局部树；
-5. TS 用 `link/tree_compose.composeTree` 合成唯一文档后挂载。
+1. 跑该视图的 `build()`，得到 Node（或旧 `Page`，取 `.content`）；
+2. 经 `omora.sdk.tree_build.content_tree` 升成 V1 节点：字段名 → `settings`，
+   `on_*` 回调 → handler id，`children` → `layout`（`order` = 下标 × 10），
+   `item.title` → `bind`；
+3. 出 `{kind:"tree", root, data?}`；chain 是页内相对值，引擎挂载时重算；
+4. 引擎 `ui.views` 建导航、`ui.view` 把页树挂进页面容器。
 
-**handler id 是稳定的 `tree:<nodeId>:<event>`**，上一代留一次宽限：组件卸载时提交录制的那一段
+**handler id 是稳定的 `tree:<nodeId>:<event>`**，最近三代留宽限：组件卸载时提交录制的那一段
 （见 [捕捉工作区](ui-capture.md) §5）不会因为中间重画而丢。
 
-### 7.3 派发：跑回调，回 ops
+### 7.3 派发：跑回调，回一批 updates
 
-- `tree_event` 的 result 是差分 ops（`setProps` / `mount` / `unmount`），差分表达不了就回
-  整树（`kind:"tree"`）；`ui.changed` 推同一套 payload。
-- 找 handler：先查当前代，再查上一代；命中上一代记 `tree.event.stale`，两代都没有 →
-  `tree.event.unknown` + `LookupError`，由 net 插件包成错误帧。
-- 跑回调（改插件状态、可能切页），然后按当前页重建并差分；回调期间 `set_page()` 不另推，
-  由这次事件回包带出去。
-- Python 侧现在事件后重交页面树再差分；列表条目是数据（collection），不参与页面构造，
-  所以重交的代价与条目数无关。脏节点产线仍是 TODO（ADR-0005 后置），协议侧只发差异。
-- 换页 = 导航回调改 active，下一次 `tree_event` / `ui.changed` 带结构变化（或整树兜底）。
+- `ui.event` 的 result 是 `{kind:"updates", view, updates:[...]}`；`ui.changed` 推同一形状。
+- 找 handler：先查当前代，再查最近三代；命中旧代记 `ui.view.event.stale`，都没有 →
+  `ui.view.event.unknown` + `LookupError`，由 net 插件包成错误帧。
+- 跑回调（改插件状态），回调里调用的 `data / update / refresh` 合成一批；异步调用直接推 `ui.changed`。
+- 换页 = 引擎本地行为；不经过 Python 事件。
 
 ### 7.4 页面与节点
 

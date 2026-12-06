@@ -1,7 +1,8 @@
 # 渲染层：Kind、DOM 协调与 V1 适配
 
-> 状态：**现状**（2026-11-20）。生产路径 = V1 运行时 → `app/tree/tree_renderer` →
-> `Kind` 组件；`renderer/renderer.ts` 的通用 DOM 协调器保留给组件单测，不再承载 Slot 主路径。
+> 状态：**现状**（2026-12-07）。生产路径 = 视图主会话 → `TreeRuntime` →
+> `app/tree/tree_renderer` → `Kind` 组件；`renderer/renderer.ts` 的通用 DOM 协调器
+> 只给组件单测，待删。
 > 决策见 [ADR-0002](../decisions/0002-no-react-dom-renderer.md)。
 > 相关：[tree-runtime.md](tree-runtime.md) · [components.md](components.md) · [layering.md](layering.md)
 
@@ -14,7 +15,7 @@
 ```text
 app/tree/tree_host.ts       V1 运行时宿主：直接操作 DOM 子节点
 app/tree/tree_renderer.ts   V1 节点 → Kind 输入；mount / update / unmount
-components/*                Kind：38 个组件 + app / page-link / dialog / virtual-list
+components/*                Kind：39 个可写 kind + app / page-link / virtual-list
 components/tree_kinds.ts    V1 kind 词表（裸名字 + app + page-link）
 renderer/types.ts           Kind / RenderContext / 渲染节点类型
 renderer/events.ts          事件名 → handler id（统一入口）
@@ -55,7 +56,7 @@ export interface Kind {
 | `layout`             | 不搬；子节点由 `TreeRuntime` 挂                                                   |
 | `slot`               | 内联 width / height / align-self；flow/gap/justify/items/scroll → flex / overflow |
 | `collection.virtual` | `props.items` ← `data[source].items`（窗口化）                                    |
-| `i18n`               | 从文档 `messages` 解析后写进 props                                                |
+| `i18n`               | 从文档 `messages` 解析后写进 props（无生产者，待删）                              |
 | `a11y`               | role / aria-label / aria-description，覆盖组件默认值                              |
 
 运行时侧的协调规则在 [tree-runtime.md](tree-runtime.md)：按 id 建 / 更新 / 卸，
@@ -78,7 +79,7 @@ kind 失败换占位。它现在只被组件 jsdom 测试（cards / form / searc
 
 ## 6. 验收
 
-- [x] 38 个 kind 有 DOM 实现与 jsdom 测试（`registry.test.ts` 钉住覆盖）；
+- [x] 39 个可写 kind 有 DOM 实现与 jsdom 测试（`registry.test.ts` 钉住覆盖）；
 - [x] React 已删除，入口直写 DOM；
 - [x] V1 生产路径不经过 Slot 桥 / 启动骨架；
 - [x] 跨父 move、元素复用、a11y / i18n / placement 在 V1 路径可测；

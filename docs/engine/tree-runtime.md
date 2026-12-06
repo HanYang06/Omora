@@ -1,86 +1,72 @@
-# V1 运行时：DOM 宿主与组件适配
+# 视图运行时：root、TreeRuntime 与 DOM 宿主
 
-> 状态：**现状**（2026-11-20）。V1 树是默认入口；`ui.tree` 首帧、`ui.tree_event`
-> 事件、`ui.changed` 异步变化都已接主会话，`?engine=tree` 预览消费 `dist/tree`。
-> 相关：[构建](build.md) · [V1 树](../planning/v1-tree.md) · [renderer.md](renderer.md) · [wire](wire.md)
+> 状态：**现状**（2026-12-07）。默认入口是引擎持有 root 的视图主会话；
+> `ui.views / ui.view / ui.event / ui.changed` 已接。协议见 [view-protocol](view-protocol.md)。
+> 相关：[build](build.md) · [wire](wire.md) · [tree-ops](tree-ops.md)
 
 ## 0. 一句话
 
-V1 换的是**协调层**，不是组件：DOM 组件（`Kind`）一行不改，Slot 的 `DomRenderer` 不再参与，
-由 `TreeRuntime` 按 id 建 / 更新 / 卸节点。
+root 在引擎；页树挂进页面容器；事件回一批更新，运行时按 id 建 / 更新 / 卸节点。
 
 ## 1. 分层
 
 ```text
-TreeRuntime（engine/tree）
-  按 id / chain / order 建树、复用、回滚；不知道 DOM
-  ↓ TreeHost / NodeRenderer
-DomTreeHost（app/tree/tree_host.ts）
-  mount / update / unmount → 元素插入、重排、摘除
-  ↓
-app/tree/tree_renderer.ts
-  V1 节点 → legacy Node 形状 → Kind.create / update / destroy
-  ↓
-components/*（现有 38 个 kind，不改）
+contract/shell.ts         引擎 root：app + 导航 + 主区 + 页面容器（纯文档构造）
+contract/rechain.ts       页树 chain 重算（相对 → 绝对）
+        ↓
+app/tree/view_session.ts  连 Python：ui.views / ui.view / ui.event / ui.changed
+app/tree/view_updates.ts  更新 → 内部 ops（replace / mount / data）
+        ↓
+engine/tree/TreeRuntime   按 id / chain / order 建树、复用、回滚；不知道 DOM
+        ↓
+app/tree/tree_host.ts     mount / update / unmount → 元素插入、重排、摘除
+        ↓
+app/tree/tree_renderer.ts V1 节点 → Kind.create / update / destroy
+        ↓
+components/*              DOM 组件
 ```
 
-- `treeKinds`（`components/tree_kinds.ts`）是唯一的 kind 词表：legacy 注册表 + `app` + `page-link`。
-  构建期的 kind 存在性检查与这里的适配器共用它。
-- 适配器放在 `app/tree/`：它同时依赖 engine（`TreeRuntime`）与 components（`Kind`），
-  只有 `app/` 这个组合根允许跨这两层；`renderer/` 按分层规则只依赖 contract。
-- 每个节点一个渲染器实例；`mount` 时建元素并给出子挂载点，`update` 原地改，
-  `unmount` 只清自己（子节点由 runtime 先卸）。
+- root / rechain 放 `contract/`，构建期与运行期共用，且不违反 build → app/engine 的依赖方向。
+- 适配器放 `app/tree/`：同时依赖 engine 与 components，只有组合根允许。
 
-## 2. 形状搬运
+## 2. root 与挂载
 
-| V1 节点              | legacy Node     | 说明                                                                                          |
-| -------------------- | --------------- | --------------------------------------------------------------------------------------------- |
-| `kind`               | `type`          | 裸名字，与组件注册表同键                                                                      |
-| `settings`           | `props`         | 组件不透明                                                                                    |
-| `on`                 | `events`        | 只收字符串 handler id                                                                         |
-| `layout`             | （不搬）        | 子节点由 runtime 挂；tabs / search 这类读子节点数据的 kind 拿浅搬的直接子节点                 |
-| `slot`               | 内联样式        | `size.width/height` → width / height（数字 px，`fill` → 100%），`align` → align-self          |
-| `collection.virtual` | `props.items`   | 不实例化条目；把 `data[source].items` 投影给 kind（窗口化用）                                 |
-| `i18n`               | props（解析后） | prop → message key；从 `document.messages` 解析，缺 key 保留原值                              |
-| `a11y`               | （不搬）        | `role` / `label` / `description` → `role` / `aria-label` / `aria-description`，覆盖组件默认值 |
+```text
+app
+├── column(nav)     page-link × N；active / 点击走本地 handler engine:nav:<name>
+└── column(main)
+    └── column(page)  ← 一页内容整棵挂在这里
+```
 
-**没有 Slot 的 `layout`（flow / gap / scroll / capacity）**：V1 里布局由 kind 表达
-（`column` / `row` / `list`…），placement 只管尺寸与对齐。这是两套格式的语义差，不是遗漏。
+- id / chain / order 由 `contract/shell.ts` 生成；导航来自 `ui.views`。
+- 页树根 chain 是相对值，`rechainPageTree` 补页面容器前缀；collection.templates 一起重链。
+- 切页 = 换页面容器子树；导航 active 用 `setProps` 更新；不经过 Python 事件。
 
-## 3. 子挂载点
+## 3. 三种更新怎么落
 
-`Kind.childrenHosts` 返回的挂载点可以是多个（tabs 的面板、rail 的列表）。`DomTreeHost`
-按下标映射到对应宿主，越界回退最后一个；`replaceHosts` 只允许在末尾追加（tabs 长出新面板），
-旧下标的元素必须是同一个——换掉会让已挂的子节点丢，直接抛错。
+| 更新   | 引擎动作                                                                 |
+| ------ | ------------------------------------------------------------------------ |
+| `tree` | 页面容器空则 `mount`，否则 `replace` 子树的根；带 data 快照一起提交       |
+| `node` | 按本地 id 找已挂节点，`replace` 那棵子树；找不到 → 重拉整页              |
+| `data` | 写 `document.data[source]`；运行时按 key reconcile 集合实例              |
+
+- 每个 update 一条 ops 批；多个 node 更新按条拆批，逐条原子。
+- ops 的版本 / 原子 / 路径复制 / 回滚见 [tree-ops](tree-ops.md)。
+- `data` 不产生结构补丁：集合实例按 key 定向更新；未变条目不碰 DOM。
 
 ## 4. 已验证
 
-- `app/tree/tree_host.test.ts`：排序、更新重排、卸载、越界回退、挂载点稳定性。
-- `app/tree/tree_renderer.test.ts`：结构挂载、未知 kind 失败、placement、事件回传、
-  replace 复用同一元素、unmount 清空。
-- `app/tree/tree_document.test.ts`：真实 ideas 空态（`static-tree.json` → compose）挂出
-  app / 4 条导航 / 页面文案。
-- `engine/tree/runtime_ops.test.ts`：`applyOps` 的 `setProps` 只更新目标元素；`mount / unmount`
-  只动目标子树、兄弟元素引用不变；`replace` 换子树；版本不一致 / 目标缺失整批拒绝。
+- `tests/app/tree/view_root.test.ts`：root 形状、导航、稳定 id。
+- `tests/app/tree/view_updates.test.ts`：页树挂载、节点只换目标子树、数据展开、找不到节点。
+- `tests/app/tree/view_session.test.ts`：启动 / 切页 / 事件 / `ui.changed` / 非当前页丢弃。
+- `tests/app/tree/tree_document.test.ts`：真实 views 输入 → 文档 → DOM。
+- `app/boot/tests/test_loop.py`：真 socket 走 `views → view → event → updates → data`。
 
 ## 5. 入口与还没接的
 
-- **默认入口**（`tree-live`）已切：连接 → 上报设备 → `ui.tree` 拉首帧 → compose 挂载；
-  事件走 `ui.tree_event`（ops 就地 patch / 整树 replace）；异步变化订阅 `ui.changed`；
-  replace 前后保留焦点与滚动位置。
-- `?engine=tree` 预览：读 `/tree/manifest.json` + 页面文档 → `mountTreeDocument`；
-  dev 由 `build/vite-tree-dev.ts` 供文件，`vite preview` / 部署读 `dist/tree/`。
-- `?engine=virtual` / `?engine=dialog` 是组件预览，不连 Python。
-- 导航从 `settings.route` 出发的跳转还没接：静态产物没有 handler，导航在预览里是禁用态。
-- 事件产线只发 `setProps / mount / unmount`，表达不了回整树；Python 侧没有脏节点产线
-  （[ADR-0005](../decisions/0005-data-collection-before-dirty-nodes.md) 后置）。
-- `data` 文档层已接（写 `document.data`、revision 幂等 / 过期诊断），运行时按 source
-  定向 reconcile keyed collection：内容没变的实例一个 DOM 调用都不发，变化的那条只碰
-  自己的实例子树（含模板里的嵌套节点）；集合实例的事件 payload 带 `item`（实例 key）。
-- 重排步长：`host.reorder` 批量提交，宿主用 LIS 只移动必要元素；末条置顶 1 次
-  `insertBefore`、头部插入 0 次移动、删除 0 次移动。
-- `changes` 增量：文档层按集合 `key` 折叠成全量 items 后走同一套 reconcile，
-  运行时没有第二条路径。
-- 还没接：嵌套集合、窗口化；挂载期与整树 replace 仍是
-  逐节点 `host.update`（同一类剩余整列提交）。
-- 权限 / 审计 / 树内规则未接。
+- **默认入口**：`ViewSession` 连 Python，先 `ui.views` 再 `ui.view(default)`；
+  首帧前跑一次设备上报（`reportDevicesOnce`）。
+- `?engine=tree`：读 `dist/tree/` 产物预览；`?engine=virtual` / `dialog` 是组件预览。
+- 还没接：多区域 / 具名 slot、运行后 / 远程来源、树内规则、权限 / 审计。
+- 节点更新目前整棵子树 `replace`；大容器的最小 diff 等实测需求。
+- Electron 实机视觉走查未做。

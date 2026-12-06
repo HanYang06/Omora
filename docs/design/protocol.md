@@ -86,8 +86,9 @@ event  {"type": "event", "topic": "ui.changed", "payload": {...}}
 
 - `call` 默认 30s 超时，超时 reject `CallError{code:"timeout"}`；长调用显式传 `timeout: 0` 关掉。
 - 断线后指数退避重连（0.5s → 10s，带抖动）。连接状态仍是 `idle` / `connecting` / `open` / `closed` / `failed`。
-- 重连成功后**客户端重放**：上报设备（`manager.report_devices`）、重拉当前页（`ui.tree`）、
-  重订阅 `ui.changed`（`net.subscribe`）。订阅挂在连接上，服务端不需要会话恢复，也不需要记住谁是谁。
+- 重连成功后**客户端重放**：上报设备（`manager.report_devices`）、重拉 `ui.views` 与当前
+  `ui.view`、重订阅 `ui.changed`（`net.subscribe`）。订阅挂在连接上，服务端不需要会话恢复，
+  也不需要记住谁是谁。
 
 ### 4.2 插件管理调用
 
@@ -116,25 +117,21 @@ manager 是普通服务，不新增帧类型：
   SDK 给一层薄封装 `omora.sdk.realtime.emit(ctx, topic, payload)` —— 内核不新增概念，插件仍只靠服务名。
 - `emit(..., coalesce=True)`：队列里同 topic 的旧消息被这条替换。给"只关心最新值"的流用（进度、光标）。
 
-## 6. 页面负载、ops 与异步变化
+## 6. 页面负载与异步变化
 
-页面 payload 是 V1 树的构建输入 / 更新（形状见 [engine/wire.md](../engine/wire.md)）：
+页面 payload 是视图 / 更新（形状见 [engine/view-protocol.md](../engine/view-protocol.md)）：
 net 不解释 payload，只负责运。
 
-- **首帧 / 重连**：`ui.tree` 的 result 是 `kind:"tree"`（`name` / `title` / `route` /
-  `base` / `partials`）；客户端本地 compose 后挂载。
-- **事件回包**：`ui.tree_event` 的 result 是 `kind:"ops"` 差分，或 `kind:"tree"` 整树兜底。
-- **异步变化**：`set_page` / `refresh_page` 之后推 `ui.changed` topic，payload 同样是
-  ops 或整树；客户端与事件共用一条串行队列。
-- **永远有全量兜底**：差分表达不了（结构字段 / order / 相对顺序变化）就回整树；
-  客户端整棵替换，不做猜测。
-- Python 侧的 `ui.tree_event` 当前只发 `setProps` / `mount` / `unmount`；
-  `data` / `replace` 形状已定义，产线暂未发。
+- **首帧 / 重连**：`ui.views` 拿导航，`ui.view(name)` 的 result 是 `kind:"tree"`
+  （`root` + 可选 `data`）；引擎建 root 后挂载。
+- **事件回包**：`ui.event` 的 result 是 `kind:"updates"`，一批页树 / 节点 / 数据快照。
+- **异步变化**：推 `ui.changed` topic，payload 同 `updates`；客户端与事件共用一条串行队列。
+- 没有 `base / document / seq`：快照幂等，丢了重发；节点目标缺失就重拉整页。
 
 ### 6.1 视图只有一个出口
 
-- 页面变化只走两条：调用结果（`ui.tree` / `ui.tree_event`）与 `ui.changed` event；
-  两条携带同一套 tree / ops 形状。
+- 页面变化只走两条：调用结果（`ui.views` / `ui.view` / `ui.event`）与 `ui.changed` event；
+  两条携带同一套 `tree` / `updates` 形状。
 - 顺序由 §4 保证：同一次调用触发的 event 排在它的 result 之后，客户端不会在确认之前处理更新。
 
 ## 7. HTTP 媒体通道（音频与视频）

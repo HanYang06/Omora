@@ -2,6 +2,16 @@
 
 > 只记已经完成、可验证的变化。方向在 [路线图](roadmap.md)，未完成在 [TODO](todo.md)。
 
+## 2026-12-07
+
+- **root 归引擎**：新增 [视图协议](engine/view-protocol.md) 与 [ADR-0010](decisions/0010-engine-owns-root.md)。引擎建 app / 导航 / 主区 / 页面容器；插件 `add_view + build()` 交页树，不持有 root / 页面句柄。
+- **线上更新收口**：`ui.views / ui.view / ui.event / ui.changed`；只有页树 / 节点 / 数据三种 update，没有 base / partials / ops / version。ops 退回引擎内部，`applyOps` 仍做版本 / 原子 / 路径复制 / 最小 patch。
+- **SDK 收口**：`Data / For / data / update / refresh`；`item.title` 直接写 bind；节点对象就是 `update` 句柄。旧 `PageHandle / Collection / bound / source / key / templates` 不再出现在新页面里。
+- **删旧链路**：Python `Ui.tree / tree_event / base_document / nav_partials / content_partial / build_page / compose / tree_diff / tree_ops / _changes / _handle`；TS `app/tree/live.ts`、`link/tree_compose.ts`、`build/tree/index.ts` 及其测试。运行时旧路径净删约 2900 行。
+- **默认入口切换**：空查询进入引擎持有 root 的主会话；旧 `?engine=tree-live` 回退删除。
+- **构建期迁移**：`static-tree.json` 改为 `omora.view.build/1`（views + root + data）；artifact 用 `contract/shell` + `contract/rechain` 生成每页 `dendro.tree/1` 文档，`dist/tree` / manifest 形状不变。
+- **测试迁移**：ideas / capture / hotkey / manager / socket 端到端全部改走视图路径；新增视图服务、更新层、root、SDK API 测试。当前 pytest 440、vitest 487、Playwright 4；构建 / 静态产物 / Python 语义校验全过。
+
 ## 2026-12-06
 
 - **布局描述符**：`slot` 增加 flow / gap / justify / items / scroll，渲染器映射为内联 flex / overflow；SDK 用 `placed()` 挂描述符；ideas 的标签行改成 `row-wrap`，标签上限 8 → 12（ADR-0009）。

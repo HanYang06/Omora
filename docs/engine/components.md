@@ -1,15 +1,15 @@
 # 组件：词表、authoring API 与扩展
 
-> 状态：**已定，词表已落**（2026-12-05）。38 个 kind 有 DOM 实现与 jsdom 行为测试，
-> V1 额外注册 `app` / `page-link` / `dialog` / `virtual-list`；settings 契约由 Python 节点类
-> 生成（[ADR-0007](../decisions/0007-kind-settings.md)）。
+> 状态：**已定，词表已落**（2026-12-07）。39 个可写 kind（`schema/tree/kinds.json`）
+> + 引擎内部 `app` / `page-link` / `virtual-list`；settings 契约由 Python 节点类生成
+> （[ADR-0007](../decisions/0007-kind-settings.md)）。**词表偏宽**，零消费者 kind 待清。
 > 相关：[renderer.md](renderer.md) · [tree-runtime.md](tree-runtime.md) · [build.md](build.md)
 
 ## 0. 一句话
 
-组件 = 一个 `kind` 的 `Kind` 实现；插件用 `omora.sdk.ui` 的 Node / Page 写页面，
-由 `omora.sdk.tree_build` 桥升成 `dendro.tree/1` 节点。组件词表是 Python authoring API
-与 TS 实现的共同边界。
+组件 = 一个 `kind` 的 `Kind` 实现；插件用 `omora.sdk.ui` 的 Node 写页面，
+列表用 `Data / For`，由 `omora.sdk.tree_build` 桥升成 `dendro.tree/1` 节点。
+组件词表是 Python authoring API 与 TS 实现的共同边界。
 
 ## 1. 分类（V1 裸 kind）
 
@@ -45,6 +45,7 @@ Python 构造器与文档表生成；新增组件目前只需保证字段与生�
 
 Python 侧保留好用的构造器（`Row / Column / Split` 等），它们经 `tree_build` 编译成
 规范的 `dendro.tree/1` 节点；线上只有一种节点形状。作者手感与契约形状解耦。
+新页面用 `Data / For` + `item.title`；旧 `Collection / bound` 是兼容层，下一步删。
 
 - V1 节点：`id` / `chain` / `kind` / `order` / `layout` / `settings` / `on` / `bind` /
   `emit`（+ 可选 `slot` / `collection` / `i18n` / `a11y`）。
