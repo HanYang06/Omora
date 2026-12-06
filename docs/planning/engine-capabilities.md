@@ -26,7 +26,7 @@
 | 组件广度               | 38 kind；tabs/accordion/combobox 手写或缺失    | 统一 adapter，逐个换；先量净行数                | Zag：tabs / accordion / select / combobox / tooltip / toast / tree-view | L    | M4     |
 | 表格                   | 无                                             | headless 表格                                   | `@tanstack/table-core`                                                  | M    | M4     |
 | i18n 完整化            | prop→key 静态渲染                              | 参数/复数/select、locale 切换、catalog          | `@formatjs/intl`、`@formatjs/cli`、已有 `intl-messageformat`            | M    | M5     |
-| 主题                   | 浅色                                           | CSS 变量 + token；暗色 `[data-theme]`           | `open-props`                                                            | S    | M5     |
+| 主题                   | 已落：token + 暗色（跟随系统 / data-theme）    | 动效待补；不自研设计系统                        | 纯 CSS token；暂不引 open-props                                         | S    | M5     |
 | 动效                   | 无                                             | 列表进出 + 层过渡                               | `@formkit/auto-animate` + CSS                                           | S    | M5     |
 | 拖拽排序               | 无                                             | 列表排序 / 置顶 / 跨容器                        | `sortablejs`                                                            | M    | M6     |
 | 快捷键                 | 插件级 hotkey                                  | 引擎 command 注册 + 快捷键                      | `tinykeys`；命令面板复用 Zag combobox                                   | M    | M6     |
@@ -71,6 +71,8 @@
 
 ### M5 i18n / 主题 / 动效
 
+- **已落第一段**（2026-12-06）：token 层 + 暗色主题。暗色跟随 `prefers-color-scheme`，
+  也可以用 `:root[data-theme="dark"|"light"]` 显式覆盖；阴影 / 遮罩 / 媒体底也 token 化。
 - i18n：message 参数、复数/select、locale 切换、catalog 抽取；schema additive。
 - 主题：token + 暗色；不自研设计系统。
 - 动效：`auto-animate` 列表 + CSS 层过渡。

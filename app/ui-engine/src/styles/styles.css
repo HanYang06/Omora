@@ -20,6 +20,13 @@
   --line: #d3d7c9;
   --hover: rgba(26, 29, 25, 0.04);
 
+  /* 阴影 / 遮罩 / 媒体底：深色下要换一套，不能沿用浅色墨影 */
+  --shadow-sm: 0 1px 2px rgba(26, 29, 25, 0.08);
+  --shadow-md: 0 10px 24px rgba(26, 29, 25, 0.09);
+  --shadow-lg: 0 18px 48px rgba(26, 29, 25, 0.2);
+  --scrim: rgba(26, 29, 25, 0.28);
+  --media-bg: #10130f;
+
   /* 间距刻度：4 / 8 / 12 / 16 / 24 / 32 / 48 */
   --s1: 4px;
   --s2: 8px;
@@ -36,6 +43,56 @@
   --r-pill: 999px;
 
   --ui: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+}
+
+/* 深色主题：同一套层，换成暖墨纸 + 亮起来的绿；不做反相。
+   @media 与 [data-theme="dark"] 两块的值必须一致（显式切换留给设置页）。 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --desk: #14160f;
+    --paper: #1e211a;
+    --surface-inset: #262a21;
+    --ink: #eceee2;
+    --muted: #a3a996;
+    --accent: #8cc6a6;
+    --accent-strong: #b4dcc2;
+    --tint: rgba(140, 198, 166, 0.14);
+    --warn: #d9a75a;
+    --danger: #e08b80;
+    --line: #373d31;
+    --hover: rgba(236, 238, 226, 0.06);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 10px 24px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.6);
+    --scrim: rgba(0, 0, 0, 0.55);
+    --media-bg: #0b0d09;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --desk: #14160f;
+  --paper: #1e211a;
+  --surface-inset: #262a21;
+  --ink: #eceee2;
+  --muted: #a3a996;
+  --accent: #8cc6a6;
+  --accent-strong: #b4dcc2;
+  --tint: rgba(140, 198, 166, 0.14);
+  --warn: #d9a75a;
+  --danger: #e08b80;
+  --line: #373d31;
+  --hover: rgba(236, 238, 226, 0.06);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 10px 24px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.6);
+  --scrim: rgba(0, 0, 0, 0.55);
+  --media-bg: #0b0d09;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
 }
 
 * {
@@ -79,7 +136,7 @@ body {
 .omora-shell-item[aria-current="page"] {
   background: var(--paper);
   color: var(--accent);
-  box-shadow: 0 1px 2px rgba(26, 29, 25, 0.08);
+  box-shadow: var(--shadow-sm);
 }
 
 .omora-conn {
@@ -301,7 +358,7 @@ body {
 }
 
 .omora-chip:not(.is-active):hover {
-  background: rgba(254, 253, 250, 0.55);
+  background: var(--hover);
 }
 
 .omora-chip.is-active {
@@ -683,7 +740,7 @@ body {
   border: 0;
   border-radius: var(--r-md);
   background: var(--paper);
-  box-shadow: 0 10px 24px rgba(26, 29, 25, 0.09);
+  box-shadow: var(--shadow-md);
 }
 
 .omora-search-option {
@@ -1268,9 +1325,9 @@ mark {
   padding: var(--s5);
   background: var(--paper);
   color: var(--ink);
-  box-shadow: 0 18px 48px rgba(26, 29, 25, 0.2);
+  box-shadow: var(--shadow-lg);
 }
 
 .omora-dialog::backdrop {
-  background: rgba(26, 29, 25, 0.28);
+  background: var(--scrim);
 }
