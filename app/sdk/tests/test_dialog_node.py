@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 
 from omora.sdk.tree_build import build_page
 from omora.sdk.ui import Dialog, Page, Text
@@ -18,7 +18,7 @@ def _built(page: Page) -> dict[str, Any]:
         nav=[],
         register=lambda _callback, node_id, event: f"tree:{node_id}:{event}",
     )
-    return built["partials"][-1]["root"]
+    return cast(dict[str, Any], built["partials"][-1]["root"])
 
 
 def test_dialog_builds_kind_settings_and_close_event() -> None:
