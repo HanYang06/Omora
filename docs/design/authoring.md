@@ -134,9 +134,9 @@ placed(Row(*chips), flow="row-wrap", gap="var(--s2)")
 
 ## 7. 样式
 
-- 先用 kind 词表；不够再 `styled(node, "padding: 4px; color: var(--omora-muted)")`。
-- `css` 只收声明块（≤ 4096 字符，拒绝花括号 / at-rule / `url()`），作用在该节点自己的元素。
-- `css` 是结构字段：改了要重建整页。
+- 先用 kind 词表；不够再 `cls(node, "omora-card")` 挂 SDK / 词表定义的 class token。
+- 引擎不接收声明块、不注入 CSS；class 样式由词表 / SDK 的 CSS 提供。
+- `class` 是结构字段：改了要重建整页。
 
 ## 8. 测试
 

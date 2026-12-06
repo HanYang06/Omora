@@ -77,7 +77,7 @@
 - 四页（ideas / projects / requirements / plugins）走视图路径；默认入口 rooted；
 - 构建期：`omora.view.build/1` → 每页文档 + manifest，dev / build 同形；
 - 事件复杂度计量与棘轮（build / compose / walk）；
-- 节点 `css` 字段（声明块）与 kind settings 契约（warning）。
+- 节点 `class` token（SDK / 词表产）与 kind settings 契约（warning）；i18n / 逐节点 css 已删。
 
 **还没落**：
 

@@ -56,7 +56,7 @@ export interface Kind {
 | `layout`             | 不搬；子节点由 `TreeRuntime` 挂                                                   |
 | `slot`               | 内联 width / height / align-self；flow/gap/justify/items/scroll → flex / overflow |
 | `collection.virtual` | `props.items` ← `data[source].items`（窗口化）                                    |
-| `i18n`               | 从文档 `messages` 解析后写进 props（无生产者，待删）                              |
+| `class`              | 空格分隔的 token 贴到元素上；CSS 由 SDK / 词表提供                                |
 | `a11y`               | role / aria-label / aria-description，覆盖组件默认值                              |
 
 运行时侧的协调规则在 [tree-runtime.md](tree-runtime.md)：按 id 建 / 更新 / 卸，
