@@ -110,20 +110,43 @@ Column(
 - 标量走 `handle.data(source, value=...)`。
 - 一个 source 只给一个 collection 用；命名用 `<插件>.<东西>`，别复用别人的。
 
-## 6. 样式
+## 6. 布局
+
+节点的 `slot` 管"这一格"：自己在父里的位置（`size` / `align` / `span`）+ 内部怎么排
+孩子（`flow` / `gap` / `justify` / `items` / `scroll`）。用 `placed()` 挂：
+
+```python
+from omora.sdk.node_layout import placed
+
+placed(Row(*chips), flow="row-wrap", gap="var(--s2)")
+```
+
+| 描述符  | 值                                        | 落到                                |
+| ------- | ----------------------------------------- | ----------------------------------- |
+| flow    | row / column / row-wrap / column-wrap     | display:flex + 方向 + 换行          |
+| gap     | 数字（px）/ CSS 长度                      | gap                                 |
+| justify | start / center / end / between / around   | justify-content                     |
+| items   | start / center / end / stretch / baseline | align-items                         |
+| scroll  | x / y / both                              | overflow auto + 放开对应轴 min-size |
+
+- 只映射 CSS，不自研布局算法；grid 模板还没做（等真实需求，见 ADR-0009）。
+- 内联样式会覆盖 kind 的默认布局，只在需要时写。
+- `scroll` 要有可算的高度 / 父容器才会真的滚，引擎不替页面算高度。
+
+## 7. 样式
 
 - 先用 kind 词表；不够再 `styled(node, "padding: 4px; color: var(--omora-muted)")`。
 - `css` 只收声明块（≤ 4096 字符，拒绝花括号 / at-rule / `url()`），作用在该节点自己的元素。
 - `css` 是结构字段：改了要重建整页，不进 `setProps`。
 
-## 7. 测试
+## 8. 测试
 
 - 页面是纯函数：`build_page(...)` + `compose(...)` 直接断言 V1 节点，不需要浏览器。
 - 事件：用 `Kernel` 装 `UiPlugin` + 插件，`ui.tree()` / `ui.tree_event(handler, payload)`
   看回包 ops。参考 `packages/ui/tests/` 与 `packages/ideas/tests/`。
 - 列表类页面加复杂度断言：节点数不随条目数增长（`packages/ideas/tests/test_page_complexity.py`）。
 
-## 8. 不要做
+## 9. 不要做
 
 - 不手写 `dendro.tree/1` 节点（id / chain / order 由 `tree_build` 负责）。
 - 不 import 内核；只用 `omora.sdk.*`。
