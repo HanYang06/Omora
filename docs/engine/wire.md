@@ -36,10 +36,10 @@
   "kind": "updates",
   "view": "ideas",
   "updates": [
-    { "kind": "tree", "root": { /* 新页树 */ }, "data": { /* 可选 */ } },
-    { "kind": "node", "id": "0123456789abcdef", "root": { /* 新子树 */ } },
-    { "kind": "data", "source": "ideas.feed", "items": [/* 全量 */] }
-  ]
+    { "kind": "tree", "root": {/* 新页树 */}, "data": {/* 可选 */} },
+    { "kind": "node", "id": "0123456789abcdef", "root": {/* 新子树 */} },
+    { "kind": "data", "source": "ideas.feed", "items": [/* 全量 */] },
+  ],
 }
 ```
 

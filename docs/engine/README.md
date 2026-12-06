@@ -24,36 +24,36 @@
 
 现行事实来源：
 
-| 文档                                         | 负责什么                                                          |
-| -------------------------------------------- | ----------------------------------------------------------------- |
+| 文档                                         | 负责什么                                                           |
+| -------------------------------------------- | ------------------------------------------------------------------ |
 | [view-protocol.md](view-protocol.md)         | **现行线上协议**：`views / view / event / changed`、三种更新、事件 |
-| [wire.md](wire.md)                           | 帧形状索引；指向 view-protocol                                    |
-| [tree-runtime.md](tree-runtime.md)           | 引擎 root、TreeRuntime、DOM 宿主、失败与回退                      |
-| [build.md](build.md)                         | `omora.view.build/1` 输入 → `dist/tree/` 产物                   |
-| [renderer.md](renderer.md)                   | kind 接口、DOM 协调、V1 适配层                                    |
-| [components.md](components.md)               | 组件词表、authoring API、kind settings 契约                       |
-| [tree-ops.md](tree-ops.md)                   | **引擎内部** ops：形状、版本、原子、路径复制                      |
-| [layering.md](layering.md)                   | 当前目录分层与依赖方向                                            |
-| [testing.md](testing.md)                     | 测试分层、命令、覆盖范围                                          |
-| [collection.md](collection.md)               | 集合展开、keyed reconcile、data 形状                              |
-| [runtime-semantics.md](runtime-semantics.md) | 数据权威、权限边界、失败语义（部分仍是 V1 口径）                  |
+| [wire.md](wire.md)                           | 帧形状索引；指向 view-protocol                                     |
+| [tree-runtime.md](tree-runtime.md)           | 引擎 root、TreeRuntime、DOM 宿主、失败与回退                       |
+| [build.md](build.md)                         | `omora.view.build/1` 输入 → `dist/tree/` 产物                      |
+| [renderer.md](renderer.md)                   | kind 接口、DOM 协调、V1 适配层                                     |
+| [components.md](components.md)               | 组件词表、authoring API、kind settings 契约                        |
+| [tree-ops.md](tree-ops.md)                   | **引擎内部** ops：形状、版本、原子、路径复制                       |
+| [layering.md](layering.md)                   | 当前目录分层与依赖方向                                             |
+| [testing.md](testing.md)                     | 测试分层、命令、覆盖范围                                           |
+| [collection.md](collection.md)               | 集合展开、keyed reconcile、data 形状                               |
+| [runtime-semantics.md](runtime-semantics.md) | 数据权威、权限边界、失败语义（部分仍是 V1 口径）                   |
 
 写插件页面的现行范式见 [authoring](../design/authoring.md)。
 
 历史（Slot 时期，代码已删除，仅作设计记录）：
 
-| 文档                                         | 记的是什么                          |
-| -------------------------------------------- | ----------------------------------- |
-| [contract.md](contract.md)                   | Slot 节点信封、`dendro.ui/1` 契约  |
-| [addressing.md](addressing.md)               | Slot 的 code / chain / 三张索引     |
-| [structure.md](structure.md)                 | 窗口 / 页面 / 层 / 布局、启动骨架   |
-| [rules.md](rules.md)                         | 触发 × 效果闭集                     |
-| [composition.md](composition.md)             | 链接期组合、诊断码、局部树          |
-| [updates.md](updates.md)                     | Slot 的三级更新                     |
-| [permissions.md](permissions.md)             | Slot 时期的权限薄层                 |
-| [runtime.md](runtime.md)                     | Slot 时期的 EngineRuntime / 指标    |
-| [migration.md](migration.md)                 | legacy → Slot 的迁移记录            |
-| [archive/](archive/)                         | 更早的提案与旧设计                  |
+| 文档                             | 记的是什么                        |
+| -------------------------------- | --------------------------------- |
+| [contract.md](contract.md)       | Slot 节点信封、`dendro.ui/1` 契约 |
+| [addressing.md](addressing.md)   | Slot 的 code / chain / 三张索引   |
+| [structure.md](structure.md)     | 窗口 / 页面 / 层 / 布局、启动骨架 |
+| [rules.md](rules.md)             | 触发 × 效果闭集                   |
+| [composition.md](composition.md) | 链接期组合、诊断码、局部树        |
+| [updates.md](updates.md)         | Slot 的三级更新                   |
+| [permissions.md](permissions.md) | Slot 时期的权限薄层               |
+| [runtime.md](runtime.md)         | Slot 时期的 EngineRuntime / 指标  |
+| [migration.md](migration.md)     | legacy → Slot 的迁移记录          |
+| [archive/](archive/)             | 更早的提案与旧设计                |
 
 ## 3. 阅读顺序
 
@@ -90,14 +90,14 @@
 
 ## 5. 术语
 
-| 词             | 意思                                                                 |
-| -------------- | -------------------------------------------------------------------- |
-| **V1 树**      | `dendro.tree/1` 文档：稳定 id / chain / order 的节点树              |
-| **root**       | 引擎持有的骨架：app + 导航 + 主区 + 页面容器                          |
-| **页树**       | 插件交的一页内容：根节点 + 相对 chain；引擎挂载时重算                 |
-| **update**     | 一批里的页树 / 节点 / 数据快照；三种粒度                              |
-| **ops**        | 引擎内部按 id 改文档的原子批量；不再上线                              |
-| **ui.changed** | 异步变化的推送帧，payload 与 `ui.event` 的 `updates` 同形          |
+| 词             | 意思                                                      |
+| -------------- | --------------------------------------------------------- |
+| **V1 树**      | `dendro.tree/1` 文档：稳定 id / chain / order 的节点树    |
+| **root**       | 引擎持有的骨架：app + 导航 + 主区 + 页面容器              |
+| **页树**       | 插件交的一页内容：根节点 + 相对 chain；引擎挂载时重算     |
+| **update**     | 一批里的页树 / 节点 / 数据快照；三种粒度                  |
+| **ops**        | 引擎内部按 id 改文档的原子批量；不再上线                  |
+| **ui.changed** | 异步变化的推送帧，payload 与 `ui.event` 的 `updates` 同形 |
 
 ## 6. 历史阶段（Slot 时期，已结束）
 

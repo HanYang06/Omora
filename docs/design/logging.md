@@ -64,7 +64,7 @@ target=log  method=write_many  args={entries: [{proc, ch, lvl, msg, data}, ...]}
 | ---- | ---------- | ------------------------------------------------------------------------------------------------------------------------ |
 | 内核 | `boot`     | `config.unclaimed` / `boot.started` / `boot.media.started`                                                               |
 | 内核 | `<插件名>` | `plugin.installed` / `plugin.removed` / `plugin.failed`                                                                  |
-| 内核 | `ui`       | `ui.view` / `ui.view.event.stale` / `ui.view.event.unknown` / `ui.view.warn`                                              |
+| 内核 | `ui`       | `ui.view` / `ui.view.event.stale` / `ui.view.event.unknown` / `ui.view.warn`                                             |
 | 内核 | `net`      | `net.connected` / `net.disconnected` / `net.call.failed` / `net.slow_call` / `net.dropped`（trace）/ `net.call`（trace） |
 | 引擎 | `view`     | `view.load.failed` / `view.frame.failed` / `view.resync` / `view.unavailable` / `view.prepare.failed`                    |
 

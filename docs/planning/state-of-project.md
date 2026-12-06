@@ -13,26 +13,26 @@
 
 ## 1. 事实基线
 
-| 项          | 实测（2026-12-07）                                      | 口径                            |
-| ----------- | ------------------------------------------------------- | ------------------------------- |
-| 界面格式    | **只有 `dendro.tree/1`**；旧 Slot 已删                 | 代码 + 文档                     |
-| 默认入口    | 引擎持有 root 的视图主会话（`ui.views / ui.view`）      | `app/ui-engine/src/app/main.ts` |
-| 更新        | 页树 / 节点 / 数据三种 `updates`；没有 base / seq      | [view-protocol](../engine/view-protocol.md) |
-| Python 测试 | **440** 条                                              | `uv run pytest -q`             |
-| TS 测试     | **487** 条                                              | `vitest run`                   |
-| 浏览器测试  | 4 条（tree 预览 + a11y、virtual、dialog）               | Playwright                      |
-| 构建        | 视图页树 → 每页文档 + manifest，`tree_artifacts` 通过  | `vite build` + 脚本            |
-| 版本        | 0.1.0；0 tag、0 release                                 | `VERSION` / `git tag`          |
-| 门禁        | 绿                                                      | 上面列出的命令                  |
+| 项          | 实测（2026-12-07）                                    | 口径                                        |
+| ----------- | ----------------------------------------------------- | ------------------------------------------- |
+| 界面格式    | **只有 `dendro.tree/1`**；旧 Slot 已删                | 代码 + 文档                                 |
+| 默认入口    | 引擎持有 root 的视图主会话（`ui.views / ui.view`）    | `app/ui-engine/src/app/main.ts`             |
+| 更新        | 页树 / 节点 / 数据三种 `updates`；没有 base / seq     | [view-protocol](../engine/view-protocol.md) |
+| Python 测试 | **420** 条                                            | `uv run pytest -q`                          |
+| TS 测试     | **484** 条                                            | `vitest run`                                |
+| 浏览器测试  | 4 条（tree 预览 + a11y、virtual、dialog）             | Playwright                                  |
+| 构建        | 视图页树 → 每页文档 + manifest，`tree_artifacts` 通过 | `vite build` + 脚本                         |
+| 版本        | 0.1.0；0 tag、0 release                               | `VERSION` / `git tag`                       |
+| 门禁        | 绿                                                    | 上面列出的命令                              |
 
 ## 2. 演进脉络（到视图协议为止）
 
-| 日期     | 做了什么                                                       | 留下什么                         |
-| -------- | -------------------------------------------------------------- | -------------------------------- |
-| 11-07~15 | 内核 / SDK / 插件骨架；三栏灵感页、搜索、捕捉；Slot 文档运行时 | 产品雏形 + 第一代 UI 运行时      |
-| 11-16~20 | V1 树契约、compose、runtime、拆桥；Slot 删除                   | 单一格式、单一入口               |
-| 11-22~12-06 | data / collection、类型检查、布局、暗色、复杂度护栏         | 数据驱动页面 + 质量护栏          |
-| 12-07    | **root 归引擎**：视图协议、三种更新、SDK 收口；删运行时旧链路与构建期 base/partials | 插件无状态、引擎持有 root |
+| 日期        | 做了什么                                                                            | 留下什么                    |
+| ----------- | ----------------------------------------------------------------------------------- | --------------------------- |
+| 11-07~15    | 内核 / SDK / 插件骨架；三栏灵感页、搜索、捕捉；Slot 文档运行时                      | 产品雏形 + 第一代 UI 运行时 |
+| 11-16~20    | V1 树契约、compose、runtime、拆桥；Slot 删除                                        | 单一格式、单一入口          |
+| 11-22~12-06 | data / collection、类型检查、布局、暗色、复杂度护栏                                 | 数据驱动页面 + 质量护栏     |
+| 12-07       | **root 归引擎**：视图协议、三种更新、SDK 收口；删运行时旧链路与构建期 base/partials | 插件无状态、引擎持有 root   |
 
 ## 3. 真实的能力边界
 
@@ -80,29 +80,29 @@
 
 ## 4. 债（按代价排序）
 
-| 债                         | 证据                                   | 代价                               | 处理窗口   |
-| -------------------------- | -------------------------------------- | ---------------------------------- | ---------- |
-| 文档仍有旧口径             | `engine/*`、`roadmap` 部分段落        | 后来人读错架构                     | 现期       |
-| 死面未清                   | 15 个零消费者 kind、`DomRenderer`                       | 表面积、维护成本                   | 现期       |
-| 节点更新粒度               | 引擎用 `replace` 整棵子树              | 大容器更新会重建整棵 DOM           | 有真实需求 |
-| 无权限 / 审计              | V1 引擎没有 guard 检查点                | 只能靠进程内约束                   | 近期       |
-| 无迁移 runner              | 开发期 DROP、发布期报错退出            | 第一次发布后每加字段都要手写迁移   | 0.2 前     |
-| 无发布流程                 | 0 tag、0 release、无安装包              | “能跑”无法交付给用户               | 长期前段   |
-| 安全 advisory              | 1 high 临时 ignore；5 moderate 未评估   | 供应链风险，且有复审期限           | 12-31 前   |
-| 产品闭环缺失               | Project 空页；Idea 无关联 / 转写        | 核心价值未兑现                     | 长期       |
+| 债             | 证据                                  | 代价                             | 处理窗口   |
+| -------------- | ------------------------------------- | -------------------------------- | ---------- |
+| 文档仍有旧口径 | `engine/*`、`roadmap` 部分段落        | 后来人读错架构                   | 现期       |
+| 死面未清       | 15 个零消费者 kind、`DomRenderer`     | 表面积、维护成本                 | 现期       |
+| 节点更新粒度   | 引擎用 `replace` 整棵子树             | 大容器更新会重建整棵 DOM         | 有真实需求 |
+| 无权限 / 审计  | V1 引擎没有 guard 检查点              | 只能靠进程内约束                 | 近期       |
+| 无迁移 runner  | 开发期 DROP、发布期报错退出           | 第一次发布后每加字段都要手写迁移 | 0.2 前     |
+| 无发布流程     | 0 tag、0 release、无安装包            | “能跑”无法交付给用户             | 长期前段   |
+| 安全 advisory  | 1 high 临时 ignore；5 moderate 未评估 | 供应链风险，且有复审期限         | 12-31 前   |
+| 产品闭环缺失   | Project 空页；Idea 无关联 / 转写      | 核心价值未兑现                   | 长期       |
 
 ## 5. 文档与代码对不上的地方
 
-| 位置                     | 曾经的说法                     | 现在                                             |
-| ------------------------ | ------------------------------ | ------------------------------------------------ |
-| `ARCHITECTURE` §6/§7      | tree-live + base/partials/ops  | 已改：视图协议 + 三种 update                     |
-| `engine/README`           | Slot / ops 主线                | 已重写：视图协议索引 + 历史分区                  |
-| `engine/wire` / `build`    | ui.tree + compose              | 已重写：views/view + 视图页树构建                 |
-| `design/authoring`        | Page / PageHandle / Collection | 已重写：add_view + Data/For + 三动词              |
-| `engine/tree-ops`         | Python 产 ops                  | 已改：引擎内部补丁                                |
-| `engine/tree-runtime`     | tree-live / ops 主路径         | 已改：view 主会话                                |
-| `engine/testing`          | 465 / 499 条                   | 已改：440 / 487 条                               |
-| `roadmap` / `engine-capabilities` | 旧 M1–M6 口径          | 部分改：root 归引擎已注记；能力仍按真实页面触发   |
+| 位置                              | 曾经的说法                     | 现在                                            |
+| --------------------------------- | ------------------------------ | ----------------------------------------------- |
+| `ARCHITECTURE` §6/§7              | tree-live + base/partials/ops  | 已改：视图协议 + 三种 update                    |
+| `engine/README`                   | Slot / ops 主线                | 已重写：视图协议索引 + 历史分区                 |
+| `engine/wire` / `build`           | ui.tree + compose              | 已重写：views/view + 视图页树构建               |
+| `design/authoring`                | Page / PageHandle / Collection | 已重写：add_view + Data/For + 三动词            |
+| `engine/tree-ops`                 | Python 产 ops                  | 已改：引擎内部补丁                              |
+| `engine/tree-runtime`             | tree-live / ops 主路径         | 已改：view 主会话                               |
+| `engine/testing`                  | 465 / 499 条                   | 已改：420 / 484 条                              |
+| `roadmap` / `engine-capabilities` | 旧 M1–M6 口径                  | 部分改：root 归引擎已注记；能力仍按真实页面触发 |
 
 ## 6. 这份快照没做的事
 

@@ -19,22 +19,22 @@ ops 是“按 id 改一份已存在的 `dendro.tree/1` 文档”的原子批量�
   "seq": 42,
   "ops": [
     { "op": "setProps", "id": "…", "props": { "text": "新入口" } },
-    { "op": "mount", "parent": "…", "node": { /* dendro.tree/1 node */ } },
+    { "op": "mount", "parent": "…", "node": {/* dendro.tree/1 node */} },
     { "op": "unmount", "id": "…" },
-    { "op": "replace", "id": "…", "node": { /* 新子树 */ } },
-    { "op": "data", "source": "ideas.feed", "revision": 6, "items": [ /* … */ ] }
-  ]
+    { "op": "replace", "id": "…", "node": {/* 新子树 */} },
+    { "op": "data", "source": "ideas.feed", "revision": 6, "items": [/* … */] },
+  ],
 }
 ```
 
 五种 op：
 
-| op         | 载荷                                                   | 语义                                                                                       |
-| ---------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
-| `setProps` | `id` + `props`                                         | 浅合并进节点的 `settings`；未提到的键保留                                                  |
-| `mount`    | `parent` + `node`                                      | 挂到父节点 layout；位置由 `node.order` 决定（同级 order 唯一）                             |
-| `unmount`  | `id`                                                   | 摘掉整棵子树；根不能卸                                                                     |
-| `replace`  | `id` + `node`                                          | 原位替换；id 可换，chain 由应用端按父链校验                                                |
+| op         | 载荷                                                  | 语义                                                                                       |
+| ---------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `setProps` | `id` + `props`                                        | 浅合并进节点的 `settings`；未提到的键保留                                                  |
+| `mount`    | `parent` + `node`                                     | 挂到父节点 layout；位置由 `node.order` 决定（同级 order 唯一）                             |
+| `unmount`  | `id`                                                  | 摘掉整棵子树；根不能卸                                                                     |
+| `replace`  | `id` + `node`                                         | 原位替换；id 可换，chain 由应用端按父链校验                                                |
 | `data`     | `source` + `revision` + `value` / `items` / `changes` | 纯数据；写 `data[source] = {revision, value \| items}`（`changes` 先折叠成全量），不改结构 |
 
 - 空 ops 合法：不改结构，但仍推进版本。
@@ -44,11 +44,11 @@ ops 是“按 id 改一份已存在的 `dendro.tree/1` 文档”的原子批量�
 
 宿主把一批更新映射成 ops，**不是插件**：
 
-| 线上更新                 | 引擎产出                                             |
-| ------------------------ | ---------------------------------------------------- |
-| `tree`（页树）          | 页面容器子树的 `replace`（空则 `mount`）+ data ops |
-| `node`（节点）          | 目标节点的 `replace`（父链 / order 由引擎重算）     |
-| `data`（数据）          | 一条 `data` op；revision 由引擎自增                 |
+| 线上更新       | 引擎产出                                           |
+| -------------- | -------------------------------------------------- |
+| `tree`（页树） | 页面容器子树的 `replace`（空则 `mount`）+ data ops |
+| `node`（节点） | 目标节点的 `replace`（父链 / order 由引擎重算）    |
+| `data`（数据） | 一条 `data` op；revision 由引擎自增                |
 
 - 页树 / 节点里的 chain 只写相对值；引擎挂载时重算。
 - 一批里最多一个 `replace`：多个节点更新按条拆批，逐条原子。

@@ -2,7 +2,7 @@ packages:
   - "app/ui-engine"
 overrides:
   # cross-spawn 的三条 advisory（1 critical + 2 high）在 7.1.2 修复；
-  # 只在 electron-builder / stryker 的 dev 链里，升 minor 安全。
+  # 只在 electron-builder 的 dev 链里，升 minor 安全。
   cross-spawn: ^7.1.2
 
 allowBuilds:

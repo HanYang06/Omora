@@ -37,10 +37,10 @@ Python 不往引擎源码树里写文件；写哪里归引擎。测试固定输�
       "title": "灵感",
       "icon": "ideas",
       "route": "/ideas",
-      "root": { /* dendro.tree/1 node */ },
-      "data": { "ideas.feed": { "items": [] } }
-    }
-  ]
+      "root": {/* dendro.tree/1 node */},
+      "data": { "ideas.feed": { "items": [] } },
+    },
+  ],
 }
 ```
 
@@ -92,7 +92,7 @@ manifest：
 | 命令                                           | 查什么                                                                       |
 | ---------------------------------------------- | ---------------------------------------------------------------------------- |
 | `pnpm --dir app/ui-engine build`               | 先跑快照，再查页树形状 / kind 是否存在（`E-TREE-KIND`）；settings 只 warning |
-| `vite build` 的 `treeArtifactsPlugin`          | 读 `.cache/static-tree.json`，组合每页文档                                  |
+| `vite build` 的 `treeArtifactsPlugin`          | 读 `.cache/static-tree.json`，组合每页文档                                   |
 | `uv run python scripts/kind_schema.py --check` | kind settings 契约是否与 Python 节点类一致                                   |
 | `uv run python scripts/tree_artifacts.py`      | 产物：Python 语义校验（chain / id / order / pages / active）、hash、文件集合 |
 

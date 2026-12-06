@@ -10,8 +10,6 @@ __pycache__/
 # 本地数据
 .omora/
 coverage/
-.stryker-tmp/
-app/ui-engine/reports/
 
 # 锁文件与第三方资产
 pnpm-lock.yaml
@@ -23,6 +21,5 @@ skills-lock.json
 *.py
 
 # 生成物（格式由生成器决定）
-app/ui-engine/src/generated/
 app/ui-engine/src/contract/kinds_generated.ts
-keys.json
+app/ui-engine/.cache/

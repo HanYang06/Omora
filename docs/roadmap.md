@@ -128,7 +128,7 @@
 | 2026-11-20 | 拆桥         | Slot 删除；V1 树是唯一格式与默认入口；下一步脏节点产线 + data/collection + 护栏             | 两条拆桥分支                                                     |
 | 2026-11-20 | 能力补齐规划 | 权限/审计不做（页面差异归插件）；布局/层焦点/组件/i18n/主题/交互按 M2–M6 轮子优先           | [engine-capabilities](planning/engine-capabilities.md)           |
 | 2026-11-22 | 产线排序     | 实测列表身份按位置漂、置顶出 O(N) 个 op；现期改为护栏 → data/collection → 类型检查 → 脏节点 | [ADR-0005](decisions/0005-data-collection-before-dirty-nodes.md) |
-| 2026-12-07 | root 归引擎   | 引擎持有 root；插件只交页树 / 数据；ops 内部化，Python 不再 diff | [ADR-0010](decisions/0010-engine-owns-root.md) |
+| 2026-12-07 | root 归引擎  | 引擎持有 root；插件只交页树 / 数据；ops 内部化，Python 不再 diff                            | [ADR-0010](decisions/0010-engine-owns-root.md)                   |
 
 ## 8. 关联
 

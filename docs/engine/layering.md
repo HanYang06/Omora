@@ -31,15 +31,15 @@ app/ui-engine/.cache/ static-tree.json（引擎构建中间物，gitignore；不
 `build` 是构建期 adapter（只依赖 contract），不被运行时依赖；
 `platform` 是宿主工具旁支（只依赖 contract）。
 
-| 层             | 可以依赖                                   | 禁止                                            |
-| -------------- | ------------------------------------------ | ----------------------------------------------- |
-| `contract/`    | 无（纯类型 / 纯函数）                      | DOM、engine、components、app                    |
-| `engine/tree/` | contract                                   | DOM、components、app                            |
-| `components/`  | contract、renderer 类型、platform 只读工具 | engine、app、DOM 状态（只在 create 里用）       |
-| `renderer/`    | contract                                   | engine、components、app                         |
-| `app/`         | 全部（组合根）                             | 被下层反向 import                               |
+| 层             | 可以依赖                                   | 禁止                                               |
+| -------------- | ------------------------------------------ | -------------------------------------------------- |
+| `contract/`    | 无（纯类型 / 纯函数）                      | DOM、engine、components、app                       |
+| `engine/tree/` | contract                                   | DOM、components、app                               |
+| `components/`  | contract、renderer 类型、platform 只读工具 | engine、app、DOM 状态（只在 create 里用）          |
+| `renderer/`    | contract                                   | engine、components、app                            |
+| `app/`         | 全部（组合根）                             | 被下层反向 import                                  |
 | `build/`       | contract                                   | app、engine、components、platform；被运行时 import |
-| `platform/`    | contract、platform 内部                    | renderer、components、engine、app、build        |
+| `platform/`    | contract、platform 内部                    | renderer、components、engine、app、build           |
 
 ## 3. 已知边界
 

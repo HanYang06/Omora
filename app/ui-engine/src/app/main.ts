@@ -12,7 +12,6 @@ export type EngineMode = "tree" | "rooted" | "virtual" | "dialog";
  * 解析入口模式（可单独测试）：
  * - `engine=tree` → V1 构建产物预览（读 `/tree/`，挂 TreeRuntime）；
  * - `engine=virtual` / `engine=dialog` → 组件预览（不连 Python）；
- * - `engine=tree-live` → 旧协议入口（临时回退）；
  * - 其它（含空查询、未知值）→ 引擎持有 root 的主会话。
  */
 export function engineMode(search: string): EngineMode {
