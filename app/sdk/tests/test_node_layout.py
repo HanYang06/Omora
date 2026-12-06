@@ -15,7 +15,7 @@ from omora.sdk.ui import Column, Page, Row, Text
 def test_placed_writes_the_slot_spec() -> None:
     node = placed(Row(Text("甲")), flow="row-wrap", gap="var(--s2)", scroll="y")
 
-    assert node.slot_spec == {"flow": "row-wrap", "gap": "var(--s2)", "scroll": "y"}
+    assert getattr(node, "slot_spec", {}) == {"flow": "row-wrap", "gap": "var(--s2)", "scroll": "y"}
 
 
 def test_placed_validates_enums_and_span() -> None:
