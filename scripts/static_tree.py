@@ -40,6 +40,9 @@ def system_kernel() -> Iterator[Kernel]:
             }
         )
         kernel = build(config, SYSTEM_PLUGINS)
+        # manager 的视图在设备上报 / 重算时才登记；这里只让它登记，不改设备事实。
+        if kernel.running("manager"):
+            kernel.resolve("manager").sync_page()
         try:
             yield kernel
         finally:

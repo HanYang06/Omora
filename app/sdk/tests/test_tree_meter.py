@@ -7,7 +7,6 @@ from typing import Any
 import pytest
 
 from omora.sdk.tree_build import build_page, compose
-from omora.sdk.tree_diff import diff_documents, needs_full
 from omora.sdk.tree_meter import bump, measuring
 from omora.sdk.ui import Column, Page, Text
 
@@ -42,19 +41,6 @@ def test_build_count_equals_composed_node_count() -> None:
 
     assert meter.counts["build"] == _count(document["root"])
     assert meter.counts["compose"] == 2 * _count(document["root"])
-
-
-def test_diff_walk_count_matches_traversed_nodes() -> None:
-    """差分前要遍历整份文档：needs_full 与 diff 各两遍。"""
-    document = compose(**_parts(_built(2)))
-    nodes = _count(document["root"])
-
-    with measuring() as meter:
-        needs_full(document, document)
-        diff_documents(document, document)
-
-    assert meter.counts["walk"] == 4 * nodes
-    assert meter.total == sum(meter.counts.values())
 
 
 def test_nested_measuring_stays_out_of_the_outer_meter() -> None:

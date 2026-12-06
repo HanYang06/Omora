@@ -1,13 +1,12 @@
 import { Connection } from "./connection";
 import { reportDevicesOnce } from "./device_report";
 import { createLogger } from "./log";
-import { TreeLiveApp } from "./tree/live";
 import { ViewSession } from "./tree/view_session";
 import "../styles/styles.css";
 import "../styles/media.css";
 
-/** 入口模式：默认 V1 树主会话；`?engine=rooted` 是新协议；其余是内置预览。 */
-export type EngineMode = "tree" | "tree-live" | "rooted" | "virtual" | "dialog";
+/** 入口模式：默认为主会话；`?engine=tree` / `virtual` / `dialog` 是内置预览。 */
+export type EngineMode = "tree" | "rooted" | "virtual" | "dialog";
 
 /**
  * 解析入口模式（可单独测试）：
@@ -21,9 +20,6 @@ export function engineMode(search: string): EngineMode {
   if (engine === "tree") {
     return "tree";
   }
-  if (engine === "tree-live") {
-    return "tree-live";
-  }
   if (engine === "virtual") {
     return "virtual";
   }
@@ -31,18 +27,6 @@ export function engineMode(search: string): EngineMode {
     return "dialog";
   }
   return "rooted";
-}
-
-/** 主会话入口：只走 V1 树（连 Python，拉 ui.tree）；不再退回 Slot。 */
-function startTreeLive(container: HTMLElement): void {
-  const connection = new Connection();
-  const logger = createLogger({
-    call: (target, method, args) => connection.call(target, method, args),
-  });
-  const tree = new TreeLiveApp(connection, logger, {
-    prepare: () => reportDevicesOnce(connection),
-  });
-  tree.mount(container);
 }
 
 /** 新协议入口：引擎持有 root，插件只交页树（`ui.views` / `ui.view`）。 */
@@ -93,8 +77,8 @@ function startTree(container: HTMLElement): void {
 }
 
 /**
- * 启动入口：默认走引擎持有 root 的主会话（连 Python）；`?engine=tree-live` 是旧协议回退，
- * `?engine=tree` / `virtual` / `dialog` 是内置预览，不连 Python。
+ * 启动入口：默认走引擎持有 root 的主会话（连 Python）；`?engine=tree` / `virtual` /
+ * `dialog` 是内置预览，不连 Python。
  *
  * 单独导出便于入口级测试；HTML 加载本模块时 `#root` 一定在。
  */
@@ -102,10 +86,6 @@ export function bootstrap(container: HTMLElement, search: string): void {
   const mode = engineMode(search);
   if (mode === "tree") {
     startTree(container);
-    return;
-  }
-  if (mode === "tree-live") {
-    startTreeLive(container);
     return;
   }
   if (mode === "virtual") {

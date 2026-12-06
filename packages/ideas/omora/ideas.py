@@ -106,8 +106,6 @@ class IdeasPlugin:
             "items": [],
             "feed": [],
         }
-        handle: Any = None
-
         def item(record: Any) -> dict[str, Any]:
             """一条灵感 → 集合条目；模板用 bound() 把它投影成标题 / 时间。"""
             return {
@@ -121,16 +119,11 @@ class IdeasPlugin:
             """列表变了才推数据：结构不动，客户端按 key 只改动的那些条目。"""
             rail_items = [item(record) for record in state["items"]]
             feed_items = [item(record) for record in state["feed"]]
-            if handle is not None:
-                handle.data("ideas.rail", items=rail_items)
-                handle.data("ideas.feed", items=feed_items)
             send_data(rail_data, items=rail_items)
             send_data(feed_data, items=feed_items)
 
         def refresh() -> None:
-            """异步（服务回调）里让 build 页按最新 state 重画；事件回包里本来就会重建。"""
-            if handle is not None:
-                handle.refresh()
+            """异步（服务回调）里让视图按最新 state 重画；事件回包里本来就会重建。"""
             refresh_view(view="ideas")
 
         def tag_names() -> list[str]:
@@ -433,14 +426,6 @@ class IdeasPlugin:
             current = page()
             return Page(content=Split(rail(), current.content), meta=current.meta)
 
-        handle = ui.page(
-            ctx,
-            "ideas",
-            "灵感",
-            count=lambda: ideas.count({"archived": False}),
-            icon="ideas",
-        )
-        handle.rebuild(build)
         ui.add_view(ctx, "ideas", "灵感", build, icon="ideas")
         refresh_items()
 

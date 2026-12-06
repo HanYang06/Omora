@@ -140,20 +140,18 @@ def _as_slot(node: dict[str, Any]) -> dict[str, Any]:
 
 
 def _adapt_tree(ui: Any, frame: dict[str, Any] | None = None) -> dict[str, Any]:
-    """把 ui 当前这棵树摊成旧 view 形状，测试体只认页面内容。"""
-    document = ui.current_document
-    if document is None:
-        raise AssertionError("tree 还没构建")
-    page = _find_tree_node(document["root"], document["active"])
-    if page is None:
-        raise AssertionError("tree 里没有 active 页")
+    """把 ui 当前视图摊成测试形状，测试体只认页面内容。"""
+    name = ui.active_view
+    if name is None:
+        raise AssertionError("还没有视图")
+    payload = ui.view(name)
     return {
         "kind": "view",
         "version": 1,
         "frame": frame,
         "pages": [
-            {"id": "page." + info.name, "label": info.label, "owner": info.owner}
-            for info in ui.pages()
+            {"id": "page." + view["name"], "label": view["title"]}
+            for view in ui.views()["views"]
         ],
         "localTrees": {
             "trees": [
@@ -163,7 +161,7 @@ def _adapt_tree(ui: Any, frame: dict[str, Any] | None = None) -> dict[str, Any]:
                         "kind": "dendro:page",
                         "props": {},
                         "events": {},
-                        "children": [_as_slot(page["layout"][0])],
+                        "children": [_as_slot(payload["root"])],
                     },
                 }
             ]
@@ -172,11 +170,11 @@ def _adapt_tree(ui: Any, frame: dict[str, Any] | None = None) -> dict[str, Any]:
 
 
 def _tree_view(ui: Any, page: str | None = None) -> dict[str, Any]:
-    """整页兜底：重建当前页（或指定页）。"""
-    if page is None:
-        ui.tree()
-    else:
-        ui.tree(page)
+    """打开（或重建）一页，摊成测试形状。"""
+    name = page or ui.active_view
+    if name is None:
+        name = next(view["name"] for view in ui.views()["views"])
+    ui.view(name)
     return _adapt_tree(ui)
 
 
@@ -241,14 +239,13 @@ def test_the_settings_page_lists_plugins_and_its_toggle_changes_one() -> None:
     disable = _find_action(view, notes, "禁用")
     assert disable is not None
 
-    frame = ui.tree_event(disable, {})
+    frame = ui.event(disable, {})
     after = _adapt_tree(ui, frame)
 
     assert net.sent == []
     assert after["kind"] == "view"
-    assert after["frame"]["kind"] in {"ops", "tree"}
-    if after["frame"]["kind"] == "ops":
-        assert after["frame"]["document"] == after["frame"]["base"] + 1
+    assert after["frame"]["kind"] == "updates"
+    assert [update["kind"] for update in after["frame"]["updates"]] == ["tree"]
     notes_after = _find_item(after, "notes")
     assert notes_after is not None
     assert _find_action(after, notes_after, "启用") is not None

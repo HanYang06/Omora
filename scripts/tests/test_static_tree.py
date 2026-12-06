@@ -28,7 +28,7 @@ class _Pages:
     def apply(self, ctx: Any) -> None:
         ui = ctx.resolve("ui")
         for name in self._names:
-            ui.page(ctx, name, name, _body(name))
+            ui.add_view(ctx, name, name, _body(name))
 
 
 def _kernel(*names: str) -> Kernel:

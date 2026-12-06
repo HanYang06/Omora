@@ -8,7 +8,7 @@ from __future__ import annotations
 from typing import Any
 
 from omora.sdk import Context
-from omora.sdk.ui import Empty, Page
+from omora.sdk.ui import Empty
 
 
 class ProjectsPlugin:
@@ -17,8 +17,6 @@ class ProjectsPlugin:
     def apply(self, ctx: Context) -> None:
         ui: Any = ctx.resolve("ui")
 
-        page = ui.page(ctx, "projects", "项目", icon="projects")
-        page.set(Page(content=Empty("还没有项目。")))
         ui.add_view(ctx, "projects", "项目", lambda: Empty("还没有项目。"), icon="projects")
 
 

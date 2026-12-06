@@ -7,7 +7,6 @@ import { composeTree } from "../../../src/link/tree_compose";
 import type { Document } from "../../../src/contract/tree_generated";
 import type { RenderContext } from "../../../src/renderer/types";
 import { mountTreeDocument } from "../../../src/app/tree/tree_renderer";
-import { isTreeBuild, mountTreeBuild, type TreeBuildPayload } from "../../../src/app/tree/live";
 
 // jsdom 下 Vite 会把 new URL(..., import.meta.url) 改写成 dev server 地址，用 node:path。
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -60,23 +59,20 @@ describe("真实页面：构建输入 → V1 文档 → DOM", () => {
     container.remove();
   });
 
-  it("ui.tree 的 base + partials 直接 compose 并挂载", () => {
+  it("构建输入的 base + partials 直接 compose 并挂载", () => {
     const input = JSON.parse(readFileSync(INPUT_PATH, "utf8")) as { pages: PageInput[] };
     const page = input.pages.find((candidate) => candidate.name === "ideas");
     if (page === undefined) {
       throw new Error("生成输入里没有 ideas 页");
     }
-    const payload: TreeBuildPayload = {
-      kind: "tree",
-      base: page.base,
-      partials: page.partials,
-    };
-    expect(isTreeBuild(payload)).toBe(true);
-    expect(isTreeBuild({ kind: "view" })).toBe(false);
+    const composed = composeTree(page.base, page.partials);
+    if (!composed.ok) {
+      throw new Error("compose 失败：" + JSON.stringify(composed.diagnostics));
+    }
 
     const container = document.createElement("div");
     document.body.append(container);
-    const runtime = mountTreeBuild(container, payload, context());
+    const runtime = mountTreeDocument(container, composed.document, context());
 
     expect(runtime.mounted).toBe(true);
     expect(container.querySelector('[data-type="app"]')).not.toBeNull();

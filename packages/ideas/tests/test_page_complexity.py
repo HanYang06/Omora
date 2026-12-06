@@ -45,12 +45,10 @@ def _measure(tmp_path: Path, count: int) -> tuple[int, int]:
     kernel = _kernel(tmp_path)
     _fill(kernel, count)
     ui = kernel.resolve("ui")
-    ui.tree()
-    document = ui.current_document
-    assert document is not None
-    nodes = _mounted_nodes(document["root"])
+    payload = ui.view("ideas")
+    nodes = _mounted_nodes(payload["root"])
     with measuring() as meter:
-        ui.tree()
+        ui.view("ideas")
     return nodes, meter.total
 
 
