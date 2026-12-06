@@ -47,16 +47,16 @@ export interface Kind {
 
 `tree_renderer.ts` 把 V1 节点搬到 Kind 输入：
 
-| V1 字段              | Kind 输入                                            |
-| -------------------- | ---------------------------------------------------- |
-| `kind`               | `type`（裸名字，与 `treeKinds` 同键）                |
-| `settings`           | `props`（组件不透明）                                |
-| `on`                 | `events`（只收字符串 handler id）                    |
-| `layout`             | 不搬；子节点由 `TreeRuntime` 挂                      |
-| `slot`               | 内联 width / height / align-self                     |
-| `collection.virtual` | `props.items` ← `data[source].items`（窗口化）       |
-| `i18n`               | 从文档 `messages` 解析后写进 props                   |
-| `a11y`               | role / aria-label / aria-description，覆盖组件默认值 |
+| V1 字段              | Kind 输入                                                                         |
+| -------------------- | --------------------------------------------------------------------------------- |
+| `kind`               | `type`（裸名字，与 `treeKinds` 同键）                                             |
+| `settings`           | `props`（组件不透明）                                                             |
+| `on`                 | `events`（只收字符串 handler id）                                                 |
+| `layout`             | 不搬；子节点由 `TreeRuntime` 挂                                                   |
+| `slot`               | 内联 width / height / align-self；flow/gap/justify/items/scroll → flex / overflow |
+| `collection.virtual` | `props.items` ← `data[source].items`（窗口化）                                    |
+| `i18n`               | 从文档 `messages` 解析后写进 props                                                |
+| `a11y`               | role / aria-label / aria-description，覆盖组件默认值                              |
 
 运行时侧的协调规则在 [tree-runtime.md](tree-runtime.md)：按 id 建 / 更新 / 卸，
 一次批量先建后放、失败回滚，兄弟元素引用不变。

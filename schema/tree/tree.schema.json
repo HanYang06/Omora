@@ -47,6 +47,26 @@
         "span": {
           "type": "integer",
           "minimum": 1
+        },
+        "flow": {
+          "enum": ["row", "column", "row-wrap", "column-wrap"],
+          "description": "这一格内部怎么排孩子：display:flex + 方向 + 是否换行。"
+        },
+        "gap": {
+          "type": ["string", "number"],
+          "description": "孩子之间的间距；数字按 px，字符串原样（可以写 var(...)）。"
+        },
+        "justify": {
+          "enum": ["start", "center", "end", "between", "around"],
+          "description": "主轴分布 → justify-content。"
+        },
+        "items": {
+          "enum": ["start", "center", "end", "stretch", "baseline"],
+          "description": "交叉轴对齐 → align-items。"
+        },
+        "scroll": {
+          "enum": ["x", "y", "both"],
+          "description": "这一格自己滚动：overflow auto，并放开 min-size。"
         }
       }
     },

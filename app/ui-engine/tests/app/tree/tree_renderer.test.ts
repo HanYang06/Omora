@@ -108,6 +108,31 @@ describe("V1 DOM 适配器", () => {
     container.remove();
   });
 
+  it("布局描述符落到元素上：flow / gap / justify / items / scroll", () => {
+    const { container, runtime } = mount(
+      docOf([textNode("甲")], {
+        flow: "row-wrap",
+        gap: 6,
+        justify: "between",
+        items: "center",
+        scroll: "y",
+      }),
+    );
+
+    const page = container.querySelector<HTMLElement>('[data-type="column"]');
+    expect(page?.style.display).toBe("flex");
+    expect(page?.style.flexDirection).toBe("row");
+    expect(page?.style.flexWrap).toBe("wrap");
+    expect(page?.style.gap).toBe("6px");
+    expect(page?.style.justifyContent).toBe("space-between");
+    expect(page?.style.alignItems).toBe("center");
+    expect(page?.style.overflowY).toBe("auto");
+    expect(page?.style.getPropertyValue("min-height")).toMatch(/^0(px)?$/);
+
+    runtime.dispose();
+    container.remove();
+  });
+
   it("on.click 变成 handler id，点击回传 ctx.event", () => {
     const events: string[] = [];
     const button = node(BUTTON, pageChain() + "." + BUTTON, "button", 10, {

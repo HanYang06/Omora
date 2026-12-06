@@ -55,7 +55,8 @@ Python 侧保留好用的构造器（`Row / Column / Split` 等），它们经 `
 
 ## 5. 样式与可访问性
 
-- 只接语义变体与 token，不接 CSS；`slot.size/align` 只管内联尺寸与对齐。
+- 只接语义变体与 token，不接 CSS；`slot` 管"这一格"：size / align / span + flow / gap /
+  justify / items / scroll（[ADR-0009](../decisions/0009-layout-descriptors.md)）。
 - `a11y` 字段由渲染器落到 DOM，覆盖组件默认值。
 - 图标数据由节点自带，引擎只保留默认词表（`components/icons.ts`）。
 

@@ -148,7 +148,16 @@ def _placement(value: object) -> Placement:
     size: Mapping[str, str | int | float] = (
         cast(Mapping[str, str | int | float], raw_size) if raw_size is not None else {}
     )
-    return Placement(size=size, align=slot.get("align"), span=slot.get("span"))
+    return Placement(
+        size=size,
+        align=slot.get("align"),
+        span=slot.get("span"),
+        flow=slot.get("flow"),
+        gap=slot.get("gap"),
+        justify=slot.get("justify"),
+        items=slot.get("items"),
+        scroll=slot.get("scroll"),
+    )
 
 
 def _walk_node(

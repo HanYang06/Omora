@@ -10,9 +10,8 @@
  * - `layout` 由运行时挂，不塞进 `children`；但部分 kind 读子节点数据（tabs / search），
  *   所以直接子节点按同规则浅搬（不递归），够读 props 就够了。
  *
- * placement：`slot.size` → 内联 width / height（数字按 px，"fill" → 100%），
- * `slot.align` → align-self。V1 没有 Slot 的 flow / gap / scroll 描述符，
- * 这些由 kind 自己（column / row / list…）表达。
+ * placement：`slot.size` → 内联 width / height（数字按 px，"fill" → 100%）；
+ * `slot` 的布局描述符 → 内联 flex / gap / justify / items / scroll（ADR-0009）。
  */
 
 import type { A11y, Node as TreeNode, Placement } from "../../contract/tree_generated";
@@ -114,14 +113,38 @@ function cssSize(value: string | number): string {
   return value === "fill" ? "100%" : value;
 }
 
-function alignValue(align: NonNullable<Placement["align"]>): string {
-  if (align === "start") {
-    return "flex-start";
-  }
-  if (align === "center") {
-    return "center";
-  }
-  return "stretch";
+type Flow = NonNullable<Placement["flow"]>;
+type Justify = NonNullable<Placement["justify"]>;
+type Items = NonNullable<Placement["items"]>;
+
+const ALIGN_SELF: Record<NonNullable<Placement["align"]>, string> = {
+  start: "flex-start",
+  center: "center",
+  stretch: "stretch",
+};
+
+const JUSTIFY: Record<Justify, string> = {
+  start: "flex-start",
+  center: "center",
+  end: "flex-end",
+  between: "space-between",
+  around: "space-around",
+};
+
+const ITEMS: Record<Items, string> = {
+  start: "flex-start",
+  center: "center",
+  end: "flex-end",
+  stretch: "stretch",
+  baseline: "baseline",
+};
+
+function flexDirection(flow: Flow): string {
+  return flow.startsWith("column") ? "column" : "row";
+}
+
+function flexWrap(flow: Flow): string {
+  return flow.endsWith("-wrap") ? "wrap" : "nowrap";
 }
 
 /**
@@ -152,25 +175,58 @@ function applyA11y(el: HTMLElement, a11y: A11y | undefined): void {
   appliedA11y.set(el, next);
 }
 
-/** 把 V1 placement 落到元素上；字段消失时清掉，避免 update 后残留。 */
-function applyPlacement(el: HTMLElement, slot: Placement | undefined): void {
-  const width = slot?.size?.width;
-  const height = slot?.size?.height;
-  setStyle(el, "width", width === undefined ? undefined : cssSize(width));
-  setStyle(el, "height", height === undefined ? undefined : cssSize(height));
-  setStyle(el, "alignSelf", slot?.align === undefined ? undefined : alignValue(slot.align));
-}
+/** 这个元素上我们自己写过哪些内联属性：只清自己写过的，组件 create 里设的不动。 */
+const appliedPlacement = new WeakMap<HTMLElement, readonly string[]>();
 
-function setStyle(
-  el: HTMLElement,
-  name: "width" | "height" | "alignSelf",
-  value: string | undefined,
-): void {
-  if (value === undefined) {
-    el.style.removeProperty(name === "alignSelf" ? "align-self" : name);
-    return;
+/**
+ * 把 V1 placement 落到元素上；字段消失时清掉，避免 update 后残留。
+ *
+ * `slot` 管两件事：这一格自己在父里的位置（size / align / span），
+ * 和这一格内部怎么排孩子（flow / gap / justify / items / scroll）。
+ * 组件在 create() 里也可能写内联样式（virtual-list 的 overflow 之类），
+ * 所以只在 slot 声明了才写，清理也只清自己写过的。
+ */
+function applyPlacement(el: HTMLElement, slot: Placement | undefined): void {
+  const applied = new Set<string>();
+  const set = (property: string, value: string | undefined): void => {
+    if (value === undefined) {
+      return;
+    }
+    el.style.setProperty(property, value);
+    applied.add(property);
+  };
+
+  set("width", slot?.size?.width === undefined ? undefined : cssSize(slot.size.width));
+  set("height", slot?.size?.height === undefined ? undefined : cssSize(slot.size.height));
+  set("align-self", slot?.align === undefined ? undefined : ALIGN_SELF[slot.align]);
+
+  const flow = slot?.flow;
+  if (flow !== undefined) {
+    set("display", "flex");
+    set("flex-direction", flexDirection(flow));
+    set("flex-wrap", flexWrap(flow));
   }
-  el.style[name] = value;
+  set("gap", slot?.gap === undefined ? undefined : cssSize(slot.gap));
+  set("justify-content", slot?.justify === undefined ? undefined : JUSTIFY[slot.justify]);
+  set("align-items", slot?.items === undefined ? undefined : ITEMS[slot.items]);
+
+  const scroll = slot?.scroll;
+  if (scroll === "x" || scroll === "both") {
+    set("overflow-x", "auto");
+    set("min-width", "0");
+  }
+  if (scroll === "y" || scroll === "both") {
+    // flex 容器里的滚动块要放开 min-size，否则内容会把容器撑开、滚不动。
+    set("overflow-y", "auto");
+    set("min-height", "0");
+  }
+
+  for (const property of appliedPlacement.get(el) ?? []) {
+    if (!applied.has(property)) {
+      el.style.removeProperty(property);
+    }
+  }
+  appliedPlacement.set(el, [...applied]);
 }
 
 /** kind 的子挂载点；null / 空数组 = 这个 kind 不接受子节点。 */

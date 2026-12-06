@@ -199,6 +199,7 @@ def _ui_node(
         order=order,
         layout=layout,
         settings=settings,
+        slot=getattr(node, "slot_spec", None),
         bind=dict(getattr(node, "bind_props", {})) or None,
         on=on,
         css=getattr(node, "css_text", None),

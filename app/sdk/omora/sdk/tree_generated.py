@@ -35,6 +35,11 @@ class Placement:
     size: Mapping[str, str | int | float] = field(default_factory=dict)
     align: str | None = None
     span: int | None = None
+    flow: str | None = None
+    gap: str | int | float | None = None
+    justify: str | None = None
+    items: str | None = None
+    scroll: str | None = None
 
 
 @dataclass(frozen=True)
