@@ -35,6 +35,10 @@
       "text": "string"
     },
     "column": {},
+    "dialog": {
+      "label": "string",
+      "open": "boolean"
+    },
     "empty": {
       "hint": "string",
       "title": "string"

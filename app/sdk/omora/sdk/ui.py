@@ -377,6 +377,32 @@ class Panel(Node):
         object.__setattr__(self, "children", tuple(children))
 
 
+@dataclass(frozen=True, init=False)
+class Dialog(Node):
+    """原生模态对话框：open 为真时以模态打开，焦点 / Esc 交给平台。
+
+    children 是对话框内容；关闭（Esc / 程序关闭）回 close 事件，插件据此改 open。
+    """
+
+    type: ClassVar[str] = "dialog"
+    open: bool
+    label: str | None
+    on_close: Handler | None
+    children: tuple[Node, ...]
+
+    def __init__(
+        self,
+        *children: Node,
+        open: bool = False,
+        label: str | None = None,
+        on_close: Handler | None = None,
+    ) -> None:
+        object.__setattr__(self, "open", open)
+        object.__setattr__(self, "label", label)
+        object.__setattr__(self, "on_close", on_close)
+        object.__setattr__(self, "children", tuple(children))
+
+
 @dataclass(frozen=True)
 class Page:
     """一页：内容 + 标题旁的那句话（比如“12 条”）。标题用登记页面时的标签。"""
@@ -409,6 +435,7 @@ __all__ = [
     "Card",
     "Chip",
     "Column",
+    "Dialog",
     "Empty",
     "Handler",
     "Hotkey",

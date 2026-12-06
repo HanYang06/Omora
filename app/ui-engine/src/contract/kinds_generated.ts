@@ -14,6 +14,7 @@ export const treeKindSettings: Record<string, Record<string, KindSettingType>> =
   "checkbox": {"checked": "boolean", "disabled": "boolean", "text": "string"},
   "chip": {"active": "boolean", "text": "string"},
   "column": {},
+  "dialog": {"label": "string", "open": "boolean"},
   "empty": {"hint": "string", "title": "string"},
   "field": {"hint": "string", "label": "string"},
   "hotkey": {"key": "string"},
