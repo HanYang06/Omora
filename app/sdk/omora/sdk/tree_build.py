@@ -1,4 +1,4 @@
-"""authoring 编译器：把插件当前的 Page / Node 升成 `dendro.tree/1` 的一棵页树。
+"""authoring 编译器：把插件当前的 Node 升成 `dendro.tree/1` 的一棵页树。
 
 这是长期的 authoring 路径（见 docs/design/authoring.md 与 ADR-0008），不是临时桥：
 插件用 `omora.sdk.ui` 的 Node 写页面，这一层只搬形状，不解释业务：

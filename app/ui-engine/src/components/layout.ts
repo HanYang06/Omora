@@ -253,11 +253,6 @@ const panel: Kind = {
   create: () => container("div", "omora-panel", "panel"),
 };
 
-/** slot：一个挂接位置；没内容就是空。 */
-const slot: Kind = {
-  create: () => container("div", "omora-slot", "slot"),
-};
-
 /** 布局类 kind。 */
 export const layoutKinds: KindRegistry = {
   column,
@@ -267,5 +262,4 @@ export const layoutKinds: KindRegistry = {
   split,
   rail,
   panel,
-  slot,
 };

@@ -165,7 +165,7 @@ EngineRuntime/DocumentView、启动骨架）已删除，作为历史留在
 - 结构在构建期由视图页树生成（`scripts/static_tree.py` → `dist/tree/`），运行时只 mount / patch。
 - 更新只有三种：页树 / 节点 / 数据；ops 退回引擎内部（版本 / 原子 / 路径复制 / 最小 patch）。
 - 页面由插件用 `omora.sdk.ui` 的 Node + `Data / For` 写，经 `tree_build` 编译；
-  插件不持有 Page / root，见 [authoring](design/authoring.md) 与 [ADR-0010](decisions/0010-engine-owns-root.md)。
+  插件不持有 root / 页面句柄，见 [authoring](design/authoring.md) 与 [ADR-0010](decisions/0010-engine-owns-root.md)。
 - 权限 / 审计 / 回源规则不在引擎：V1 引擎不认识 `grant` / `settings.open`；
   宿主策略还没接（见 [runtime-semantics](engine/runtime-semantics.md) §3）。
 - 运行后来源、远程来源、树内规则（`reactions`）未接。

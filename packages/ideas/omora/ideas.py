@@ -29,7 +29,6 @@ from omora.sdk.ui import (
     Input,
     List,
     Node,
-    Page,
     Panel,
     Rail,
     Row,
@@ -324,8 +323,7 @@ class IdeasPlugin:
                 return Empty(title, hint)
             return For(feed_data, item=_views.card_template(open_item))
 
-        def home() -> Page:
-            items = state["items"]
+        def home() -> Node:
             chips = [
                 Chip(text=label, active=str(state["filter"]) == key, on_click=choose(key))
                 for key, label in _CHIPS
@@ -346,32 +344,25 @@ class IdeasPlugin:
                         gap="var(--s2)",
                     )
                 ]
-            return Page(
-                content=Column(
-                    search_bar(True),
-                    capture.region(),
-                    Panel(Row(*chips), *tag_row, feed()),
-                    # 常驻在捕捉区外面：工作区换形态时它不能被卸载，否则收不到松手。
-                    Hotkey(key="space", on_press=capture.hold_start, on_release=capture.hold_end),
-                ),
-                meta=f"{len(items)} 条",
+            return Column(
+                search_bar(True),
+                capture.region(),
+                Panel(Row(*chips), *tag_row, feed()),
+                # 常驻在捕捉区外面：工作区换形态时它不能被卸载，否则收不到松手。
+                Hotkey(key="space", on_press=capture.hold_start, on_release=capture.hold_end),
             )
 
-        def results() -> Page:
+        def results() -> Node:
             text = str(state["query"]).strip()
             if found:
                 content: Node = List(
                     *[_views.result(record, text, media, opener(record.id)) for record in found]
                 )
-                meta = f"{len(found)} 条结果"
             else:
                 content = Empty("没有匹配的灵感。", "换个词试试。")
-                meta = "没有结果"
-            return Page(
-                content=Column(search_bar(False), _views.back_bar(back), content), meta=meta
-            )
+            return Column(search_bar(False), _views.back_bar(back), content)
 
-        def detail() -> Page | None:
+        def detail() -> Node | None:
             opened = state["open"]
             record = None if opened is None else ideas.get(str(opened))
             if record is None:
@@ -410,9 +401,9 @@ class IdeasPlugin:
                     Button("归档", variant="ghost", on_click=archive(record.id)),
                 )
             )
-            return Page(content=Column(*parts), meta="置顶" if record.pinned else "")
+            return Column(*parts)
 
-        def page() -> Page:
+        def page() -> Node:
             mode = str(state["mode"])
             if mode == DETAIL:
                 opened = detail()
@@ -422,9 +413,8 @@ class IdeasPlugin:
                 return results()
             return home()
 
-        def build() -> Page:
-            current = page()
-            return Page(content=Split(rail(), current.content), meta=current.meta)
+        def build() -> Node:
+            return Split(rail(), page())
 
         ui.add_view(ctx, "ideas", "灵感", build, icon="ideas")
         refresh_items()

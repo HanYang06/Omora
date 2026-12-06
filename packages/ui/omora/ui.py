@@ -16,11 +16,11 @@ from omora.sdk import Context
 from omora.sdk.realtime import emit
 from omora.sdk.tree_build import content_tree
 from omora.sdk.tree_check import TreeWarning, check_tree
-from omora.sdk.ui import Node, Page
+from omora.sdk.ui import Node
 from omora.sdk.view_runtime import UNSET as VIEW_UNSET
 from omora.sdk.view_runtime import configure
 
-ViewBuilder = Callable[[], Page | Node]
+ViewBuilder = Callable[[], Node]
 
 CHANGED_TOPIC = "ui.changed"
 
@@ -99,10 +99,8 @@ class Ui:
         if entry is None:
             raise LookupError(f"未知视图: {name}")
         content = entry.build()
-        if isinstance(content, Page):
-            content = content.content
         if not isinstance(content, Node):
-            raise TypeError("view.build() 必须返回 Node 或 Page")
+            raise TypeError("view.build() 必须返回 Node")
         handlers: dict[str, Callable[[dict[str, Any]], None]] = {}
         root = self._record_tree(content, name, handlers)
         self._report_warnings(check_tree({"root": root}))
@@ -199,7 +197,7 @@ class Ui:
             raise ValueError("这个节点不属于当前视图：先在 view() 里建它")
         if target is None or target not in self._views:
             raise LookupError("找不到节点所属的视图")
-        content = new.content if isinstance(new, Page) else new
+        content = new
         root = self._record_tree(content, target, self._view_handlers)
         self.enqueue_update({"kind": "node", "id": node_id, "root": root}, view=target)
 

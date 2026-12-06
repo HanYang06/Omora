@@ -15,7 +15,7 @@
 app/ui-engine/src/
   contract/    协议帧、tree schema 校验/生成类型、root 构造、rechain、RenderStats 类型
   engine/tree/ 文档算法：ops、路径复制、原子回滚、TreeRuntime、集合原语
-  components/  Kind 实现（39 个可写 + app / page-link / virtual-list）、注册表、图标
+  components/  Kind 实现（24 个可写 + app / page-link / virtual-list）、注册表、图标
   renderer/    Kind / RenderContext 类型、事件解析、通用 DOM 协调器（组件单测）
   app/         入口 / 连接 / 日志 / 设备上报 / 视图会话 / V1 宿主与渲染适配 / 预览
   build/       Vite 插件：视图页树 → 每页文档与 /tree/ 产物（dev 与 build）

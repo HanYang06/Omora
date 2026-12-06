@@ -114,7 +114,6 @@ class Ideas:
 - 页 = `build()` 返回的 Node；节点对象就是 `update` 的句柄；数据只带 source 和值。
 - `refresh()` 重算当前视图；异步里可写 `refresh(view="ideas")`。
 - 不再有 `Page` / `PageHandle` / `Collection` / `bound` / `base` / `partial` / `ops`。
-  `Page` 仍被旧 build 函数暂时接受，下一步删。
 
 ## 7. 失败与诊断
 

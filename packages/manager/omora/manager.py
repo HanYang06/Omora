@@ -15,7 +15,7 @@ from typing import Any, Protocol
 
 from omora.sdk import Context
 from omora.sdk import refresh as refresh_view
-from omora.sdk.ui import Page
+from omora.sdk.ui import Node
 
 from ._metadata import Catalog, InstalledCatalog, Metadata, MetadataError, PluginRecord
 from ._model import ACTIVE, DISABLED, FAILED, LOADING, PENDING, Reason, Row
@@ -275,7 +275,7 @@ class Manager:
         ui.add_view(self._ctx, "plugins", "插件", self._build_page, icon="settings")
         self._ui = ui
 
-    def _build_page(self) -> Page:
+    def _build_page(self) -> Node:
         return build_page(
             [self._row(name) for name in self._manifest],
             devices=self._devices,

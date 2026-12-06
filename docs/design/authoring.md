@@ -63,7 +63,6 @@ class Hello:
 | 来源                                          | 形状                                                  |
 | --------------------------------------------- | ----------------------------------------------------- |
 | `Input` / `Search` 回车                       | `Submit`：`{"value": str}`                            |
-| `Switch` / `Checkbox` / `Select` / `Slider` … | `Change`：`{"value": object}`                         |
 | 录完音 / 视频                                 | `Recorded`：`{"media", "mime", "seconds"[, "peaks"]}` |
 | 集合条目的模板 handler                        | 额外带 `{"item": <条目 key>}`                         |
 

@@ -11,7 +11,7 @@
 | TS 单元    | 视图服务、更新应用、构建产物、组件 DOM 行为         | `app/ui-engine/tests/`                |
 | Playwright | 真浏览器里的 V1 树预览、虚拟列表、原生 dialog、a11y | `app/ui-engine/tests/visual/`         |
 
-当前收集：Python **420** 条；TS `vitest` **484** 条；Playwright **4** 条
+当前收集：Python **404** 条；TS `vitest` **428** 条；Playwright **4** 条
 （tree 预览 + a11y、virtual、dialog；默认主会话要连 Python，不在浏览器测试里跑）。
 
 ## 2. 本地命令

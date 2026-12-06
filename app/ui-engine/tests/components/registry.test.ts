@@ -9,7 +9,6 @@ const EXPECTED = [
   "text",
   "button",
   "input",
-  "recorder",
   "audio",
   "audio_capture",
   "video_capture",
@@ -17,7 +16,6 @@ const EXPECTED = [
   "hotkey",
   "waveform",
   "list",
-  "slot",
   "item",
   "empty",
   "search",
@@ -26,26 +24,13 @@ const EXPECTED = [
   "split",
   "rail",
   "panel",
-  "icon",
   "tile",
   "chip",
   "card",
-  "switch",
-  "checkbox",
-  "radio",
-  "select",
-  "textarea",
-  "number_input",
-  "slider",
-  "field",
-  "button_group",
-  "tabs",
-  "accordion",
-  "progress",
 ];
 
 describe("kind registry", () => {
-  it("覆盖 legacy 的全部 38 个节点类型", () => {
+  it("覆盖当前全部节点类型", () => {
     expect(Object.keys(registry).sort()).toEqual([...EXPECTED].sort());
   });
 

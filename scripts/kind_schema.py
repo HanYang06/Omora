@@ -1,6 +1,6 @@
 """从 Python 节点类生成 kind → settings 契约。
 
-来源是 `omora.sdk.ui` / `omora.sdk.controls` 的 Node 子类：字段名就是 settings 的键，
+来源是 `omora.sdk.ui` 的 Node 子类：字段名就是 settings 的键，
 类型注解就是值的 JSON 类型。生成三份东西，任何一份漂移都由 `--check` 拦下：
 
 - `schema/tree/kinds.json`：机器可读契约；
@@ -21,7 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
 
-from omora.sdk import controls, ui
+from omora.sdk import ui
 
 ROOT = Path(__file__).resolve().parents[1]
 JSON_OUT = ROOT / "schema" / "tree" / "kinds.json"
@@ -32,7 +32,7 @@ FORMAT = "omora.kind-settings/1"
 
 PY_HEADER = '''"""生成物：V1 kind → settings 的 JSON 类型。不要手改。
 
-来源：omora.sdk.ui / omora.sdk.controls 的 Node 子类；重新生成：
+来源：omora.sdk.ui 的 Node 子类；重新生成：
     uv run python scripts/kind_schema.py
 """
 
@@ -43,7 +43,7 @@ TREE_KIND_SETTINGS: dict[str, dict[str, str]] = {
 '''
 
 TS_HEADER = """// 生成物：V1 kind → settings 的 JSON 类型。不要手改。
-// 来源：omora.sdk.ui / omora.sdk.controls 的 Node 子类；重新生成：
+// 来源：omora.sdk.ui 的 Node 子类；重新生成：
 //   uv run python scripts/kind_schema.py
 
 export type KindSettingType = "string" | "boolean" | "integer" | "number" | "any";
@@ -77,7 +77,7 @@ def _props_of(cls: type) -> dict[str, str]:
 
 def _node_classes() -> list[type]:
     found: dict[int, type] = {}
-    for module in (ui, controls):
+    for module in (ui,):
         for value in vars(module).values():
             if not isinstance(value, type) or value is ui.Node:
                 continue

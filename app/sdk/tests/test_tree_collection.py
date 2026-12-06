@@ -9,13 +9,13 @@ import pytest
 
 from omora.sdk.node_bind import bound
 from omora.sdk.tree_build import content_tree
-from omora.sdk.ui import Card, Collection, Column, Page, Text
+from omora.sdk.ui import Card, Collection, Column, Node, Text
 
 Register = Callable[[Callable[[dict[str, Any]], None], str, str], str]
 
 
-def _build(built_page: Page, register: Register | None = None) -> dict[str, Any]:
-    return content_tree(built_page.content, name="feed", register=register)
+def _build(node: Node, register: Register | None = None) -> dict[str, Any]:
+    return content_tree(node, name="feed", register=register)
 
 
 def _collection(built: dict[str, Any], source: str) -> dict[str, Any]:
@@ -40,7 +40,7 @@ def _collection(built: dict[str, Any], source: str) -> dict[str, Any]:
 
 def test_a_slot_holds_templates_with_binds_and_no_mounted_children() -> None:
     card = bound(Card("占位", meta="占位"), title="item.title", meta="item.meta")
-    built = _build(Page(content=Column(Collection("ideas.feed", "id", {"item": card}))))
+    built = _build(Column(Collection("ideas.feed", "id", {"item": card})))
 
     slot = _collection(built, "ideas.feed")
     collection = slot["collection"]
@@ -59,7 +59,7 @@ def test_a_slot_holds_templates_with_binds_and_no_mounted_children() -> None:
 
 def test_template_settings_stay_placeholders_and_do_not_leak_bind() -> None:
     text = bound(Text(text="占位"), text="item.title")
-    built = _build(Page(content=Column(Collection("ideas.feed", "id", {"item": text}))))
+    built = _build(Column(Collection("ideas.feed", "id", {"item": text})))
 
     template = _collection(built, "ideas.feed")["collection"]["templates"]["item"]
 
@@ -76,7 +76,7 @@ def test_one_template_handler_is_registered_for_every_instance() -> None:
         return handler
 
     card = bound(Card("占位", on_click=lambda _payload: None), title="item.title")
-    built = _build(Page(content=Column(Collection("ideas.feed", "id", {"item": card}))), register)
+    built = _build(Column(Collection("ideas.feed", "id", {"item": card})), register)
 
     template = _collection(built, "ideas.feed")["collection"]["templates"]["item"]
 

@@ -124,20 +124,14 @@ def test_wrong_value_types_are_described(value: object, described: str) -> None:
     ]
 
 
-def test_number_settings_accept_int_and_float() -> None:
-    root = node("slider", settings={"value": 1, "min": 0.5, "step": 1})
-
-    assert check_tree(document(root)) == []
-
-
 def test_boolean_is_not_an_integer() -> None:
-    root = node("textarea", settings={"rows": True})
+    root = node("audio_capture", settings={"max_seconds": True})
 
     assert check_tree(document(root)) == [
         TreeWarning(
             code="W-TREE-SETTING",
-            path="root/settings/rows",
-            message='kind "textarea" 的 settings.rows 要 integer，拿到 boolean',
+            path="root/settings/max_seconds",
+            message='kind "audio_capture" 的 settings.max_seconds 要 integer，拿到 boolean',
         )
     ]
 

@@ -7,7 +7,7 @@
 ## Now
 
 - [ ] **文档收口** — owner: engine — next: 把 `engine/tree-runtime`、`engine/testing`、`roadmap`、`engine-capabilities` 的旧 V1 树 / ops / base+partials 口径改成视图协议；`docs_links` 全过。
-- [ ] **死面清理** — owner: engine — next: 删 15 个零消费者 kind、`renderer/renderer.ts`（组件单测改走 V1 渲染器）；i18n / css / stryker 已在 2026-12-07 删除。
+- [ ] **删除测试用 DomRenderer** — owner: engine — next: 把组件单测从 `renderer/renderer.ts` 改走 V1 渲染器，然后删第二套协调层；零消费者 kind / Page / i18n / css / stryker 已在 2026-12-07 删除。
 - [ ] **删 `Page`** — owner: engine — next: `view()` 直接返回 Node；ideas / manager / 占位页改掉 `Page`；删 `Page` 类与 `page_tree` 兼容。
 
 ## Next

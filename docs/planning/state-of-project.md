@@ -18,8 +18,8 @@
 | 界面格式    | **只有 `dendro.tree/1`**；旧 Slot 已删                | 代码 + 文档                                 |
 | 默认入口    | 引擎持有 root 的视图主会话（`ui.views / ui.view`）    | `app/ui-engine/src/app/main.ts`             |
 | 更新        | 页树 / 节点 / 数据三种 `updates`；没有 base / seq     | [view-protocol](../engine/view-protocol.md) |
-| Python 测试 | **420** 条                                            | `uv run pytest -q`                          |
-| TS 测试     | **484** 条                                            | `vitest run`                                |
+| Python 测试 | **404** 条                                            | `uv run pytest -q`                          |
+| TS 测试     | **428** 条                                            | `vitest run`                                |
 | 浏览器测试  | 4 条（tree 预览 + a11y、virtual、dialog）             | Playwright                                  |
 | 构建        | 视图页树 → 每页文档 + manifest，`tree_artifacts` 通过 | `vite build` + 脚本                         |
 | 版本        | 0.1.0；0 tag、0 release                               | `VERSION` / `git tag`                       |
@@ -69,8 +69,6 @@
 
 ### 3.4 引擎还没做完
 
-- `Page` 类仍被 build 函数暂时接受；下一步让 `view()` 直接返回 Node 并删掉。
-- 15 个零消费者 kind 还在（表单控件、tabs/accordion、icon/recorder/slot 等）。
 - `renderer/renderer.ts` 仍只给组件单测用；生产路径不碰。
 - 节点更新目前用整棵子树替换；真正的最小 DOM diff 还没在引擎内部做。
 - 树内规则（`reactions`）、权限 / 审计接 V1、远程 / 运行后来源未接。
@@ -83,7 +81,7 @@
 | 债             | 证据                                  | 代价                             | 处理窗口   |
 | -------------- | ------------------------------------- | -------------------------------- | ---------- |
 | 文档仍有旧口径 | `engine/*`、`roadmap` 部分段落        | 后来人读错架构                   | 现期       |
-| 死面未清       | 15 个零消费者 kind、`DomRenderer`     | 表面积、维护成本                 | 现期       |
+| 死面未清       | `DomRenderer`（测试替身）             | 第二套协调层                     | 现期       |
 | 节点更新粒度   | 引擎用 `replace` 整棵子树             | 大容器更新会重建整棵 DOM         | 有真实需求 |
 | 无权限 / 审计  | V1 引擎没有 guard 检查点              | 只能靠进程内约束                 | 近期       |
 | 无迁移 runner  | 开发期 DROP、发布期报错退出           | 第一次发布后每加字段都要手写迁移 | 0.2 前     |
@@ -101,7 +99,7 @@
 | `design/authoring`                | Page / PageHandle / Collection | 已重写：add_view + Data/For + 三动词            |
 | `engine/tree-ops`                 | Python 产 ops                  | 已改：引擎内部补丁                              |
 | `engine/tree-runtime`             | tree-live / ops 主路径         | 已改：view 主会话                               |
-| `engine/testing`                  | 465 / 499 条                   | 已改：420 / 484 条                              |
+| `engine/testing`                  | 465 / 499 条                   | 已改：404 / 428 条                              |
 | `roadmap` / `engine-capabilities` | 旧 M1–M6 口径                  | 部分改：root 归引擎已注记；能力仍按真实页面触发 |
 
 ## 6. 这份快照没做的事

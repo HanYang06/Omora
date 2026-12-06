@@ -9,13 +9,13 @@ import static_tree
 
 from omora.core.kernel import Kernel
 from omora.sdk.tree import parse_node
-from omora.sdk.ui import Column, Page, Text
+from omora.sdk.ui import Column, Node, Text
 from omora.ui import UiPlugin
 
 
-def _body(text: str) -> Callable[[], Page]:
-    def build() -> Page:
-        return Page(Column(Text(text)))
+def _body(text: str) -> Callable[[], Node]:
+    def build() -> Node:
+        return Column(Text(text))
 
     return build
 

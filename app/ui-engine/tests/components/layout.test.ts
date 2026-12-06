@@ -40,11 +40,10 @@ describe("容器类 kind", () => {
     mounted.destroy();
   });
 
-  it("list / panel / slot 各自的标签、class、data-type 不变", () => {
+  it("list / panel 各自的标签、class、data-type 不变", () => {
     const cases = [
       { type: "list", tag: "UL", className: "omora-list" },
       { type: "panel", tag: "DIV", className: "omora-panel" },
-      { type: "slot", tag: "DIV", className: "omora-slot" },
     ];
     for (const item of cases) {
       const mounted = mount(make(item.type, {}, [marker("child")]));
@@ -295,7 +294,6 @@ describe("生命周期", () => {
     split: () => make("split", {}, [make("side"), make("main")]),
     rail: () => make("rail", { title: "全部" }, [marker("stub")]),
     panel: () => make("panel"),
-    slot: () => make("slot"),
   };
 
   for (const [type, factory] of Object.entries(factories)) {
