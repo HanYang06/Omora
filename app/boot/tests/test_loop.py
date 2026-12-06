@@ -476,3 +476,65 @@ def test_plugin_inventory_and_toggle_over_the_socket(tmp_path: Path) -> None:
     assert after["ideas"]["phase"] == "disabled"
     assert after["ideas"]["reason"]["code"] == "disabled-by-setting"
     assert kernel.running("ideas") is False
+
+def _raw_walk(node: dict[str, Any]) -> list[dict[str, Any]]:
+    found = [node]
+    for child in cast(list[dict[str, Any]], node["layout"]):
+        found.extend(_raw_walk(child))
+    collection = node.get("collection")
+    if isinstance(collection, dict):
+        for template in cast(dict[str, dict[str, Any]], collection.get("templates", {})).values():
+            found.extend(_raw_walk(template))
+    return found
+
+
+def test_view_protocol_over_the_socket(tmp_path: Path) -> None:
+    """新协议：ui.views → ui.view → ui.event 回更新批，引擎不需要 base。"""
+
+    async def scenario() -> tuple[list[str], str]:
+        kernel = build(_config(tmp_path), MANIFEST)
+        net = kernel.resolve("net")
+        port = await net.serve()
+        try:
+            async with connect(f"ws://127.0.0.1:{port}") as ws:
+                views = await _request(ws, "1", "ui", "views", {})
+                names = [view["name"] for view in views["views"]]
+                first = await _request(ws, "2", "ui", "view", {"name": "ideas"})
+                tile = next(
+                    node
+                    for node in _raw_walk(first["root"])
+                    if node["kind"] == "tile" and node["settings"].get("title") == "文字"
+                )
+                opened = await _request(
+                    ws,
+                    "3",
+                    "ui",
+                    "event",
+                    {"handler": tile["on"]["click"], "payload": {}},
+                )
+                assert opened["kind"] == "updates"
+                assert any(update["kind"] == "tree" for update in opened["updates"])
+
+                workspace = await _request(ws, "4", "ui", "view", {"name": "ideas"})
+                field = next(
+                    node for node in _raw_walk(workspace["root"]) if node["kind"] == "input"
+                )
+                saved = await _request(
+                    ws,
+                    "5",
+                    "ui",
+                    "event",
+                    {"handler": field["on"]["submit"], "payload": {"value": "买牛奶"}},
+                )
+                assert saved["kind"] == "updates"
+
+                after = await _request(ws, "6", "ui", "view", {"name": "ideas"})
+                title = after["data"]["ideas.feed"]["items"][0]["title"]
+                return names, str(title)
+        finally:
+            await net.stop()
+
+    names, title = asyncio.run(scenario())
+
+    assert "ideas" in names
+    assert title == "买牛奶"
