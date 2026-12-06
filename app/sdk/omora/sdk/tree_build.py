@@ -71,7 +71,7 @@ def _node_record(  # noqa: PLR0913 —— 节点字段与 schema 一致
     bind: dict[str, str] | None = None,
     on: dict[str, str] | None = None,
     collection: dict[str, Any] | None = None,
-    css: str | None = None,
+    class_name: str | None = None,
 ) -> dict[str, Any]:
     """一个 `dendro.tree/1` 节点；字段与 schema 的 node 一一对应。"""
     bump("build")
@@ -92,8 +92,8 @@ def _node_record(  # noqa: PLR0913 —— 节点字段与 schema 一致
         record["slot"] = slot
     if collection is not None:
         record["collection"] = collection
-    if css is not None:
-        record["css"] = css
+    if class_name is not None:
+        record["class"] = class_name
     return record
 
 
@@ -197,7 +197,7 @@ def _ui_node(  # noqa: PLR0913 —— 节点字段与 schema 一致
         slot=getattr(node, "slot_spec", None),
         bind={**getattr(node, "bind_props", {}), **bind} or None,
         on=on,
-        css=getattr(node, "css_text", None),
+        class_name=getattr(node, "class_tokens", None),
     )
 
 

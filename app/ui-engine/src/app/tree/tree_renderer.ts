@@ -26,16 +26,10 @@ import type {
 } from "../../engine/tree/types";
 import { treeKinds } from "../../components/tree_kinds";
 import type { Kind, KindRegistry, Node as LegacyNode, RenderContext } from "../../renderer/types";
-import IntlMessageFormat from "intl-messageformat";
 import { DomTreeHost } from "./tree_host";
-import { attachNodeCss, detachNodeCss } from "./node_css";
-
-const DEFAULT_LOCALE = "zh-CN";
 
 interface DocumentSnapshot {
   readonly data: Record<string, unknown>;
-  readonly messages: Record<string, string>;
-  readonly locale: string;
 }
 
 function asElement(output: TreeOutput): HTMLElement {
@@ -49,28 +43,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function formatMessage(template: string, locale: string): string {
-  try {
-    const formatted = new IntlMessageFormat(template, locale).format();
-    return Array.isArray(formatted) ? formatted.join("") : String(formatted);
-  } catch {
-    return template;
-  }
-}
-
 function propsOf(node: TreeNode, snapshot: DocumentSnapshot): Record<string, unknown> {
   const props: Record<string, unknown> = { ...node.settings };
   if (node.collection?.virtual === true) {
     const entry = snapshot.data[node.collection.source];
     props.items = isRecord(entry) && Array.isArray(entry.items) ? entry.items : [];
-  }
-  if (node.i18n !== undefined) {
-    for (const [prop, key] of Object.entries(node.i18n)) {
-      const template = snapshot.messages[key];
-      if (template !== undefined) {
-        props[prop] = formatMessage(template, snapshot.locale);
-      }
-    }
   }
   return props;
 }
@@ -275,29 +252,39 @@ function nodeContext(base: RenderContext, itemKey: () => string | undefined): Re
   };
 }
 
+/** 节点 class token：只增删这个节点自己带的 token，不碰 kind 自己的 class。 */
+const nodeClasses = new WeakMap<HTMLElement, string[]>();
+
+function applyNodeClass(el: HTMLElement, value: string | undefined): void {
+  const next = value === undefined ? [] : value.split(" ").filter((token) => token.length > 0);
+  const previous = nodeClasses.get(el) ?? [];
+  for (const token of previous) {
+    if (!next.includes(token)) {
+      el.classList.remove(token);
+    }
+  }
+  for (const token of next) {
+    el.classList.add(token);
+  }
+  nodeClasses.set(el, next);
+}
+
 /** 一个 V1 节点的渲染器：mount / update / unmount 都用同一个 Kind 实例。 */
 export function createTreeKindRenderer(kind: Kind, context: RenderContext): NodeRenderer {
   let childHost: DomTreeHost | null = null;
-  let snapshot: DocumentSnapshot = { data: {}, messages: {}, locale: DEFAULT_LOCALE };
+  let snapshot: DocumentSnapshot = { data: {} };
   let itemKey: string | undefined;
-  let cssClass: string | undefined;
-  let cssText: string | undefined;
   const nodeScope = nodeContext(context, () => itemKey);
   return {
-    setData(
-      data: Record<string, unknown>,
-      messages: Record<string, string> = {},
-      locale: string = DEFAULT_LOCALE,
-    ): void {
-      snapshot = { data, messages, locale };
+    setData(data: Record<string, unknown>): void {
+      snapshot = { data };
     },
     mount(node: TreeNode): NodeRendererMount {
       itemKey = instanceItemKey(node.id);
       const legacy = toLegacyNode(node, snapshot);
       const el = kind.create(legacy, nodeScope);
       el.dataset.nodeId = node.id;
-      cssText = node.css;
-      cssClass = attachNodeCss(el, node.css);
+      applyNodeClass(el, node.class);
       applyA11y(el, node.a11y);
       applyPlacement(el, node.slot);
       const hosts = childHostsOf(kind, el, legacy);
@@ -310,11 +297,7 @@ export function createTreeKindRenderer(kind: Kind, context: RenderContext): Node
       const legacy = toLegacyNode(node, snapshot);
       kind.update?.(el, legacy, nodeScope);
       el.dataset.nodeId = node.id;
-      if (node.css !== cssText) {
-        detachNodeCss(el, cssClass);
-        cssText = node.css;
-        cssClass = attachNodeCss(el, node.css);
-      }
+      applyNodeClass(el, node.class);
       applyA11y(el, node.a11y);
       applyPlacement(el, node.slot);
       if (childHost !== null) {
@@ -322,9 +305,6 @@ export function createTreeKindRenderer(kind: Kind, context: RenderContext): Node
       }
     },
     unmount(_node: TreeNode, output: TreeOutput): void {
-      detachNodeCss(asElement(output), cssClass);
-      cssClass = undefined;
-      cssText = undefined;
       kind.destroy?.(asElement(output));
     },
   };

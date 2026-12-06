@@ -165,31 +165,27 @@ describe("V1 DOM 适配器", () => {
     container.remove();
   });
 
-  it("i18n key 从 messages 解析，缺 key 保留原值", () => {
-    const first = textNode("占位");
-    first.i18n = { text: "greeting" };
-    const translated = docOf([first]);
-    translated.messages = { greeting: "你好" };
-    translated.locale = "zh-CN";
-    const mounted = mount(translated);
+  it("class token 贴到元素上，更新时替换旧 token", () => {
+    const first = textNode("甲");
+    first.class = "omora-card omora-wrap";
+    const { container, runtime } = mount(docOf([first]));
+    const before = container.querySelector<HTMLElement>('[data-type="text"]');
 
-    expect(mounted.container.querySelector<HTMLElement>('[data-type="text"]')?.textContent).toBe(
-      "你好",
-    );
-    mounted.runtime.dispose();
-    mounted.container.remove();
+    expect(before?.classList.contains("omora-card")).toBe(true);
+    expect(before?.classList.contains("omora-wrap")).toBe(true);
 
-    const second = textNode("占位");
-    second.i18n = { text: "missing" };
-    const untranslated = docOf([second]);
-    untranslated.messages = {};
-    const fallback = mount(untranslated);
+    const next = textNode("乙");
+    next.class = "omora-card";
+    const replaced = runtime.replace(docOf([next]));
 
-    expect(fallback.container.querySelector<HTMLElement>('[data-type="text"]')?.textContent).toBe(
-      "占位",
-    );
-    fallback.runtime.dispose();
-    fallback.container.remove();
+    expect(replaced.ok).toBe(true);
+    const after = container.querySelector<HTMLElement>('[data-type="text"]');
+    expect(after).toBe(before);
+    expect(after?.classList.contains("omora-card")).toBe(true);
+    expect(after?.classList.contains("omora-wrap")).toBe(false);
+
+    runtime.dispose();
+    container.remove();
   });
 
   it("a11y 落到元素上，更新时覆盖与清除", () => {

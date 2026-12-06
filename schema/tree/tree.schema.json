@@ -130,24 +130,13 @@
         "collection": {
           "$ref": "#/$defs/collection"
         },
-        "i18n": {
-          "type": "object",
-          "description": "prop 名 → message key；渲染前从 document.messages 解析，解析不到保留 settings 原值。",
-          "additionalProperties": {
-            "type": "string",
-            "minLength": 1
-          }
-        },
         "a11y": {
           "$ref": "#/$defs/a11y"
         },
-        "css": {
+        "class": {
           "type": "string",
-          "maxLength": 4096,
-          "description": "该节点元素的声明块：只允许声明，不允许选择器 / 伪类 / at-rule / url()。渲染器按内容 hash 注入一条作用域规则。",
-          "not": {
-            "pattern": "[{}@]|url\\("
-          }
+          "pattern": "^[a-z0-9_-]+( [a-z0-9_-]+)*$",
+          "description": "SDK 产的样式契约：空格分隔的 class token。CSS 由词表 / SDK 提供，引擎只贴 class。"
         }
       }
     },
@@ -266,17 +255,6 @@
         },
         "data": {
           "type": "object"
-        },
-        "messages": {
-          "type": "object",
-          "description": "当前 locale 的 message 表；节点 i18n 的 key 在这里查。",
-          "additionalProperties": {
-            "type": "string"
-          }
-        },
-        "locale": {
-          "type": "string",
-          "minLength": 1
         },
         "ledger": {
           "type": "object",

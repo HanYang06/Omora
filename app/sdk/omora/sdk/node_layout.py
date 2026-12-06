@@ -1,7 +1,7 @@
 """布局描述符：给节点挂上 slot（尺寸 / 对齐 / flow / gap / 滚动）。
 
 不改节点形状，只在节点上挂一个 `slot_spec` 属性；`tree_build` 把它写进 V1 的
-`slot`。和 `styled()` / `bound()` 一样，是 authoring 的糖。描述词只映射到 CSS，
+`slot`。和 `cls()` / `bound()` 一样，是 authoring 的糖。描述词只映射到 CSS，
 不自研布局算法（见 ADR-0009）。
 """
 

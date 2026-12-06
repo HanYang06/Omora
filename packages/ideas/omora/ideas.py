@@ -17,7 +17,7 @@ from typing import Any
 from omora.sdk import Context, Data, For
 from omora.sdk import data as send_data
 from omora.sdk import refresh as refresh_view
-from omora.sdk.node_css import styled
+from omora.sdk.node_class import cls
 from omora.sdk.node_layout import placed
 from omora.sdk.ui import (
     Button,
@@ -382,8 +382,8 @@ class IdeasPlugin:
                     Button("← 返回", variant="ghost", on_click=back),
                     Text(when(record.created_at, now()), kind="muted"),
                 ),
-                # 长标题不许撑破列宽：这是 css 字段的第一个真实用法（见 #183）。
-                styled(Text(record.title, kind="title"), "overflow-wrap: anywhere"),
+                # 长标题不许撑破列宽：class 契约由 SDK / 词表提供。
+                cls(Text(record.title, kind="title"), "omora-wrap"),
                 placed(
                     Row(
                         Text("标签", kind="muted"),

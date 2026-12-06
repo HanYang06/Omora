@@ -1331,3 +1331,9 @@ mark {
 .omora-dialog::backdrop {
   background: var(--scrim);
 }
+
+/* 作者 / SDK 用 class 契约：只做局部换行，不改引擎样式。 */
+.omora-wrap {
+  overflow-wrap: anywhere;
+}
+

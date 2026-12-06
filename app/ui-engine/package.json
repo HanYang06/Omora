@@ -18,7 +18,6 @@
   "dependencies": {
     "@tanstack/virtual-core": "^3.19.13",
     "ajv": "^8.20.0",
-    "intl-messageformat": "^12.2.0",
     "wavesurfer.js": "^8.1.0"
   },
   "devDependencies": {
