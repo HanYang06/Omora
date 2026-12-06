@@ -46,10 +46,6 @@ function click(el: Element): void {
   el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
 }
 
-function change(el: Element): void {
-  el.dispatchEvent(new Event("change", { bubbles: true }));
-}
-
 function keydown(
   el: Element,
   key: string,

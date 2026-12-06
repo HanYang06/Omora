@@ -1,9 +1,10 @@
 # 组件：词表、authoring API 与扩展
 
 > 状态：**已定，词表已落**（2026-12-07）。24 个可写 kind（`schema/tree/kinds.json`）
-> + 引擎内部 `app` / `page-link` / `virtual-list`；settings 契约由 Python 节点类生成
-> （[ADR-0007](../decisions/0007-kind-settings.md)）。
-> 相关：[renderer.md](renderer.md) · [tree-runtime.md](tree-runtime.md) · [build.md](build.md)
+>
+> - 引擎内部 `app` / `page-link` / `virtual-list`；settings 契约由 Python 节点类生成
+>   （[ADR-0007](../decisions/0007-kind-settings.md)）。
+>   相关：[renderer.md](renderer.md) · [tree-runtime.md](tree-runtime.md) · [build.md](build.md)
 
 ## 0. 一句话
 

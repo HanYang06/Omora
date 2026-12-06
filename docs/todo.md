@@ -6,12 +6,11 @@
 
 ## Now
 
-- [ ] **文档收口** — owner: engine — next: 把 `engine/tree-runtime`、`engine/testing`、`roadmap`、`engine-capabilities` 的旧 V1 树 / ops / base+partials 口径改成视图协议；`docs_links` 全过。
-- [ ] **删除测试用 DomRenderer** — owner: engine — next: 把组件单测从 `renderer/renderer.ts` 改走 V1 渲染器，然后删第二套协调层；零消费者 kind / Page / i18n / css / stryker 已在 2026-12-07 删除。
-- [ ] **删 `Page`** — owner: engine — next: `view()` 直接返回 Node；ideas / manager / 占位页改掉 `Page`；删 `Page` 类与 `page_tree` 兼容。
+- [ ] **引擎 0.1 实机走查** — owner: engine — next: Electron 起窗口走四页 / 搜索 / 捕捉 / 设置，确认视图协议下布局、焦点、滚动无回归；本机需先装壳。
 
 ## Next
 
+- [ ] **组件单测替身收敛** — owner: engine — next: `renderer/renderer.ts` 现在只给组件 jsdom 单测用，生产路径走 V1；要删它得先把单测迁到 V1 harness，不阻塞 0.1。
 - [ ] **节点更新粒度** — owner: engine — next: 只在实测“大容器改一个字段会重建整棵 DOM”后，给引擎内部 `node` 更新加子树 diff；线上形状不变。
 - [ ] **绑定值运行时类型检查** — owner: engine — next: collection 实例化时按 kind 契约查 `bind` 出来的值；数据是动态的，只有这里能拦到真错。
 - [ ] **多区域 / 一个插件多棵树** — owner: engine — next: 有真实页面需要时再加具名 `slot`；现在一页一个内容根。

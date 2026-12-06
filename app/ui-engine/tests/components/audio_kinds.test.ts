@@ -1,13 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mount } from "./testing";
-import {
-  FakeAudio,
-  mediaNode,
-  stubMediaDevices,
-  trackMount,
-  installMediaTestEnv,
-} from "./media_test_support";
+import { FakeAudio, mediaNode, trackMount, installMediaTestEnv } from "./media_test_support";
 
 /** waveform kind 按需动态加载 wavesurfer；这里钉住生命周期。 */
 const waveSurferMock = vi.hoisted(() => ({

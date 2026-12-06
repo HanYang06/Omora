@@ -17,10 +17,6 @@ function textOf(node: Node): string {
   return typeof value === "string" ? value : "";
 }
 
-function flagOf(node: Node, name: string): boolean {
-  return node.props[name] === true;
-}
-
 /** 监听 + 清理登记：卸载时按账本逆序撤销。 */
 function listen(
   target: HTMLElement,
