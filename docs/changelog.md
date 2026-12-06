@@ -6,6 +6,7 @@
 
 - **布局描述符**：`slot` 增加 flow / gap / justify / items / scroll，渲染器映射为内联 flex / overflow；SDK 用 `placed()` 挂描述符；ideas 的标签行改成 `row-wrap`，标签上限 8 → 12（ADR-0009）。
 - **Dialog 作者 API**：SDK 增加 `Dialog(*children, open=..., label=..., on_close=...)`，落到已有原生 `<dialog>` kind；焦点、Esc、返回焦点交给平台，关闭回 `close` 事件（M3 第一段）。
+- **深色主题**：token 层补齐阴影 / 遮罩 / 媒体底；暗色跟随系统（`prefers-color-scheme`），也可用 `:root[data-theme]` 显式覆盖；对话面板、搜索、列表在暗色下保持同一套橄榄墨配色。
 
 ## 2026-12-05
 

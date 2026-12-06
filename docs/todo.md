@@ -17,7 +17,7 @@
 - [ ] **层 / 焦点** — owner: engine — next: dialog 作者 API 已落；补 popover/menu/tooltip + `@floating-ui/dom` 定位 + `focus-trap`。
 - [ ] **组件广度（Zag adapter）** — owner: engine — next: 先做 `zag_adapter`；按 net-delete 顺序换 combobox/tabs/accordion → select/tooltip/toast/tree-view；表格用 `@tanstack/table-core`；每个替换记录净行数，净增不合并。
 - [ ] **i18n 完整化** — owner: engine — next: message 参数、复数/select、locale 切换、catalog 抽取；`i18n` schema additive；至少一页可切 locale。
-- [ ] **主题 / 动效** — owner: engine — next: CSS token + 暗色（`open-props`）；列表进出用 `auto-animate`，层用 CSS 过渡；不自研设计系统/动画引擎。
+- [ ] **主题 / 动效** — owner: engine — next: token + 暗色已落（跟随系统 / `data-theme`）；补列表进出（`auto-animate`）与层的 CSS 过渡，不自研动画引擎。
 - [ ] **交互增强** — owner: engine — next: `sortablejs` 做灵感排序/置顶/跨容器；`tinykeys` + command registry 做快捷键与命令面板。
 - [ ] **工程护栏** — owner: engine — next: 树检查器/DevTools、schema 单一来源生成；斜率测试见 Now（棘轮已进 CI）。
 - [ ] **GitHub 工作流维护** — owner: lead — next: labels / milestones / issues 已建；Project 不启用；每周 triage 标签/里程碑，PR 用 `Closes #` 关联。
