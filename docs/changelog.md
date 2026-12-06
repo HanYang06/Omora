@@ -14,7 +14,7 @@
 - **删 i18n**：`i18n` / `messages` / `locale` 字段、`intl-messageformat`、渲染器解析分支与测试；没有生产者，也没有消费者。产物 JS 从 327KB 降到 292KB。
 - **css → class**：节点 `css` 声明块通道改为 `class` token；SDK 用 `cls()` 挂 token，引擎只贴 class，CSS 由词表 / SDK 提供。删 `node_css.py` / `node_css.ts` 与 hash 注入器；`E-TREE-CSS` 删除；ideas 长标题改用 `.omora-wrap`。ADR-0006 废弃。
 - **删 stryker**：配置引用已删除的 `src/core/types.ts`，CI 不跑；移除配置 / devDependencies / 本地 `.stryker-tmp`，lockfile 净删约 1300 行。
-- **生成物归位**：`static-tree.json` 从 `app/ui-engine/src/generated/` 移到 `app/ui-engine/build/`——它是构建输入，不该混在客户端源码树里。删掉整套 Slot 遗留的界面键生成物（`scripts/keys.py`、`sdk/keys.py`、`src/generated/keys.ts`、根 `keys.json`、CI 的 key index step）：没有 Slot / contribute，也没有消费者。
+- **生成物归位**：`static-tree.json` 不再由 Python 写、也不再提交。Python 的 `static_tree.py` 只打 stdout；引擎的 `scripts/snapshot-tree.mjs` 写到 `app/ui-engine/.cache/static-tree.json`（构建中间物，gitignore），Vite 再产 `dist/tree`。测试固定输入放 `tests/fixtures/static-tree.json`。删掉整套 Slot 遗留的界面键生成物（`scripts/keys.py`、`sdk/keys.py`、`src/generated/keys.ts`、根 `keys.json`、CI 的 key index step）：没有 Slot / contribute，也没有消费者。
 
 ## 2026-12-06
 

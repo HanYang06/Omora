@@ -22,7 +22,7 @@ app/ui-engine/src/
   platform/    media / capture / search 等宿主工具
   styles/      CSS
 
-app/ui-engine/build/  static-tree.json（生成的构建输入，不进 src）
+app/ui-engine/.cache/ static-tree.json（引擎构建中间物，gitignore；不进 src）
 ```
 
 ## 2. 依赖规则

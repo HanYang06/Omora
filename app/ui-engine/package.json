@@ -5,8 +5,9 @@
   "type": "module",
   "main": "shell/main.cjs",
   "scripts": {
-    "dev": "vite --configLoader runner",
-    "build": "vite build --configLoader runner",
+    "snapshot": "node scripts/snapshot-tree.mjs",
+    "dev": "node scripts/snapshot-tree.mjs && vite --configLoader runner",
+    "build": "node scripts/snapshot-tree.mjs && vite build --configLoader runner",
     "preview": "vite preview --configLoader runner",
     "test": "vitest --configLoader runner",
     "test:visual": "playwright test",

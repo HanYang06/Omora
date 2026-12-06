@@ -66,8 +66,4 @@ def test_render_file_is_stable_and_ends_with_newline() -> None:
     assert first.endswith("\n")
 
 
-def test_committed_input_matches_the_generator() -> None:
-    with static_tree.system_kernel() as kernel:
-        payload = static_tree.collect(kernel)
 
-    assert static_tree.OUT.read_text(encoding="utf-8") == static_tree.render_file(payload)

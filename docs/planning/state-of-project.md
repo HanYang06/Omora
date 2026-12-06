@@ -8,7 +8,7 @@
 
 - **读**：`docs/` 现行文档 + 代码目录 + 本次视图协议改造的提交。
 - **跑**：pytest、vitest、tsc、ruff、mypy、eslint、prettier、`vite build`、
-  `scripts/static_tree.py --check`、`scripts/tree_artifacts.py`。
+  `pnpm --dir app/ui-engine snapshot`、`scripts/tree_artifacts.py`。
 - **数**：测试数由命令统计，文档自述不作数。
 
 ## 1. 事实基线

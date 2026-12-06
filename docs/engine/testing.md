@@ -37,7 +37,7 @@ pnpm --dir app/ui-engine exec tsc --noEmit
 pnpm --dir app/ui-engine exec vitest run --coverage --configLoader runner
 pnpm --dir app/ui-engine exec playwright test
 
-uv run python scripts/static_tree.py --check
+pnpm --dir app/ui-engine snapshot
 pnpm --dir app/ui-engine build
 uv run python scripts/tree_artifacts.py
 ```

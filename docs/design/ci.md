@@ -99,7 +99,6 @@ pnpm --dir app/ui-engine exec playwright test
 uv run python scripts/tree_schema.py --check
 uv run python scripts/kind_schema.py --check
 uv run python scripts/todo.py
-uv run python scripts/static_tree.py --check
 uv run python scripts/tree_artifacts.py
 uv run python scripts/budget.py
 uv run python scripts/docs_links.py

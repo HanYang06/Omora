@@ -12,13 +12,18 @@
 
 ## 1. 输入从哪来
 
-`scripts/static_tree.py` 在空数据下跑系统插件，逐个视图调 `ui.view(name)`：
+`scripts/static_tree.py` 在空数据下跑系统插件，逐个视图调 `ui.view(name)`，**把 JSON 打到 stdout**：
 
 ```text
-插件 add_view / build() → ui.view(name)
-  → 页树 root + data 快照
-  → app/ui-engine/build/static-tree.json（omora.view.build/1；提交；--check 防漂移）
+引擎构建步骤（app/ui-engine/scripts/snapshot-tree.mjs）
+  → uv run python scripts/static_tree.py
+  → Python: 插件 add_view / build() → ui.view(name) → 页树 root + data 快照
+  → stdout（omora.view.build/1）
+  → 引擎写到 app/ui-engine/.cache/static-tree.json（构建中间物，gitignore）
 ```
+
+Python 不往引擎源码树里写文件；写哪里归引擎。测试固定输入在
+`app/ui-engine/tests/fixtures/static-tree.json`，是 fixture，不是生产输入。
 
 形状：
 
@@ -86,8 +91,8 @@ manifest：
 
 | 命令                                           | 查什么                                                                       |
 | ---------------------------------------------- | ---------------------------------------------------------------------------- |
-| `uv run python scripts/static_tree.py --check` | 输入是否最新                                                                 |
-| `vite build` 的 `treeArtifactsPlugin`          | 页树形状 / kind 是否存在（`E-TREE-KIND`）；settings / bind 只出 warning     |
+| `pnpm --dir app/ui-engine build`               | 先跑快照，再查页树形状 / kind 是否存在（`E-TREE-KIND`）；settings 只 warning |
+| `vite build` 的 `treeArtifactsPlugin`          | 读 `.cache/static-tree.json`，组合每页文档                                  |
 | `uv run python scripts/kind_schema.py --check` | kind settings 契约是否与 Python 节点类一致                                   |
 | `uv run python scripts/tree_artifacts.py`      | 产物：Python 语义校验（chain / id / order / pages / active）、hash、文件集合 |
 
