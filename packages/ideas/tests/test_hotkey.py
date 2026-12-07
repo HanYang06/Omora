@@ -1,7 +1,7 @@
 """空格速记：首页常驻一个热键，按住即录、松手回三个 Tile。
 
 插件侧只验证状态切换；真正的落库发生在引擎卸载捕捉组件时的那次提交，
-这里用 tree_event(submit handler, payload) 模拟那一步。
+这里用 ui.event(handler, payload) 模拟那一步。
 """
 
 from datetime import datetime
