@@ -105,6 +105,7 @@ class IdeasPlugin:
             "items": [],
             "feed": [],
         }
+
         def item(record: Any) -> dict[str, Any]:
             """一条灵感 → 集合条目；模板用 bound() 把它投影成标题 / 时间。"""
             return {

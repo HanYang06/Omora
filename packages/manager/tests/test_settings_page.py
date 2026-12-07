@@ -150,8 +150,7 @@ def _adapt_tree(ui: Any, frame: dict[str, Any] | None = None) -> dict[str, Any]:
         "version": 1,
         "frame": frame,
         "pages": [
-            {"id": "page." + view["name"], "label": view["title"]}
-            for view in ui.views()["views"]
+            {"id": "page." + view["name"], "label": view["title"]} for view in ui.views()["views"]
         ],
         "localTrees": {
             "trees": [

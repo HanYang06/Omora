@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
@@ -54,6 +54,6 @@ def test_build_writes_class_tokens() -> None:
 def test_cls_merges_and_rejects_bad_tokens() -> None:
     node = cls(cls(Text(text="x"), "omora-card"), "omora-wrap")
 
-    assert node.class_tokens == "omora-card omora-wrap"
+    assert cast(Any, node).class_tokens == "omora-card omora-wrap"
     with pytest.raises(ValueError, match="class token"):
         cls(Text(text="x"), "Bad Token")

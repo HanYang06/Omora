@@ -64,6 +64,3 @@ def test_render_file_is_stable_and_ends_with_newline() -> None:
 
     assert first == second
     assert first.endswith("\n")
-
-
-

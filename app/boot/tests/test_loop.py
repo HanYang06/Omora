@@ -417,6 +417,7 @@ def test_plugin_inventory_and_toggle_over_the_socket(tmp_path: Path) -> None:
     assert after["ideas"]["reason"]["code"] == "disabled-by-setting"
     assert kernel.running("ideas") is False
 
+
 def _raw_walk(node: dict[str, Any]) -> list[dict[str, Any]]:
     found = [node]
     for child in cast(list[dict[str, Any]], node["layout"]):

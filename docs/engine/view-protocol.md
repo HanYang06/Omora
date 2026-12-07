@@ -97,6 +97,7 @@ app
 ```python
 from omora.sdk import Context, Data, For, data, item, refresh, update
 
+
 class Ideas:
     name = "ideas"
 
