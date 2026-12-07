@@ -4,7 +4,7 @@
 > 2026-12-07 起 root 归引擎、ops 内部化：本文 M1 的 data / collection、类型检查、复杂度护栏已落；
 > “脏节点产线”不再默认做，节点更新先走引擎内部 replace，按实测需求再加子树 diff。M2–M6 仍按真实页面触发。
 > 背景：V1 已拆桥（Slot 删除、`dendro.tree/1` 唯一格式、默认入口 tree），但“成熟 UI 引擎”还缺
-> 布局、层/焦点、组件广度、i18n 完整化、主题动效、交互与工程护栏。这份文档定**怎么补、用什么轮子**。
+> 布局、层/焦点、组件广度、主题动效、交互与工程护栏。这份文档定**怎么补、用什么轮子**。
 
 ## 0. 原则
 
@@ -25,9 +25,9 @@
 | 复杂度护栏             | 已进 CI：棘轮 + ideas 常数断言                 | 换页面时照抄同一套断言                          | 自写斜率测试                                                            | M    | M1     |
 | 布局                   | 已落：flow / gap / justify / items / scroll    | grid / stack 等真实需求再补                     | CSS 本身；gridstack/muuri 仅按需                                        | S/M  | M2     |
 | 层 / 焦点              | 已落：原生 dialog 作者 API；其余待补           | popover/menu/tooltip + focus scope + 定位       | `@floating-ui/dom`、`focus-trap`、Zag dialog/menu/popover               | M    | M3     |
-| 组件广度               | 38 kind；tabs/accordion/combobox 手写或缺失    | 统一 adapter，逐个换；先量净行数                | Zag：tabs / accordion / select / combobox / tooltip / toast / tree-view | L    | M4     |
+| 组件广度               | 24 kind；组合控件已删，按真实页面再补          | 统一 adapter，逐个换；先量净行数                | Zag：tabs / accordion / select / combobox / tooltip / toast / tree-view | L    | M4     |
 | 表格                   | 无                                             | headless 表格                                   | `@tanstack/table-core`                                                  | M    | M4     |
-| i18n 完整化            | prop→key 静态渲染                              | 参数/复数/select、locale 切换、catalog          | `@formatjs/intl`、`@formatjs/cli`、已有 `intl-messageformat`            | M    | M5     |
+| i18n 完整化            | **不做**（无真实多语言需求；字段 / 依赖已删）  | 有需求再重新定                                  | —                                                                       | —    | —      |
 | 主题                   | 已落：token + 暗色（跟随系统 / data-theme）    | 动效待补；不自研设计系统                        | 纯 CSS token；暂不引 open-props                                         | S    | M5     |
 | 动效                   | 无                                             | 列表进出 + 层过渡                               | `@formkit/auto-animate` + CSS                                           | S    | M5     |
 | 拖拽排序               | 无                                             | 列表排序 / 置顶 / 跨容器                        | `sortablejs`                                                            | M    | M6     |
@@ -71,14 +71,14 @@
 - 表格用 `@tanstack/table-core`；虚拟化已有 `@tanstack/virtual-core`。
 - **退出**：每个替换有净行数记录；净增不合并。
 
-### M5 i18n / 主题 / 动效
+### M5 主题 / 动效
 
 - **已落第一段**（2026-12-06）：token 层 + 暗色主题。暗色跟随 `prefers-color-scheme`，
   也可以用 `:root[data-theme="dark"|"light"]` 显式覆盖；阴影 / 遮罩 / 媒体底也 token 化。
-- i18n：message 参数、复数/select、locale 切换、catalog 抽取；schema additive。
+- i18n：不做；2026-12-07 已删字段 / 依赖，有真实多语言需求再重新定。
 - 主题：token + 暗色；不自研设计系统。
 - 动效：`auto-animate` 列表 + CSS 层过渡。
-- **退出**：至少一个页面可切 locale；暗色可用；列表增删有过渡且可关。
+- **退出**：暗色可用；列表增删有过渡且可关。
 
 ### M6 交互 / 工程
 
@@ -99,7 +99,6 @@
 | `sortablejs`              | 拖拽排序                                                    | MIT；成熟                             |
 | `tinykeys`                | 快捷键                                                      | MIT；小                               |
 | `open-props`              | 主题 token                                                  | MIT；纯 CSS                           |
-| `@formatjs/intl` / `cli`  | i18n                                                        | MIT；已有 messageformat               |
 | `electron-updater`        | 更新                                                        | MIT；等发布链路再引                   |
 | `gridstack` / `muuri`     | 仪表盘 / 瀑布流                                             | 仅真实需求；不预装                    |
 | `yoga-layout`             | —                                                           | **不用**：WASM 布局，丢 CSS/无障碍    |

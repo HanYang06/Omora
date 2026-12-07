@@ -50,7 +50,7 @@ export interface NodeRenderer {
   mount(node: TreeNode): NodeRendererMount;
   update(node: TreeNode, output: TreeOutput): void;
   unmount(node: TreeNode, output: TreeOutput): void;
-  /** 渲染前注入当前文档快照；data 驱动 / i18n 的 kind 用。 */
+  /** 渲染前注入当前文档快照；data 驱动的 kind 用。 */
   setData?(data: Record<string, unknown>): void;
 }
 

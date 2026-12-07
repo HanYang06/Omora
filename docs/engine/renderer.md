@@ -82,6 +82,6 @@ kind 失败换占位。它现在只被组件 jsdom 测试（cards / form / searc
 - [x] 24 个可写 kind 有 DOM 实现与 jsdom 测试（`registry.test.ts` 钉住覆盖）；
 - [x] React 已删除，入口直写 DOM；
 - [x] V1 生产路径不经过 Slot 桥 / 启动骨架；
-- [x] 跨父 move、元素复用、a11y / i18n / placement 在 V1 路径可测；
+- [x] 跨父 move、元素复用、a11y / placement 在 V1 路径可测；
 - [ ] 首帧 hydration（当前连接后挂载，没有预渲染 DOM 复用）；
 - [ ] 三栏 / 搜索 / 捕捉 / 设置页的人工或端到端视觉走查（Playwright 只覆盖部分页）。

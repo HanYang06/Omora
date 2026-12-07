@@ -49,7 +49,7 @@ Python 侧保留好用的构造器（`Row / Column / Split` 等），它们经 `
 新页面用 `Data / For` + `item.title`；旧 `Collection / bound` 是兼容层，下一步删。
 
 - V1 节点：`id` / `chain` / `kind` / `order` / `layout` / `settings` / `on` / `bind` /
-  `emit`（+ 可选 `slot` / `collection` / `i18n` / `a11y`）。
+  `emit`（+ 可选 `slot` / `collection` / `class` / `a11y`）。
 - `order` 由兄弟下标 × 10 派生，保证同级唯一升序。
 - 事件：`on` 映射事件名 → handler id；不执行树内规则（`reactions` 属于 v2 边界）。
 - 数据：`bind` / `collection` 字段已在 schema 里；消费语义见

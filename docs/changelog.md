@@ -10,7 +10,7 @@
 - **删旧链路**：Python `Ui.tree / tree_event / base_document / nav_partials / content_partial / build_page / compose / tree_diff / tree_ops / _changes / _handle`；TS `app/tree/live.ts`、`link/tree_compose.ts`、`build/tree/index.ts` 及其测试。运行时旧路径净删约 2900 行。
 - **默认入口切换**：空查询进入引擎持有 root 的主会话；旧 `?engine=tree-live` 回退删除。
 - **构建期迁移**：`static-tree.json` 改为 `omora.view.build/1`（views + root + data）；artifact 用 `contract/shell` + `contract/rechain` 生成每页 `dendro.tree/1` 文档，`dist/tree` / manifest 形状不变。
-- **测试迁移**：ideas / capture / hotkey / manager / socket 端到端全部改走视图路径；新增视图服务、更新层、root、SDK API 测试。当前 pytest 420、vitest 484、Playwright 4；构建 / 静态产物 / Python 语义校验全过。
+- **测试迁移**：ideas / capture / hotkey / manager / socket 端到端全部改走视图路径；新增视图服务、更新层、root、SDK API 测试。当前 pytest 404、vitest 428、Playwright 4；构建 / 静态产物 / Python 语义校验全过。
 - **删 i18n**：`i18n` / `messages` / `locale` 字段、`intl-messageformat`、渲染器解析分支与测试；没有生产者，也没有消费者。产物 JS 从 327KB 降到 292KB。
 - **css → class**：节点 `css` 声明块通道改为 `class` token；SDK 用 `cls()` 挂 token，引擎只贴 class，CSS 由词表 / SDK 提供。删 `node_css.py` / `node_css.ts` 与 hash 注入器；`E-TREE-CSS` 删除；ideas 长标题改用 `.omora-wrap`。ADR-0006 废弃。
 - **删 stryker**：配置引用已删除的 `src/core/types.ts`，CI 不跑；移除配置 / devDependencies / 本地 `.stryker-tmp`，lockfile 净删约 1300 行。
