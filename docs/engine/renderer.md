@@ -2,7 +2,7 @@
 
 > 状态：**现状**（2026-12-07）。生产路径 = 视图主会话 → `TreeRuntime` →
 > `app/tree/tree_renderer` → `Kind` 组件；`renderer/renderer.ts` 的通用 DOM 协调器
-> 只给组件单测，待删。
+> 只给组件单测，生产路径不参与；暂留作测试替身。
 > 决策见 [ADR-0002](../decisions/0002-no-react-dom-renderer.md)。
 > 相关：[tree-runtime.md](tree-runtime.md) · [components.md](components.md) · [layering.md](layering.md)
 

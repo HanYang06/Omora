@@ -47,8 +47,8 @@ app/ui-engine/.cache/ static-tree.json（引擎构建中间物，gitignore；不
   `view_session`（连 Python）、`view_updates`（更新 → 内部 ops）、`tree_host` / `tree_renderer`。
 - `contract/shell` 只产 root 文档，不碰 DOM；`contract/rechain` 只重算 chain。
 - `build/` 不依赖 app / engine / components：读视图输入，用 contract 产文档。
-- `components/` 的 DOM 协调器（`renderer/renderer.ts`）只给组件单测，待删；
-  生产路径走 `app/tree/` 的 V1 适配。
+- `components/` 的 DOM 协调器（`renderer/renderer.ts`）只给组件单测，生产路径不参与；
+  暂留作测试替身，V1 路径走 `app/tree/` 的适配。
 
 ## 4. 历史
 
