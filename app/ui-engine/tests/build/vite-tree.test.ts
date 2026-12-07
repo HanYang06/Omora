@@ -1,6 +1,7 @@
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
 import { afterAll, describe, expect, it } from "vitest";
 import {
@@ -15,6 +16,7 @@ interface EmittedAsset {
   source: string;
 }
 
+const FIXTURE = fileURLToPath(new URL("../fixtures/static-tree.json", import.meta.url));
 const tempDirs: string[] = [];
 
 function tempJsonFile(content: string): string {
@@ -55,7 +57,7 @@ describe("treeArtifactsPlugin：构建期产物", () => {
   });
 
   it("真实输入：每页一份文档 + manifest 都 emit 出去", () => {
-    const emitted = runBuildStart(treeArtifactsPlugin());
+    const emitted = runBuildStart(treeArtifactsPlugin({ inputPath: FIXTURE }));
 
     const files = emitted.map((file) => file.fileName);
     expect(files).toEqual([
@@ -74,7 +76,7 @@ describe("treeArtifactsPlugin：构建期产物", () => {
   });
 
   it("产物是合法 JSON 文档：schema / pages / active 对得上", () => {
-    const emitted = runBuildStart(treeArtifactsPlugin());
+    const emitted = runBuildStart(treeArtifactsPlugin({ inputPath: FIXTURE }));
     const ideas = emitted.find((file) => file.fileName === "tree/pages/ideas.json");
     expect(ideas).toBeDefined();
     const document = JSON.parse(ideas?.source ?? "{}") as {

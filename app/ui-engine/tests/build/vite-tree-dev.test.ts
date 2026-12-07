@@ -1,11 +1,12 @@
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
 import { afterAll, describe, expect, it } from "vitest";
-import { defaultTreeInputPath } from "../../src/build/vite-tree";
 import { loadTreeAssets, treeAsset, treeDevPlugin } from "../../src/build/vite-tree-dev";
 
+const FIXTURE = fileURLToPath(new URL("../fixtures/static-tree.json", import.meta.url));
 const tempDirs: string[] = [];
 
 function tempJsonFile(content: string): string {
@@ -68,7 +69,7 @@ afterAll(() => {
 
 describe("treeDevPlugin：dev 下供 V1 产物", () => {
   it("真实输入：manifest 与每页文档都能按 URL 取到", () => {
-    const assets = loadTreeAssets(defaultTreeInputPath());
+    const assets = loadTreeAssets(FIXTURE);
     const manifest = JSON.parse(assets.manifest) as { default: string; pages: { file: string }[] };
 
     expect(manifest.default).toBe("ideas");
@@ -79,7 +80,7 @@ describe("treeDevPlugin：dev 下供 V1 产物", () => {
   });
 
   it("treeAsset 只认 /tree/ 下的路径，查询串不影响", () => {
-    const assets = loadTreeAssets(defaultTreeInputPath());
+    const assets = loadTreeAssets(FIXTURE);
 
     expect(treeAsset("/tree/manifest.json?t=1", assets)).toBe(assets.manifest);
     expect(treeAsset("/tree/nope.json", assets)).toBeUndefined();
@@ -95,7 +96,7 @@ describe("treeDevPlugin：dev 下供 V1 产物", () => {
   });
 
   it("middleware 返回 JSON；未知路径交给 next", () => {
-    const handler = middlewareOf(treeDevPlugin());
+    const handler = middlewareOf(treeDevPlugin({ inputPath: FIXTURE }));
 
     const manifest = response();
     let nextCalled = false;
@@ -115,7 +116,7 @@ describe("treeDevPlugin：dev 下供 V1 产物", () => {
   });
 
   it("非 /tree/ 请求直接放行", () => {
-    const handler = middlewareOf(treeDevPlugin());
+    const handler = middlewareOf(treeDevPlugin({ inputPath: FIXTURE }));
     let passed = false;
 
     handler({ url: "/src/app/main.ts" }, response(), () => {
