@@ -16,7 +16,7 @@ auditConfig:
   #
   # tar：electron-builder / node-gyp 的 dev-only 提取链；修复版是 tar 8（major），
   # electron-builder 26.18 仍锁 tar ^7.5.7，未升级前不能安全 override。
-  # 21 条 advisory 都是同一个包，统一到 2027-01-31 复审；0.2 打包前必须处理。
+  # 21 条 advisory 都是同一个包，统一到 2027-01-31 复审；第一次打包前必须处理。
   # 记录：docs/design/ci.md「安全与供应链」。
   ignoreGhsas:
     - GHSA-fc5q-39xc-vjpf

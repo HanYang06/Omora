@@ -18,7 +18,6 @@
 - [ ] **远程 / 运行后来源** — owner: engine — next: 来源注册 / 热更新 / 媒体登记；先定来源账本形状。
 - [ ] **Idea 闭环** — owner: ideas — next: 灵感 ↔ 灵感 / 项目的关联、转写进搜索。
 - [ ] **Project 闭环** — owner: projects — next: 建项目、关联灵感 / 需求、状态推进、归档复盘。
-- [ ] **0.2 前置** — owner: lead — next: 引擎 0.1 收口后再排：schema 冻结、迁移 runner、一条真实迁移、打包与 release notes。
 
 ## Blocked
 
