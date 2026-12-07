@@ -1,13 +1,40 @@
 """给节点挂 bind：prop ← 集合条目字段（`item.title` / 裸 `title`）。
 
-节点仍是 `omora.sdk.ui` 的 frozen dataclass；`bound()` 只补一个不参与 settings 的
-`bind_props` 属性，`tree_build` 序列化时写进节点的 `bind`。集合模板靠它把条目
-字段投影到 settings——实例不保留 `bind`，运行时按条目求值。
+`item.title` 返回一个 `BoundValue`；`tree_build` 看到它就写进节点的 `bind`，
+而不是 settings。集合模板靠它把条目字段投影到 settings——实例不保留 `bind`，
+运行时按条目求值。
 """
 
 from __future__ import annotations
 
 from .ui import Node
+
+
+class BoundValue(str):
+    """一个绑定路径；是 str 的子类，所以 `Text(item.title)` 仍然过类型检查。"""
+
+    path: str
+
+    def __new__(cls, path: str) -> BoundValue:
+        if not isinstance(path, str) or not path.startswith("item."):
+            raise ValueError("绑定路径必须是 item.<字段>")
+        if path == "item.":
+            raise ValueError("绑定路径不能是空字段")
+        value = str.__new__(cls, path)
+        value.path = path
+        return value
+
+
+class _Item:
+    """模板里的条目代理：`item.title` → `BoundValue("item.title")`。"""
+
+    def __getattr__(self, name: str) -> BoundValue:
+        if name.startswith("_"):
+            raise AttributeError(name)
+        return BoundValue(f"item.{name}")
+
+
+item = _Item()
 
 
 def bound[T: Node](node: T, **props: str) -> T:
@@ -24,4 +51,4 @@ def bound[T: Node](node: T, **props: str) -> T:
     return node
 
 
-__all__ = ["bound"]
+__all__ = ["BoundValue", "bound", "item"]

@@ -7,7 +7,7 @@ from omora.audio import Audio, AudioPlugin
 from omora.core.context import Context
 from omora.core.kernel import Kernel
 from omora.media import Media, MediaPlugin
-from omora.sdk.ui import Handler, serialize
+from omora.sdk.ui import Handler
 
 CHANNEL = "http://127.0.0.1:8766/media"
 
@@ -92,18 +92,13 @@ def test_the_node_carries_the_upload_url_quality_noise_reduction_and_the_limit(
     )
 
     assert node is not None
-    assert serialize(node, lambda _: "h") == {
-        "type": "audio_capture",
-        "props": {
-            "on_submit": "h",
-            "upload_url": CHANNEL,
-            "quality": "low",
-            "noise_reduction": False,
-            "max_seconds": 30,
-            "pausable": True,
-        },
-        "children": [],
-    }
+    assert node.type == "audio_capture"
+    assert node.on_submit is handler
+    assert node.upload_url == CHANNEL
+    assert node.quality == "low"
+    assert node.noise_reduction is False
+    assert node.max_seconds == 30
+    assert node.pausable is True
 
 
 def test_a_captured_recording_keeps_the_stored_media_and_returns_its_id(tmp_path: Path) -> None:

@@ -13,12 +13,10 @@ dist/
 coverage.xml
 htmlcov/
 
-# 变异测试产物
-.stryker-tmp/
-app/ui-engine/reports/
-
 # Node
 node_modules/
+# 引擎构建中间物（Python 视图快照；由 app/ui-engine/scripts/snapshot-tree.mjs 生成）
+app/ui-engine/.cache/
 *.tsbuildinfo
 
 # electron-builder 产物（app/ui-engine/dist 是 Vite 产物，另行忽略）

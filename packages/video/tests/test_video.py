@@ -6,7 +6,7 @@ import pytest
 from omora.core.context import Context
 from omora.core.kernel import Kernel
 from omora.media import Media, MediaPlugin
-from omora.sdk.ui import Handler, serialize
+from omora.sdk.ui import Handler
 from omora.video import Video, VideoPlugin
 
 CHANNEL = "http://127.0.0.1:8766/media"
@@ -79,17 +79,12 @@ def test_the_node_carries_the_upload_url_quality_and_the_time_limit(tmp_path: Pa
     node = _video(_ctx(tmp_path), quality="1080p", max_seconds=45).node(handler)
 
     assert node is not None
-    assert serialize(node, lambda _: "h") == {
-        "type": "video_capture",
-        "props": {
-            "on_submit": "h",
-            "upload_url": CHANNEL,
-            "quality": "1080p",
-            "max_seconds": 45,
-            "pausable": True,
-        },
-        "children": [],
-    }
+    assert node.type == "video_capture"
+    assert node.on_submit is handler
+    assert node.upload_url == CHANNEL
+    assert node.quality == "1080p"
+    assert node.max_seconds == 45
+    assert node.pausable is True
 
 
 def test_a_captured_video_keeps_the_stored_media_and_returns_its_id(tmp_path: Path) -> None:

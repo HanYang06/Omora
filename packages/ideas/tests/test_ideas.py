@@ -62,6 +62,7 @@ def _as_slot(node: dict[str, Any]) -> dict[str, Any]:
     slot: dict[str, Any] = {
         "kind": "dendro:" + str(node["kind"]),
         "props": dict(node["settings"]),
+        "slot": dict(node.get("slot") or {}),
         "events": dict(node["on"]),
         "children": [_as_slot(child) for child in node["layout"]],
     }
@@ -78,31 +79,27 @@ def _as_slot(node: dict[str, Any]) -> dict[str, Any]:
 
 
 def _adapt_tree(ui: Any, frame: dict[str, Any] | None = None) -> dict[str, Any]:
-    """把 ui 当前这棵树摊成旧 view 形状，测试体只认页面内容。"""
-    document = ui.current_document
-    if document is None:
-        raise AssertionError("tree 还没构建")
-    page = _find_tree_node(document["root"], document["active"])
-    if page is None:
-        raise AssertionError("tree 里没有 active 页")
+    """把 ui 当前视图摊成测试形状，测试体只认页面内容。"""
+    name = ui.active_view
+    if name is None:
+        raise AssertionError("还没有视图")
+    payload = ui.view(name)
     pages = [
         {
-            "id": "page." + info.name,
-            "label": info.label,
-            "route": "/" + info.name,
-            "owner": info.owner,
-            "icon": info.icon,
+            "id": "page." + view["name"],
+            "label": view["title"],
+            "route": "/" + view["name"],
+            "icon": view.get("icon"),
         }
-        for info in ui.pages()
+        for view in ui.views()["views"]
     ]
-    active = ui.active_page
     return {
         "kind": "view",
-        "version": (1 if frame is None or "document" not in frame else int(frame["document"])),
+        "version": 1,
         "frame": frame,
-        "active": None if active is None else "page." + active,
+        "active": "page." + name,
         "pages": pages,
-        "data": dict(document.get("data", {})),
+        "data": dict(payload.get("data", {})),
         "localTrees": {
             "trees": [
                 {
@@ -111,7 +108,7 @@ def _adapt_tree(ui: Any, frame: dict[str, Any] | None = None) -> dict[str, Any]:
                         "kind": "dendro:page",
                         "props": {},
                         "events": {},
-                        "children": [_as_slot(page["layout"][0])],
+                        "children": [_as_slot(payload["root"])],
                     },
                 }
             ]
@@ -120,17 +117,17 @@ def _adapt_tree(ui: Any, frame: dict[str, Any] | None = None) -> dict[str, Any]:
 
 
 def _tree_view(ui: Any, page: str | None = None) -> dict[str, Any]:
-    """整页兜底：重建当前页（或指定页）。"""
-    if page is None:
-        ui.tree()
-    else:
-        ui.tree(page)
+    """打开（或重建）一页，摊成测试形状。"""
+    name = page or ui.active_view
+    if name is None:
+        name = next(view["name"] for view in ui.views()["views"])
+    ui.view(name)
     return _adapt_tree(ui)
 
 
 def _fire(ui: Any, handler: Any, payload: dict[str, Any] | None = None) -> dict[str, Any]:
-    """发一次事件：回包是 ops 帧，随后把这次重建的树摊成测试视图。"""
-    frame = ui.tree_event(str(handler), payload or {})
+    """发一次事件：回包是更新批，随后重建当前视图。"""
+    frame = ui.event(str(handler), payload or {})
     return _adapt_tree(ui, frame)
 
 
@@ -295,7 +292,6 @@ def test_the_page_is_a_split_of_a_rail_and_a_main_area_with_the_ideas_icon(
         "id": "page.ideas",
         "label": "灵感",
         "route": "/ideas",
-        "owner": "ideas",
         "icon": "ideas",
     }
 
@@ -587,14 +583,16 @@ def test_search_matches_a_tag(tmp_path: Path) -> None:
     assert [node["props"]["title"] for node in _nodes(_main(results), "result")] == ["买牛奶"]
 
 
-def test_the_tag_row_is_capped_before_wrap_layout_exists(tmp_path: Path) -> None:
+def test_the_tag_row_shows_at_most_twelve_tags(tmp_path: Path) -> None:
     kernel = _kernel(tmp_path)
     ui = kernel.resolve("ui")
     _capture_text(ui, "买牛奶")
     _open_rail(ui, "买牛奶")
-    for index in range(10):
+    for index in range(20):
         _fire(ui, _tag_input(_tree_view(ui))["events"]["submit"], {"value": f"标签{index}"})
 
     home = _click_button(ui, "← 返回")
 
-    assert len(_chips(home)) - 4 == 8
+    assert len(_chips(home)) - 4 == 12
+    rows = [node for node in _nodes(_main(home), "row") if node["slot"].get("flow") == "row-wrap"]
+    assert len(rows) == 1, "标签行要按 flow=row-wrap 排"

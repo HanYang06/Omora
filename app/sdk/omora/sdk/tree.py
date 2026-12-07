@@ -91,8 +91,6 @@ def _render(path: tuple[str | int, ...], *, pad: bool = False) -> str:
 
 
 def _shape_code(path: tuple[str | int, ...], error: ValidationError) -> str:
-    if path and path[-1] == "css":
-        return "E-TREE-CSS"
     if error.validator == "pattern":
         if error.validator_value == ID_PATTERN:
             return "E-TREE-ID"
@@ -148,7 +146,16 @@ def _placement(value: object) -> Placement:
     size: Mapping[str, str | int | float] = (
         cast(Mapping[str, str | int | float], raw_size) if raw_size is not None else {}
     )
-    return Placement(size=size, align=slot.get("align"), span=slot.get("span"))
+    return Placement(
+        size=size,
+        align=slot.get("align"),
+        span=slot.get("span"),
+        flow=slot.get("flow"),
+        gap=slot.get("gap"),
+        justify=slot.get("justify"),
+        items=slot.get("items"),
+        scroll=slot.get("scroll"),
+    )
 
 
 def _walk_node(
@@ -214,7 +221,7 @@ def _walk_node(
         title=record.get("title"),
         slot=_placement(record["slot"]) if "slot" in record else None,
         collection=collection,
-        css=record.get("css"),
+        class_=record.get("class"),
     )
 
 

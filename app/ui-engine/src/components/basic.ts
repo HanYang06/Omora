@@ -50,18 +50,6 @@ function syncText(el: HTMLElement, node: Node): void {
 }
 
 /* ------------------------------------------------------------------ */
-/* icon                                                                */
-/* ------------------------------------------------------------------ */
-
-/** 元素里的 svg 换成节点当前的图标；画法没变就什么都不动。 */
-function paintIconOf(el: HTMLElement, node: Node): void {
-  const svg = el.firstElementChild;
-  if (svg instanceof SVGSVGElement) {
-    paintGlyph(svg, stringProp(node, "name") ?? "", stringProp(node, "path"));
-  }
-}
-
-/* ------------------------------------------------------------------ */
 /* ------------------------------------------------------------------ */
 /* tile                                                                */
 /* ------------------------------------------------------------------ */
@@ -206,23 +194,6 @@ export const basicKinds: KindRegistry = {
     },
     update(el, node) {
       syncText(el, node);
-    },
-    childrenHosts: () => null,
-  },
-  icon: {
-    create(node) {
-      const el = document.createElement("span");
-      el.className = "omora-icon";
-      el.dataset.type = "icon";
-      el.appendChild(iconGlyph(stringProp(node, "name") ?? "", stringProp(node, "path")));
-      return el;
-    },
-    update(el, node) {
-      if (el.firstElementChild === null) {
-        el.appendChild(iconGlyph(stringProp(node, "name") ?? "", stringProp(node, "path")));
-        return;
-      }
-      paintIconOf(el, node);
     },
     childrenHosts: () => null,
   },

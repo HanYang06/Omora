@@ -7,7 +7,7 @@ import { defineConfig } from "@playwright/test";
  * - `?engine=tree`：V1 树产物（dev 由 vite-tree-dev 现算）；
  * - `?engine=virtual` / `?engine=dialog`：虚拟列表与原生 dialog 预览。
  *
- * 默认入口（tree-live）要连 Python，不在这里跑。
+ * 默认主会话要连 Python，不在这里跑。
  * 本地默认用系统 Edge，省掉 207MB 的 Chromium 下载；CI 用 `playwright install chromium`，
  * 并设 `PLAYWRIGHT_CHANNEL=chromium` 或留空。
  */
@@ -31,7 +31,8 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   webServer: {
-    command: "pnpm dev --port 5199 --strictPort --host 127.0.0.1",
+    command:
+      "node scripts/prepare-visual-tree.mjs && pnpm exec vite --configLoader runner --port 5199 --strictPort --host 127.0.0.1",
     url: "http://127.0.0.1:5199",
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

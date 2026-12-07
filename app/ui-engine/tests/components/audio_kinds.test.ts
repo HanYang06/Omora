@@ -1,13 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mount } from "./testing";
-import {
-  FakeAudio,
-  mediaNode,
-  stubMediaDevices,
-  trackMount,
-  installMediaTestEnv,
-} from "./media_test_support";
+import { FakeAudio, mediaNode, trackMount, installMediaTestEnv } from "./media_test_support";
 
 /** waveform kind 按需动态加载 wavesurfer；这里钉住生命周期。 */
 const waveSurferMock = vi.hoisted(() => ({
@@ -25,78 +19,6 @@ beforeEach(() => {
   waveSurferMock.create.mockReset();
   waveSurferMock.destroy.mockReset();
   waveSurferMock.create.mockImplementation(() => ({ destroy: waveSurferMock.destroy }));
-});
-
-describe("recorder", () => {
-  it("按 legacy 出录音条：dot + 提示，on_submit 落在 data-handler（events 优先，props 回退）", () => {
-    const preferred = trackMount(
-      mount(mediaNode("recorder", { on_submit: "legacy" }, { events: { submit: "next" } })),
-    );
-    const root = preferred.root.querySelector(".omora-recorder");
-    expect(root?.getAttribute("data-type")).toBe("recorder");
-    const button = preferred.root.querySelector("button.omora-record");
-    expect(button?.getAttribute("data-handler")).toBe("next");
-    expect(button?.querySelector(".omora-record-dot")).not.toBeNull();
-    expect(button?.textContent).toContain("录音");
-    expect(preferred.root.querySelector(".omora-record-hint")?.textContent).toBe(
-      "说出口，比打字快",
-    );
-
-    const fallback = trackMount(mount(mediaNode("recorder", { on_submit: "legacy" })));
-    expect(fallback.root.querySelector("button.omora-record")?.getAttribute("data-handler")).toBe(
-      "legacy",
-    );
-
-    const bare = trackMount(mount(mediaNode("recorder", {})));
-    const disabled = bare.root.querySelector<HTMLButtonElement>("button.omora-record");
-    expect(disabled?.disabled).toBe(true);
-    expect(disabled?.hasAttribute("data-handler")).toBe(false);
-  });
-
-  it("点一下开始、再点一下停，把 base64 / mime / 时长交给 on_submit", async () => {
-    const devices = stubMediaDevices([{ deviceId: "mic-1", kind: "audioinput", label: "麦克风" }]);
-    const mounted = trackMount(mount(mediaNode("recorder", {}, { events: { submit: "h-rec" } })));
-    const button = mounted.root.querySelector<HTMLButtonElement>("button.omora-record");
-    if (button === null) {
-      throw new Error("录音按钮没画出来");
-    }
-
-    button.click();
-    await vi.waitFor(() => {
-      expect(button.classList.contains("is-recording")).toBe(true);
-    });
-    expect(button.textContent).toContain("录音中");
-    expect(mounted.root.querySelector(".omora-record-hint")?.textContent).toBe("再点一下停");
-    expect(devices.getUserMedia).toHaveBeenCalledTimes(1);
-
-    button.click();
-    await vi.waitFor(() => {
-      expect(mounted.events).toHaveLength(1);
-    });
-    const event = mounted.events[0];
-    expect(event?.handler).toBe("h-rec");
-    expect(typeof event?.payload?.audio).toBe("string");
-    expect(event?.payload?.audio).not.toBe("");
-    expect(event?.payload?.mime).toBe("audio/webm");
-    expect(typeof event?.payload?.seconds).toBe("number");
-    expect(devices.tracks[0]?.stop).toHaveBeenCalled();
-    expect(button.classList.contains("is-recording")).toBe(false);
-  });
-
-  it("还在录时卸载：停掉录音、释放麦克风，不再交回这段", async () => {
-    const devices = stubMediaDevices([{ deviceId: "mic-1", kind: "audioinput", label: "麦克风" }]);
-    const mounted = trackMount(mount(mediaNode("recorder", {}, { events: { submit: "h-rec" } })));
-    mounted.root.querySelector<HTMLButtonElement>("button.omora-record")?.click();
-    await vi.waitFor(() => {
-      expect(devices.getUserMedia).toHaveBeenCalledTimes(1);
-    });
-
-    mounted.destroy();
-    await Promise.resolve();
-
-    expect(devices.tracks[0]?.stop).toHaveBeenCalled();
-    expect(mounted.events).toHaveLength(0);
-  });
 });
 
 describe("audio", () => {

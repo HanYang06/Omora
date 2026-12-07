@@ -8,7 +8,7 @@ from __future__ import annotations
 from typing import Any
 
 from omora.sdk import Context
-from omora.sdk.ui import Empty, Page
+from omora.sdk.ui import Empty
 
 
 class RequirementsPlugin:
@@ -17,8 +17,7 @@ class RequirementsPlugin:
     def apply(self, ctx: Context) -> None:
         ui: Any = ctx.resolve("ui")
 
-        page = ui.page(ctx, "requirements", "需求", icon="requirements")
-        page.set(Page(content=Empty("还没有需求。")))
+        ui.add_view(ctx, "requirements", "需求", lambda: Empty("还没有需求。"), icon="requirements")
 
 
 __all__ = ["RequirementsPlugin"]

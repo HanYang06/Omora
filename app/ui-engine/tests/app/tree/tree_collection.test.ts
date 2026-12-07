@@ -391,7 +391,7 @@ function elementsById(container: HTMLElement): Map<string, HTMLElement> {
 /** 记录 kind.update 的注册表：update 是适配器碰到组件的可观察边界。 */
 function countingKinds(updatedIds: string[]): KindRegistry {
   const track = (kind: Kind): Kind => {
-    const childrenHosts = kind.childrenHosts;
+    const childrenHosts = kind.childrenHosts?.bind(kind);
     return {
       create(node, ctx) {
         return kind.create(node, ctx);

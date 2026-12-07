@@ -14,12 +14,14 @@ from __future__ import annotations
 from datetime import timedelta
 from typing import Any
 
-from omora.sdk import Context
-from omora.sdk.node_css import styled
+from omora.sdk import Context, Data, For
+from omora.sdk import data as send_data
+from omora.sdk import refresh as refresh_view
+from omora.sdk.node_class import cls
+from omora.sdk.node_layout import placed
 from omora.sdk.ui import (
     Button,
     Chip,
-    Collection,
     Column,
     Empty,
     Handler,
@@ -27,7 +29,6 @@ from omora.sdk.ui import (
     Input,
     List,
     Node,
-    Page,
     Panel,
     Rail,
     Row,
@@ -48,7 +49,7 @@ _FIELDS = {
     "tags": "json?",
 }
 _SUGGESTIONS = 5
-_TAG_CHIPS = 8
+_TAG_CHIPS = 12
 _RESULTS = 20
 _LIMIT = 200
 _STALE_DAYS = 30
@@ -92,6 +93,8 @@ class IdeasPlugin:
             searchable=["title", "tags"],
             pinned="pinned",
         )
+        rail_data = Data("ideas.rail")
+        feed_data = Data("ideas.feed")
         state: dict[str, Any] = {
             "mode": HOME,
             "query": "",
@@ -102,7 +105,6 @@ class IdeasPlugin:
             "items": [],
             "feed": [],
         }
-        handle: Any = None
 
         def item(record: Any) -> dict[str, Any]:
             """一条灵感 → 集合条目；模板用 bound() 把它投影成标题 / 时间。"""
@@ -115,15 +117,14 @@ class IdeasPlugin:
 
         def push_items() -> None:
             """列表变了才推数据：结构不动，客户端按 key 只改动的那些条目。"""
-            if handle is None:
-                return
-            handle.data("ideas.rail", items=[item(record) for record in state["items"]])
-            handle.data("ideas.feed", items=[item(record) for record in state["feed"]])
+            rail_items = [item(record) for record in state["items"]]
+            feed_items = [item(record) for record in state["feed"]]
+            send_data(rail_data, items=rail_items)
+            send_data(feed_data, items=feed_items)
 
         def refresh() -> None:
-            """异步（服务回调）里让 build 页按最新 state 重画；事件回包里本来就会重建。"""
-            if handle is not None:
-                handle.refresh()
+            """异步（服务回调）里让视图按最新 state 重画；事件回包里本来就会重建。"""
+            refresh_view(view="ideas")
 
         def tag_names() -> list[str]:
             """条目上出现过的标签（去重、排序）；筛选与截断都看它。"""
@@ -311,7 +312,7 @@ class IdeasPlugin:
             # 索引栏也是一个集合槽：条目再多，这一页的节点数不变。
             return Rail(
                 "全部灵感",
-                Collection("ideas.rail", "id", {"item": _views.rail_template(open_item)}),
+                For(rail_data, item=_views.rail_template(open_item)),
             )
 
         def feed() -> Node:
@@ -321,10 +322,9 @@ class IdeasPlugin:
                     return Empty(f"「{tag}」下还没有灵感。", "换一个标签，或再点一下它。")
                 title, hint = _EMPTY[str(state["filter"])]
                 return Empty(title, hint)
-            return Collection("ideas.feed", "id", {"item": _views.card_template(open_item)})
+            return For(feed_data, item=_views.card_template(open_item))
 
-        def home() -> Page:
-            items = state["items"]
+        def home() -> Node:
             chips = [
                 Chip(text=label, active=str(state["filter"]) == key, on_click=choose(key))
                 for key, label in _CHIPS
@@ -333,40 +333,37 @@ class IdeasPlugin:
             tag_row: list[Node] = []
             if tags:
                 tag_row = [
-                    Row(
-                        Text("标签", kind="muted"),
-                        *[
-                            Chip(tag, active=state["tag"] == tag, on_click=choose_tag(tag))
-                            for tag in tags
-                        ],
+                    placed(
+                        Row(
+                            Text("标签", kind="muted"),
+                            *[
+                                Chip(tag, active=state["tag"] == tag, on_click=choose_tag(tag))
+                                for tag in tags
+                            ],
+                        ),
+                        flow="row-wrap",
+                        gap="var(--s2)",
                     )
                 ]
-            return Page(
-                content=Column(
-                    search_bar(True),
-                    capture.region(),
-                    Panel(Row(*chips), *tag_row, feed()),
-                    # 常驻在捕捉区外面：工作区换形态时它不能被卸载，否则收不到松手。
-                    Hotkey(key="space", on_press=capture.hold_start, on_release=capture.hold_end),
-                ),
-                meta=f"{len(items)} 条",
+            return Column(
+                search_bar(True),
+                capture.region(),
+                Panel(Row(*chips), *tag_row, feed()),
+                # 常驻在捕捉区外面：工作区换形态时它不能被卸载，否则收不到松手。
+                Hotkey(key="space", on_press=capture.hold_start, on_release=capture.hold_end),
             )
 
-        def results() -> Page:
+        def results() -> Node:
             text = str(state["query"]).strip()
             if found:
                 content: Node = List(
                     *[_views.result(record, text, media, opener(record.id)) for record in found]
                 )
-                meta = f"{len(found)} 条结果"
             else:
                 content = Empty("没有匹配的灵感。", "换个词试试。")
-                meta = "没有结果"
-            return Page(
-                content=Column(search_bar(False), _views.back_bar(back), content), meta=meta
-            )
+            return Column(search_bar(False), _views.back_bar(back), content)
 
-        def detail() -> Page | None:
+        def detail() -> Node | None:
             opened = state["open"]
             record = None if opened is None else ideas.get(str(opened))
             if record is None:
@@ -377,15 +374,19 @@ class IdeasPlugin:
                     Button("← 返回", variant="ghost", on_click=back),
                     Text(when(record.created_at, now()), kind="muted"),
                 ),
-                # 长标题不许撑破列宽：这是 css 字段的第一个真实用法（见 #183）。
-                styled(Text(record.title, kind="title"), "overflow-wrap: anywhere"),
-                Row(
-                    Text("标签", kind="muted"),
-                    *[
-                        Chip("×" + tag, on_click=remove_tag(record.id, tag))
-                        for tag in _views.tags_of(record)
-                    ],
-                    Input(placeholder="加标签…", on_submit=add_tag(record.id)),
+                # 长标题不许撑破列宽：class 契约由 SDK / 词表提供。
+                cls(Text(record.title, kind="title"), "omora-wrap"),
+                placed(
+                    Row(
+                        Text("标签", kind="muted"),
+                        *[
+                            Chip("×" + tag, on_click=remove_tag(record.id, tag))
+                            for tag in _views.tags_of(record)
+                        ],
+                        Input(placeholder="加标签…", on_submit=add_tag(record.id)),
+                    ),
+                    flow="row-wrap",
+                    gap="var(--s2)",
                 ),
             ]
             player = _views.player(record, media, video_service())
@@ -401,9 +402,9 @@ class IdeasPlugin:
                     Button("归档", variant="ghost", on_click=archive(record.id)),
                 )
             )
-            return Page(content=Column(*parts), meta="置顶" if record.pinned else "")
+            return Column(*parts)
 
-        def page() -> Page:
+        def page() -> Node:
             mode = str(state["mode"])
             if mode == DETAIL:
                 opened = detail()
@@ -413,18 +414,10 @@ class IdeasPlugin:
                 return results()
             return home()
 
-        def build() -> Page:
-            current = page()
-            return Page(content=Split(rail(), current.content), meta=current.meta)
+        def build() -> Node:
+            return Split(rail(), page())
 
-        handle = ui.page(
-            ctx,
-            "ideas",
-            "灵感",
-            count=lambda: ideas.count({"archived": False}),
-            icon="ideas",
-        )
-        handle.rebuild(build)
+        ui.add_view(ctx, "ideas", "灵感", build, icon="ideas")
         refresh_items()
 
 

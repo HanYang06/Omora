@@ -1,9 +1,6 @@
 {
   "format": "omora.kind-settings/1",
   "kinds": {
-    "accordion": {
-      "open": "integer"
-    },
     "audio": {
       "media": "string"
     },
@@ -19,36 +16,26 @@
       "text": "string",
       "variant": "string"
     },
-    "button_group": {},
     "card": {
       "meta": "string",
       "text": "string",
       "title": "string"
-    },
-    "checkbox": {
-      "checked": "boolean",
-      "disabled": "boolean",
-      "text": "string"
     },
     "chip": {
       "active": "boolean",
       "text": "string"
     },
     "column": {},
+    "dialog": {
+      "label": "string",
+      "open": "boolean"
+    },
     "empty": {
       "hint": "string",
       "title": "string"
     },
-    "field": {
-      "hint": "string",
-      "label": "string"
-    },
     "hotkey": {
       "key": "string"
-    },
-    "icon": {
-      "name": "string",
-      "path": "string"
     },
     "input": {
       "placeholder": "string",
@@ -59,30 +46,10 @@
       "title": "string"
     },
     "list": {},
-    "number_input": {
-      "disabled": "boolean",
-      "max": "number",
-      "min": "number",
-      "step": "number",
-      "value": "number"
-    },
     "panel": {},
-    "progress": {
-      "max": "number",
-      "text": "string",
-      "value": "number"
-    },
-    "radio": {
-      "checked": "boolean",
-      "disabled": "boolean",
-      "name": "string",
-      "text": "string",
-      "value": "string"
-    },
     "rail": {
       "title": "string"
     },
-    "recorder": {},
     "result": {
       "highlight": "string",
       "meta": "string",
@@ -96,21 +63,6 @@
       "placeholder": "string",
       "value": "string"
     },
-    "select": {
-      "disabled": "boolean",
-      "placeholder": "string",
-      "value": "string"
-    },
-    "slider": {
-      "disabled": "boolean",
-      "max": "number",
-      "min": "number",
-      "step": "number",
-      "value": "number"
-    },
-    "slot": {
-      "key": "string"
-    },
     "split": {},
     "suggestion": {
       "highlight": "string",
@@ -118,22 +70,9 @@
       "title": "string",
       "value": "string"
     },
-    "switch": {
-      "checked": "boolean",
-      "disabled": "boolean",
-      "text": "string"
-    },
-    "tabs": {},
     "text": {
       "kind": "string",
-      "text": "string",
-      "value": "string"
-    },
-    "textarea": {
-      "disabled": "boolean",
-      "placeholder": "string",
-      "rows": "integer",
-      "value": "string"
+      "text": "string"
     },
     "tile": {
       "icon": "string",

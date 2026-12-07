@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 
-from omora.sdk.ui import Button, Column, Handler, Item, List, Node, Page, Text
+from omora.sdk.ui import Button, Column, Handler, Item, List, Node, Text
 
-from ._model import ACTIVE, PHASE_TEXT, Row
+from ._model import PHASE_TEXT, Row
 
 Toggler = Callable[[str], Handler]
 
@@ -26,15 +26,13 @@ def conditions_text(row: Row) -> str:
 
 def build_page(
     rows: Sequence[Row], *, devices: tuple[str, ...], reported: bool, toggler: Toggler
-) -> Page:
+) -> Node:
     """清单 → 设置页；设备事实只做展示，不参与开关判断。"""
     text = "、".join(devices) if reported else "未上报"
     summary = Text(f"客户端设备: {text}", kind="muted")
     if not rows:
-        return Page(content=Column(summary, Text("没有插件。")), meta="")
-    items = List(*[item(row, toggler) for row in rows])
-    active = sum(1 for row in rows if row.phase == ACTIVE)
-    return Page(content=Column(summary, items), meta=f"{active}/{len(rows)} 运行中")
+        return Column(summary, Text("没有插件。"))
+    return Column(summary, List(*[item(row, toggler) for row in rows]))
 
 
 def item(row: Row, toggler: Toggler) -> Item:

@@ -14,7 +14,7 @@ import type { Plugin } from "vite";
 import { knownTreeKinds } from "../components/tree_kinds";
 import { buildTreeArtifacts, type TreeBuildDiagnostic } from "./tree/artifacts";
 
-const INPUT_URL = new URL("../generated/static-tree.json", import.meta.url);
+const INPUT_URL = new URL("../../.cache/static-tree.json", import.meta.url);
 
 /** 默认输入路径：与 import.meta.url 相对，避免依赖 cwd。 */
 export function defaultTreeInputPath(): string {

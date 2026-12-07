@@ -5,8 +5,9 @@
   "type": "module",
   "main": "shell/main.cjs",
   "scripts": {
-    "dev": "vite --configLoader runner",
-    "build": "vite build --configLoader runner",
+    "snapshot": "node scripts/snapshot-tree.mjs",
+    "dev": "node scripts/snapshot-tree.mjs && vite --configLoader runner",
+    "build": "node scripts/snapshot-tree.mjs && vite build --configLoader runner",
     "preview": "vite preview --configLoader runner",
     "test": "vitest --configLoader runner",
     "test:visual": "playwright test",
@@ -18,13 +19,10 @@
   "dependencies": {
     "@tanstack/virtual-core": "^3.19.13",
     "ajv": "^8.20.0",
-    "intl-messageformat": "^12.2.0",
     "wavesurfer.js": "^8.1.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
-    "@stryker-mutator/core": "^10.1.1",
-    "@stryker-mutator/vitest-runner": "^10.1.1",
     "@types/jsdom": "^30.0.0",
     "@types/node": "^26.6.6",
     "@vitest/coverage-v8": "5.1.1",

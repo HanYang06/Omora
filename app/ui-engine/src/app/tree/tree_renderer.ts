@@ -10,9 +10,8 @@
  * - `layout` 由运行时挂，不塞进 `children`；但部分 kind 读子节点数据（tabs / search），
  *   所以直接子节点按同规则浅搬（不递归），够读 props 就够了。
  *
- * placement：`slot.size` → 内联 width / height（数字按 px，"fill" → 100%），
- * `slot.align` → align-self。V1 没有 Slot 的 flow / gap / scroll 描述符，
- * 这些由 kind 自己（column / row / list…）表达。
+ * placement：`slot.size` → 内联 width / height（数字按 px，"fill" → 100%）；
+ * `slot` 的布局描述符 → 内联 flex / gap / justify / items / scroll（ADR-0009）。
  */
 
 import type { A11y, Node as TreeNode, Placement } from "../../contract/tree_generated";
@@ -27,16 +26,10 @@ import type {
 } from "../../engine/tree/types";
 import { treeKinds } from "../../components/tree_kinds";
 import type { Kind, KindRegistry, Node as LegacyNode, RenderContext } from "../../renderer/types";
-import IntlMessageFormat from "intl-messageformat";
 import { DomTreeHost } from "./tree_host";
-import { attachNodeCss, detachNodeCss } from "./node_css";
-
-const DEFAULT_LOCALE = "zh-CN";
 
 interface DocumentSnapshot {
   readonly data: Record<string, unknown>;
-  readonly messages: Record<string, string>;
-  readonly locale: string;
 }
 
 function asElement(output: TreeOutput): HTMLElement {
@@ -50,28 +43,11 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function formatMessage(template: string, locale: string): string {
-  try {
-    const formatted = new IntlMessageFormat(template, locale).format();
-    return Array.isArray(formatted) ? formatted.join("") : String(formatted);
-  } catch {
-    return template;
-  }
-}
-
 function propsOf(node: TreeNode, snapshot: DocumentSnapshot): Record<string, unknown> {
   const props: Record<string, unknown> = { ...node.settings };
   if (node.collection?.virtual === true) {
     const entry = snapshot.data[node.collection.source];
     props.items = isRecord(entry) && Array.isArray(entry.items) ? entry.items : [];
-  }
-  if (node.i18n !== undefined) {
-    for (const [prop, key] of Object.entries(node.i18n)) {
-      const template = snapshot.messages[key];
-      if (template !== undefined) {
-        props[prop] = formatMessage(template, snapshot.locale);
-      }
-    }
   }
   return props;
 }
@@ -114,14 +90,38 @@ function cssSize(value: string | number): string {
   return value === "fill" ? "100%" : value;
 }
 
-function alignValue(align: NonNullable<Placement["align"]>): string {
-  if (align === "start") {
-    return "flex-start";
-  }
-  if (align === "center") {
-    return "center";
-  }
-  return "stretch";
+type Flow = NonNullable<Placement["flow"]>;
+type Justify = NonNullable<Placement["justify"]>;
+type Items = NonNullable<Placement["items"]>;
+
+const ALIGN_SELF: Record<NonNullable<Placement["align"]>, string> = {
+  start: "flex-start",
+  center: "center",
+  stretch: "stretch",
+};
+
+const JUSTIFY: Record<Justify, string> = {
+  start: "flex-start",
+  center: "center",
+  end: "flex-end",
+  between: "space-between",
+  around: "space-around",
+};
+
+const ITEMS: Record<Items, string> = {
+  start: "flex-start",
+  center: "center",
+  end: "flex-end",
+  stretch: "stretch",
+  baseline: "baseline",
+};
+
+function flexDirection(flow: Flow): string {
+  return flow.startsWith("column") ? "column" : "row";
+}
+
+function flexWrap(flow: Flow): string {
+  return flow.endsWith("-wrap") ? "wrap" : "nowrap";
 }
 
 /**
@@ -152,25 +152,58 @@ function applyA11y(el: HTMLElement, a11y: A11y | undefined): void {
   appliedA11y.set(el, next);
 }
 
-/** 把 V1 placement 落到元素上；字段消失时清掉，避免 update 后残留。 */
-function applyPlacement(el: HTMLElement, slot: Placement | undefined): void {
-  const width = slot?.size?.width;
-  const height = slot?.size?.height;
-  setStyle(el, "width", width === undefined ? undefined : cssSize(width));
-  setStyle(el, "height", height === undefined ? undefined : cssSize(height));
-  setStyle(el, "alignSelf", slot?.align === undefined ? undefined : alignValue(slot.align));
-}
+/** 这个元素上我们自己写过哪些内联属性：只清自己写过的，组件 create 里设的不动。 */
+const appliedPlacement = new WeakMap<HTMLElement, readonly string[]>();
 
-function setStyle(
-  el: HTMLElement,
-  name: "width" | "height" | "alignSelf",
-  value: string | undefined,
-): void {
-  if (value === undefined) {
-    el.style.removeProperty(name === "alignSelf" ? "align-self" : name);
-    return;
+/**
+ * 把 V1 placement 落到元素上；字段消失时清掉，避免 update 后残留。
+ *
+ * `slot` 管两件事：这一格自己在父里的位置（size / align / span），
+ * 和这一格内部怎么排孩子（flow / gap / justify / items / scroll）。
+ * 组件在 create() 里也可能写内联样式（virtual-list 的 overflow 之类），
+ * 所以只在 slot 声明了才写，清理也只清自己写过的。
+ */
+function applyPlacement(el: HTMLElement, slot: Placement | undefined): void {
+  const applied = new Set<string>();
+  const set = (property: string, value: string | undefined): void => {
+    if (value === undefined) {
+      return;
+    }
+    el.style.setProperty(property, value);
+    applied.add(property);
+  };
+
+  set("width", slot?.size?.width === undefined ? undefined : cssSize(slot.size.width));
+  set("height", slot?.size?.height === undefined ? undefined : cssSize(slot.size.height));
+  set("align-self", slot?.align === undefined ? undefined : ALIGN_SELF[slot.align]);
+
+  const flow = slot?.flow;
+  if (flow !== undefined) {
+    set("display", "flex");
+    set("flex-direction", flexDirection(flow));
+    set("flex-wrap", flexWrap(flow));
   }
-  el.style[name] = value;
+  set("gap", slot?.gap === undefined ? undefined : cssSize(slot.gap));
+  set("justify-content", slot?.justify === undefined ? undefined : JUSTIFY[slot.justify]);
+  set("align-items", slot?.items === undefined ? undefined : ITEMS[slot.items]);
+
+  const scroll = slot?.scroll;
+  if (scroll === "x" || scroll === "both") {
+    set("overflow-x", "auto");
+    set("min-width", "0");
+  }
+  if (scroll === "y" || scroll === "both") {
+    // flex 容器里的滚动块要放开 min-size，否则内容会把容器撑开、滚不动。
+    set("overflow-y", "auto");
+    set("min-height", "0");
+  }
+
+  for (const property of appliedPlacement.get(el) ?? []) {
+    if (!applied.has(property)) {
+      el.style.removeProperty(property);
+    }
+  }
+  appliedPlacement.set(el, [...applied]);
 }
 
 /** kind 的子挂载点；null / 空数组 = 这个 kind 不接受子节点。 */
@@ -219,29 +252,39 @@ function nodeContext(base: RenderContext, itemKey: () => string | undefined): Re
   };
 }
 
+/** 节点 class token：只增删这个节点自己带的 token，不碰 kind 自己的 class。 */
+const nodeClasses = new WeakMap<HTMLElement, string[]>();
+
+function applyNodeClass(el: HTMLElement, value: string | undefined): void {
+  const next = value === undefined ? [] : value.split(" ").filter((token) => token.length > 0);
+  const previous = nodeClasses.get(el) ?? [];
+  for (const token of previous) {
+    if (!next.includes(token)) {
+      el.classList.remove(token);
+    }
+  }
+  for (const token of next) {
+    el.classList.add(token);
+  }
+  nodeClasses.set(el, next);
+}
+
 /** 一个 V1 节点的渲染器：mount / update / unmount 都用同一个 Kind 实例。 */
 export function createTreeKindRenderer(kind: Kind, context: RenderContext): NodeRenderer {
   let childHost: DomTreeHost | null = null;
-  let snapshot: DocumentSnapshot = { data: {}, messages: {}, locale: DEFAULT_LOCALE };
+  let snapshot: DocumentSnapshot = { data: {} };
   let itemKey: string | undefined;
-  let cssClass: string | undefined;
-  let cssText: string | undefined;
   const nodeScope = nodeContext(context, () => itemKey);
   return {
-    setData(
-      data: Record<string, unknown>,
-      messages: Record<string, string> = {},
-      locale: string = DEFAULT_LOCALE,
-    ): void {
-      snapshot = { data, messages, locale };
+    setData(data: Record<string, unknown>): void {
+      snapshot = { data };
     },
     mount(node: TreeNode): NodeRendererMount {
       itemKey = instanceItemKey(node.id);
       const legacy = toLegacyNode(node, snapshot);
       const el = kind.create(legacy, nodeScope);
       el.dataset.nodeId = node.id;
-      cssText = node.css;
-      cssClass = attachNodeCss(el, node.css);
+      applyNodeClass(el, node.class);
       applyA11y(el, node.a11y);
       applyPlacement(el, node.slot);
       const hosts = childHostsOf(kind, el, legacy);
@@ -254,11 +297,7 @@ export function createTreeKindRenderer(kind: Kind, context: RenderContext): Node
       const legacy = toLegacyNode(node, snapshot);
       kind.update?.(el, legacy, nodeScope);
       el.dataset.nodeId = node.id;
-      if (node.css !== cssText) {
-        detachNodeCss(el, cssClass);
-        cssText = node.css;
-        cssClass = attachNodeCss(el, node.css);
-      }
+      applyNodeClass(el, node.class);
       applyA11y(el, node.a11y);
       applyPlacement(el, node.slot);
       if (childHost !== null) {
@@ -266,9 +305,6 @@ export function createTreeKindRenderer(kind: Kind, context: RenderContext): Node
       }
     },
     unmount(_node: TreeNode, output: TreeOutput): void {
-      detachNodeCss(asElement(output), cssClass);
-      cssClass = undefined;
-      cssText = undefined;
       kind.destroy?.(asElement(output));
     },
   };

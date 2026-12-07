@@ -1,5 +1,6 @@
 # 仓库结构迁移记录
 
+> 状态：**历史记录**（2026-11）。命令、数字与路径是当时快照，不再维护。
 > 基线：`main@f090ea1`；分支：`refactor/repo-layout`。
 > UI 引擎后续设计见 [Dendrolink 文档](../engine/README.md)；旧提案归档在 `docs/engine/archive/`。
 

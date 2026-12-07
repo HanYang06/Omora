@@ -1,15 +1,16 @@
 # 组件：词表、authoring API 与扩展
 
-> 状态：**已定，词表已落**（2026-12-05）。38 个 kind 有 DOM 实现与 jsdom 行为测试，
-> V1 额外注册 `app` / `page-link` / `dialog` / `virtual-list`；settings 契约由 Python 节点类
-> 生成（[ADR-0007](../decisions/0007-kind-settings.md)）。
-> 相关：[renderer.md](renderer.md) · [tree-runtime.md](tree-runtime.md) · [build.md](build.md)
+> 状态：**已定，词表已落**（2026-12-07）。24 个可写 kind（`schema/tree/kinds.json`）
+>
+> - 引擎内部 `app` / `page-link` / `virtual-list`；settings 契约由 Python 节点类生成
+>   （[ADR-0007](../decisions/0007-kind-settings.md)）。
+>   相关：[renderer.md](renderer.md) · [tree-runtime.md](tree-runtime.md) · [build.md](build.md)
 
 ## 0. 一句话
 
-组件 = 一个 `kind` 的 `Kind` 实现；插件用 `omora.sdk.ui` 的 Node / Page 写页面，
-由 `omora.sdk.tree_build` 桥升成 `dendro.tree/1` 节点。组件词表是 Python authoring API
-与 TS 实现的共同边界。
+组件 = 一个 `kind` 的 `Kind` 实现；插件用 `omora.sdk.ui` 的 Node 写页面，
+列表用 `Data / For`，由 `omora.sdk.tree_build` 桥升成 `dendro.tree/1` 节点。
+组件词表是 Python authoring API 与 TS 实现的共同边界。
 
 ## 1. 分类（V1 裸 kind）
 
@@ -45,9 +46,10 @@ Python 构造器与文档表生成；新增组件目前只需保证字段与生�
 
 Python 侧保留好用的构造器（`Row / Column / Split` 等），它们经 `tree_build` 编译成
 规范的 `dendro.tree/1` 节点；线上只有一种节点形状。作者手感与契约形状解耦。
+新页面用 `Data / For` + `item.title`；旧 `Collection / bound` 是兼容层，下一步删。
 
 - V1 节点：`id` / `chain` / `kind` / `order` / `layout` / `settings` / `on` / `bind` /
-  `emit`（+ 可选 `slot` / `collection` / `i18n` / `a11y`）。
+  `emit`（+ 可选 `slot` / `collection` / `class` / `a11y`）。
 - `order` 由兄弟下标 × 10 派生，保证同级唯一升序。
 - 事件：`on` 映射事件名 → handler id；不执行树内规则（`reactions` 属于 v2 边界）。
 - 数据：`bind` / `collection` 字段已在 schema 里；消费语义见
@@ -55,7 +57,8 @@ Python 侧保留好用的构造器（`Row / Column / Split` 等），它们经 `
 
 ## 5. 样式与可访问性
 
-- 只接语义变体与 token，不接 CSS；`slot.size/align` 只管内联尺寸与对齐。
+- 只接语义变体与 class token，不接收声明块；class 由 SDK / 词表定义，引擎只贴到元素上。
+  `slot` 管"这一格"：size / align / span + flow / gap / justify / items / scroll（[ADR-0009](../decisions/0009-layout-descriptors.md)）。
 - `a11y` 字段由渲染器落到 DOM，覆盖组件默认值。
 - 图标数据由节点自带，引擎只保留默认词表（`components/icons.ts`）。
 

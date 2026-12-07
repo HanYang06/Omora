@@ -6,7 +6,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, fields
+from dataclasses import dataclass
 from typing import Any, ClassVar
 
 Handler = Callable[[dict[str, Any]], None]
@@ -160,14 +160,6 @@ class Empty(Node):
 
 
 @dataclass(frozen=True)
-class Recorder(Node):
-    """录音条：录完把音频交给 on_submit。"""
-
-    type: ClassVar[str] = "recorder"
-    on_submit: Handler | None = None
-
-
-@dataclass(frozen=True)
 class Audio(Node):
     """一条音频：media 是 media 插件给的 id。"""
 
@@ -278,15 +270,6 @@ class Collection(Node):
 
 
 @dataclass(frozen=True)
-class Icon(Node):
-    """一个图标：name 是词表词，path 给了就画这串路径——插件自带图标，不改引擎。"""
-
-    type: ClassVar[str] = "icon"
-    name: str = ""
-    path: str | None = None
-
-
-@dataclass(frozen=True)
 class Tile(Node):
     """捕捉大按钮：图标 + 标题。不写说明文字——那是说明书，不是按钮。"""
 
@@ -358,14 +341,6 @@ class Waveform(Node):
     src: str = ""
 
 
-@dataclass(frozen=True)
-class Slot(Node):
-    """一个可被别的插件挂东西的位置：key 是全限定键，别人按它挂。"""
-
-    type: ClassVar[str] = "slot"
-    key: str = ""
-
-
 @dataclass(frozen=True, init=False)
 class Panel(Node):
     """内嵌面板：一块 inset 面，装工具条和行。子节点通常是一行工具条 + 内容。"""
@@ -377,29 +352,30 @@ class Panel(Node):
         object.__setattr__(self, "children", tuple(children))
 
 
-@dataclass(frozen=True)
-class Page:
-    """一页：内容 + 标题旁的那句话（比如“12 条”）。标题用登记页面时的标签。"""
+@dataclass(frozen=True, init=False)
+class Dialog(Node):
+    """原生模态对话框：open 为真时以模态打开，焦点 / Esc 交给平台。
 
-    content: Node
-    meta: str = ""
+    children 是对话框内容；关闭（Esc / 程序关闭）回 close 事件，插件据此改 open。
+    """
 
+    type: ClassVar[str] = "dialog"
+    open: bool
+    label: str | None
+    on_close: Handler | None
+    children: tuple[Node, ...]
 
-def serialize(node: Node, register: Callable[[Handler], str]) -> dict[str, Any]:
-    """节点 → `{type, props, children}`。回调交给 register 换成 id。"""
-    props: dict[str, Any] = {}
-    children: list[dict[str, Any]] = []
-
-    for field in fields(node):
-        value: Any = getattr(node, field.name)
-        if field.name == "children":
-            children = [serialize(child, register) for child in value]
-        elif callable(value):
-            props[field.name] = register(value)
-        elif value is not None:
-            props[field.name] = value
-
-    return {"type": node.type, "props": props, "children": children}
+    def __init__(
+        self,
+        *children: Node,
+        open: bool = False,
+        label: str | None = None,
+        on_close: Handler | None = None,
+    ) -> None:
+        object.__setattr__(self, "open", open)
+        object.__setattr__(self, "label", label)
+        object.__setattr__(self, "on_close", on_close)
+        object.__setattr__(self, "children", tuple(children))
 
 
 __all__ = [
@@ -409,22 +385,19 @@ __all__ = [
     "Card",
     "Chip",
     "Column",
+    "Dialog",
     "Empty",
     "Handler",
     "Hotkey",
-    "Icon",
     "Input",
     "Item",
     "List",
     "Node",
-    "Page",
     "Panel",
     "Rail",
-    "Recorder",
     "Result",
     "Row",
     "Search",
-    "Slot",
     "Split",
     "Suggestion",
     "Text",
@@ -432,5 +405,4 @@ __all__ = [
     "Video",
     "VideoCapture",
     "Waveform",
-    "serialize",
 ]

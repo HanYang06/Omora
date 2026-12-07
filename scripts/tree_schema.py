@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import keyword
 import sys
 from pathlib import Path
 from typing import Any
@@ -196,14 +197,15 @@ def gen_python(schema: dict[str, Any]) -> str:
             lines.append("    pass")
         for key, prop, required in fields:
             py = py_type(prop, defs)
+            field_name = f"{key}_" if keyword.iskeyword(key) else key
             if required:
-                lines.append(f"    {key}: {py}")
+                lines.append(f"    {field_name}: {py}")
             else:
                 default = default_for(py)
                 if py.startswith("Mapping["):
-                    lines.append(f"    {key}: {py} = {default}")
+                    lines.append(f"    {field_name}: {py} = {default}")
                 else:
-                    lines.append(f"    {key}: {py} | None = {default}")
+                    lines.append(f"    {field_name}: {py} | None = {default}")
         lines.extend(["", ""])
     lines.append("__all__ = [")
     all_names = (

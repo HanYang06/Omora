@@ -1,6 +1,6 @@
 """构建产物门禁：`dist/tree/` 的每页文档必须是合法的 `dendro.tree/1` 文档。
 
-和 Vite 插件分工：插件在构建期 compose + 形状校验；这里在产物落盘后按 Python 语义权威
+和 Vite 插件分工：插件在构建期装配 + 形状校验；这里在产物落盘后按 Python 语义权威
 再验一遍（id / chain / 同级 order / pages / active），并核对 manifest、文件与 hash。
 
     uv run python scripts/tree_artifacts.py

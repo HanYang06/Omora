@@ -192,7 +192,6 @@ function sameContent(left: TreeNode, right: TreeNode): boolean {
     sameJson(left.bind, right.bind) &&
     sameJson(left.on, right.on) &&
     sameJson(left.emit, right.emit) &&
-    sameJson(left.i18n, right.i18n) &&
     sameJson(left.a11y, right.a11y) &&
     left.layout.length === right.layout.length &&
     left.layout.every((child, index) => {

@@ -9,12 +9,10 @@ from websockets.asyncio.client import ClientConnection, connect
 
 import omora._capture as ideas_capture
 from boot import Config, build
-from omora.sdk.tree_build import compose
 
 MANIFEST = ("store", "manager", "media", "ui", "audio", "video", "ideas", "net")
 SAVED_AT = datetime(2026, 11, 11, 3, 41)
 PAGE_MOUNT_AT = "dendro.window.page"
-NAV_MOUNT_AT = "dendro.window.nav"
 
 
 def _find_tree_node(node: dict[str, Any], node_id: str) -> dict[str, Any] | None:
@@ -47,53 +45,35 @@ def _as_slot(node: dict[str, Any]) -> dict[str, Any]:
     return slot
 
 
-def _tree_view(payload: dict[str, Any], frame: dict[str, Any] | None = None) -> dict[str, Any]:
-    """ui.tree 的构建输入 → 旧 view 形状，测试体只认页面内容。"""
-    document = compose(cast(dict[str, Any], payload["base"]), cast(list[Any], payload["partials"]))
-    active = str(payload["name"])
-    page = _find_tree_node(document["root"], document["active"])
-    if page is None:
-        raise AssertionError("tree 里没有 active 页")
-    navs = [
-        _as_slot(cast(dict[str, Any], partial["root"]))
-        for partial in cast(list[dict[str, Any]], payload["partials"])
-        if partial["source"] == "ui"
-    ]
-    pages = [
-        {
-            "id": "page." + str(link["props"]["route"]).strip("/"),
-            "label": str(link["props"]["label"]),
-        }
-        for link in navs
-    ]
+def _tree_view(
+    payload: dict[str, Any],
+    name: str,
+    views: dict[str, Any],
+    frame: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """ui.view 的页树 → 测试形状，测试体只认页面内容。"""
     return {
         "kind": "view",
-        "version": 1 if frame is None or "document" not in frame else int(frame["document"]),
+        "version": 1,
         "frame": frame,
-        "active": "page." + active,
-        "pages": pages,
-        "data": dict(document.get("data", {})),
+        "active": "page." + name,
+        "pages": [
+            {"id": "page." + view["name"], "label": view["title"]}
+            for view in cast(list[dict[str, Any]], views["views"])
+        ],
+        "data": dict(payload.get("data", {})),
         "localTrees": {
             "trees": [
                 {
-                    "mountAt": NAV_MOUNT_AT,
-                    "root": {
-                        "kind": "dendro:nav",
-                        "props": {},
-                        "events": {},
-                        "children": navs,
-                    },
-                },
-                {
                     "mountAt": PAGE_MOUNT_AT,
                     "root": {
-                        "id": "page." + active,
+                        "id": "page." + name,
                         "kind": "dendro:page",
                         "props": {},
                         "events": {},
-                        "children": [_as_slot(page["layout"][0])],
+                        "children": [_as_slot(payload["root"])],
                     },
-                },
+                }
             ]
         },
     }
@@ -152,16 +132,6 @@ def _open_idea(
     return str(handler), {"item": hits[0]["id"]}
 
 
-def _nav_handler(view: dict[str, Any], label: str) -> str:
-    for tree in cast(list[dict[str, Any]], view["localTrees"]["trees"]):
-        if tree["mountAt"] != NAV_MOUNT_AT:
-            continue
-        for link in _walk(tree["root"]):
-            if link["kind"] == "dendro:page-link" and link["props"].get("label") == label:
-                return str(link["events"]["click"])
-    raise AssertionError(f"导航里没有 {label!r}")
-
-
 async def _request(
     ws: ClientConnection, frame_id: str, target: str, method: str, args: dict[str, Any]
 ) -> Any:
@@ -176,11 +146,12 @@ async def _request(
 
 
 async def _tree(ws: ClientConnection, frame_id: str, page: str | None = None) -> dict[str, Any]:
-    """拉当前页（或指定页）的 V1 构建输入，摊成测试视图。"""
-    args = {} if page is None else {"page": page}
-    value = await _request(ws, frame_id, "ui", "tree", args)
+    """拉当前视图（或指定视图）的页树，摊成测试视图。"""
+    views = await _request(ws, frame_id + "v", "ui", "views", {})
+    name = page or str(views["views"][0]["name"])
+    value = await _request(ws, frame_id, "ui", "view", {"name": name})
     assert value["kind"] == "tree", value
-    return _tree_view(cast(dict[str, Any], value))
+    return _tree_view(cast(dict[str, Any], value), name, views)
 
 
 async def _event(
@@ -188,17 +159,16 @@ async def _event(
     frame_id: str,
     handler: str,
     payload: dict[str, Any] | None = None,
+    page: str | None = None,
 ) -> dict[str, Any]:
-    """发一次 tree_event：回包是 ops（或整树回退），再拉一次树摊成测试视图。"""
+    """发一次 ui.event：回包是更新批，再拉一次视图摊成测试形状。"""
     frame = await _request(
-        ws, frame_id, "ui", "tree_event", {"handler": handler, "payload": payload or {}}
+        ws, frame_id, "ui", "event", {"handler": handler, "payload": payload or {}}
     )
-    assert frame["kind"] in {"ops", "tree"}, frame
-    if frame["kind"] == "ops":
-        assert frame["document"] == frame["base"] + 1, frame
-    value = await _request(ws, frame_id + "t", "ui", "tree", {})
-    assert value["kind"] == "tree", value
-    return _tree_view(cast(dict[str, Any], value), frame)
+    assert frame["kind"] == "updates", frame
+    view = await _tree(ws, frame_id + "t", page)
+    view["frame"] = frame
+    return view
 
 
 def _media_port(net: Any) -> int:
@@ -277,7 +247,7 @@ def test_clicking_archive_over_the_socket_updates_the_page(tmp_path: Path) -> No
                 assert tile is not None
 
                 pushed = await _event(ws, "2", tile)
-                assert pushed["frame"]["kind"] in {"ops", "tree"}
+                assert pushed["frame"]["kind"] == "updates"
 
                 capture_page = await _tree(ws, "3")
                 capture = _find(capture_page, "input", "submit")
@@ -308,36 +278,6 @@ def test_clicking_archive_over_the_socket_updates_the_page(tmp_path: Path) -> No
     assert _titles(before) == ["买牛奶"]
     assert _titles(after) == []
     assert _slots(after, "empty")[0]["props"]["title"] == "还没有灵感。"
-
-
-def test_switching_pages_over_the_socket_keeps_the_current_page(tmp_path: Path) -> None:
-    async def scenario() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any]]:
-        kernel = build(_config(tmp_path), MANIFEST)
-        net = kernel.resolve("net")
-        port = await net.serve()
-        try:
-            async with connect(f"ws://127.0.0.1:{port}") as ws:
-                ideas = await _tree(ws, "1")
-                plugins = await _tree(ws, "2", "plugins")
-                again = await _tree(ws, "3")
-                back = await _event(ws, "4", _nav_handler(plugins, "灵感"))
-                return ideas, plugins, again, back
-        finally:
-            await net.stop()
-
-    ideas, plugins, again, back = asyncio.run(scenario())
-
-    assert ideas["active"] == "page.ideas"
-    assert plugins["active"] == "page.plugins"
-    assert _page_root(plugins)["id"] == "page.plugins"
-    assert "page.plugins" in [page["id"] for page in plugins["pages"]]
-    assert again["active"] == "page.plugins"
-    assert [ideas["active"], plugins["active"], again["active"], back["active"]] == [
-        "page.ideas",
-        "page.plugins",
-        "page.plugins",
-        "page.ideas",
-    ]
 
 
 def test_audio_capture_and_media_load_over_the_socket(tmp_path: Path, monkeypatch: Any) -> None:
@@ -476,3 +416,66 @@ def test_plugin_inventory_and_toggle_over_the_socket(tmp_path: Path) -> None:
     assert after["ideas"]["phase"] == "disabled"
     assert after["ideas"]["reason"]["code"] == "disabled-by-setting"
     assert kernel.running("ideas") is False
+
+
+def _raw_walk(node: dict[str, Any]) -> list[dict[str, Any]]:
+    found = [node]
+    for child in cast(list[dict[str, Any]], node["layout"]):
+        found.extend(_raw_walk(child))
+    collection = node.get("collection")
+    if isinstance(collection, dict):
+        for template in cast(dict[str, dict[str, Any]], collection.get("templates", {})).values():
+            found.extend(_raw_walk(template))
+    return found
+
+
+def test_view_protocol_over_the_socket(tmp_path: Path) -> None:
+    """新协议：ui.views → ui.view → ui.event 回更新批，引擎不需要 base。"""
+
+    async def scenario() -> tuple[list[str], str]:
+        kernel = build(_config(tmp_path), MANIFEST)
+        net = kernel.resolve("net")
+        port = await net.serve()
+        try:
+            async with connect(f"ws://127.0.0.1:{port}") as ws:
+                views = await _request(ws, "1", "ui", "views", {})
+                names = [view["name"] for view in views["views"]]
+                first = await _request(ws, "2", "ui", "view", {"name": "ideas"})
+                tile = next(
+                    node
+                    for node in _raw_walk(first["root"])
+                    if node["kind"] == "tile" and node["settings"].get("title") == "文字"
+                )
+                opened = await _request(
+                    ws,
+                    "3",
+                    "ui",
+                    "event",
+                    {"handler": tile["on"]["click"], "payload": {}},
+                )
+                assert opened["kind"] == "updates"
+                assert any(update["kind"] == "tree" for update in opened["updates"])
+
+                workspace = await _request(ws, "4", "ui", "view", {"name": "ideas"})
+                field = next(
+                    node for node in _raw_walk(workspace["root"]) if node["kind"] == "input"
+                )
+                saved = await _request(
+                    ws,
+                    "5",
+                    "ui",
+                    "event",
+                    {"handler": field["on"]["submit"], "payload": {"value": "买牛奶"}},
+                )
+                assert saved["kind"] == "updates"
+
+                after = await _request(ws, "6", "ui", "view", {"name": "ideas"})
+                title = after["data"]["ideas.feed"]["items"][0]["title"]
+                return names, str(title)
+        finally:
+            await net.stop()
+
+    names, title = asyncio.run(scenario())
+
+    assert "ideas" in names
+    assert title == "买牛奶"

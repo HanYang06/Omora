@@ -1,0 +1,787 @@
+{
+  "format": "omora.view.build/1",
+  "default": "ideas",
+  "views": [
+    {
+      "name": "ideas",
+      "title": "灵感",
+      "route": "/ideas",
+      "root": {
+        "id": "fb337cb32fef8303",
+        "chain": "f6bbf96a0bf40206.fb337cb32fef8303",
+        "kind": "split",
+        "order": 10,
+        "layout": [
+          {
+            "id": "359558f9175b506e",
+            "chain": "f6bbf96a0bf40206.fb337cb32fef8303.359558f9175b506e",
+            "kind": "rail",
+            "order": 10,
+            "layout": [
+              {
+                "id": "85529bb32e6fbe6c",
+                "chain": "f6bbf96a0bf40206.fb337cb32fef8303.359558f9175b506e.85529bb32e6fbe6c",
+                "kind": "column",
+                "order": 10,
+                "layout": [],
+                "settings": {},
+                "bind": {},
+                "on": {},
+                "emit": {},
+                "collection": {
+                  "source": "ideas.rail",
+                  "key": "id",
+                  "select": "template",
+                  "templates": {
+                    "item": {
+                      "id": "ec588ffb642ed4bd",
+                      "chain": "f6bbf96a0bf40206.fb337cb32fef8303.359558f9175b506e.85529bb32e6fbe6c.ec588ffb642ed4bd",
+                      "kind": "item",
+                      "order": 10,
+                      "layout": [],
+                      "settings": {},
+                      "bind": {
+                        "meta": "item.meta",
+                        "title": "item.title"
+                      },
+                      "on": {
+                        "click": "tree:ec588ffb642ed4bd:click"
+                      },
+                      "emit": {}
+                    }
+                  }
+                }
+              }
+            ],
+            "settings": {
+              "title": "全部灵感"
+            },
+            "bind": {},
+            "on": {},
+            "emit": {}
+          },
+          {
+            "id": "249f03439d6c9027",
+            "chain": "f6bbf96a0bf40206.fb337cb32fef8303.249f03439d6c9027",
+            "kind": "column",
+            "order": 20,
+            "layout": [
+              {
+                "id": "e9502de25a17905f",
+                "chain": "f6bbf96a0bf40206.fb337cb32fef8303.249f03439d6c9027.e9502de25a17905f",
+                "kind": "search",
+                "order": 10,
+                "layout": [],
+                "settings": {
+                  "placeholder": "搜索灵感…",
+                  "value": ""
+                },
+                "bind": {},
+                "on": {
+                  "query": "tree:e9502de25a17905f:query",
+                  "submit": "tree:e9502de25a17905f:submit"
+                },
+                "emit": {}
+              },
+              {
+                "id": "8e163fc458fa11df",
+                "chain": "f6bbf96a0bf40206.fb337cb32fef8303.249f03439d6c9027.8e163fc458fa11df",
+                "kind": "row",
+                "order": 20,
+                "layout": [
+                  {
+                    "id": "6284c1cb3acb839e",
+                    "chain": "f6bbf96a0bf40206.fb337cb32fef8303.249f03439d6c9027.8e163fc458fa11df.6284c1cb3acb839e",
+                    "kind": "tile",
+                    "order": 10,
+                    "layout": [],
+                    "settings": {
+                      "icon": "text",
+                      "title": "文字"
+                    },
+                    "bind": {},
+                    "on": {
+                      "click": "tree:6284c1cb3acb839e:click"
+                    },
+                    "emit": {}
+                  }
+                ],
+                "settings": {
+                  "spread": false
+                },
+                "bind": {},
+                "on": {},
+                "emit": {}
+              },
+              {
+                "id": "b83578a38a5e4cf5",
+                "chain": "f6bbf96a0bf40206.fb337cb32fef8303.249f03439d6c9027.b83578a38a5e4cf5",
+                "kind": "panel",
+                "order": 30,
+                "layout": [
+                  {
+                    "id": "9945be77bc8ecd21",
+                    "chain": "f6bbf96a0bf40206.fb337cb32fef8303.249f03439d6c9027.b83578a38a5e4cf5.9945be77bc8ecd21",
+                    "kind": "row",
+                    "order": 10,
+                    "layout": [
+                      {
+                        "id": "61255dd373d17925",
+                        "chain": "f6bbf96a0bf40206.fb337cb32fef8303.249f03439d6c9027.b83578a38a5e4cf5.9945be77bc8ecd21.61255dd373d17925",
+                        "kind": "chip",
+                        "order": 10,
+                        "layout": [],
+                        "settings": {
+                          "text": "全部",
+                          "active": true
+                        },
+                        "bind": {},
+                        "on": {
+                          "click": "tree:61255dd373d17925:click"
+                        },
+                        "emit": {}
+                      },
+                      {
+                        "id": "2b9949d567488f8e",
+                        "chain": "f6bbf96a0bf40206.fb337cb32fef8303.249f03439d6c9027.b83578a38a5e4cf5.9945be77bc8ecd21.2b9949d567488f8e",
+                        "kind": "chip",
+                        "order": 20,
+                        "layout": [],
+                        "settings": {
+                          "text": "置顶",
+                          "active": false
+                        },
+                        "bind": {},
+                        "on": {
+                          "click": "tree:2b9949d567488f8e:click"
+                        },
+                        "emit": {}
+                      },
+                      {
+                        "id": "8fc4dd08788e0ee1",
+                        "chain": "f6bbf96a0bf40206.fb337cb32fef8303.249f03439d6c9027.b83578a38a5e4cf5.9945be77bc8ecd21.8fc4dd08788e0ee1",
+                        "kind": "chip",
+                        "order": 30,
+                        "layout": [],
+                        "settings": {
+                          "text": "最近",
+                          "active": false
+                        },
+                        "bind": {},
+                        "on": {
+                          "click": "tree:8fc4dd08788e0ee1:click"
+                        },
+                        "emit": {}
+                      },
+                      {
+                        "id": "5c99bb0da36408fd",
+                        "chain": "f6bbf96a0bf40206.fb337cb32fef8303.249f03439d6c9027.b83578a38a5e4cf5.9945be77bc8ecd21.5c99bb0da36408fd",
+                        "kind": "chip",
+                        "order": 40,
+                        "layout": [],
+                        "settings": {
+                          "text": "久未打开",
+                          "active": false
+                        },
+                        "bind": {},
+                        "on": {
+                          "click": "tree:5c99bb0da36408fd:click"
+                        },
+                        "emit": {}
+                      }
+                    ],
+                    "settings": {
+                      "spread": false
+                    },
+                    "bind": {},
+                    "on": {},
+                    "emit": {}
+                  },
+                  {
+                    "id": "f5af4ebe3b2bd36b",
+                    "chain": "f6bbf96a0bf40206.fb337cb32fef8303.249f03439d6c9027.b83578a38a5e4cf5.f5af4ebe3b2bd36b",
+                    "kind": "empty",
+                    "order": 20,
+                    "layout": [],
+                    "settings": {
+                      "title": "还没有灵感。",
+                      "hint": "记下的第一条会出现在这里。"
+                    },
+                    "bind": {},
+                    "on": {},
+                    "emit": {}
+                  }
+                ],
+                "settings": {},
+                "bind": {},
+                "on": {},
+                "emit": {}
+              },
+              {
+                "id": "5decba8ef665bd0d",
+                "chain": "f6bbf96a0bf40206.fb337cb32fef8303.249f03439d6c9027.5decba8ef665bd0d",
+                "kind": "hotkey",
+                "order": 40,
+                "layout": [],
+                "settings": {
+                  "key": "space"
+                },
+                "bind": {},
+                "on": {
+                  "press": "tree:5decba8ef665bd0d:press",
+                  "release": "tree:5decba8ef665bd0d:release"
+                },
+                "emit": {}
+              }
+            ],
+            "settings": {},
+            "bind": {},
+            "on": {},
+            "emit": {}
+          }
+        ],
+        "settings": {},
+        "bind": {},
+        "on": {},
+        "emit": {}
+      },
+      "icon": "ideas",
+      "data": {
+        "ideas.rail": {
+          "items": []
+        },
+        "ideas.feed": {
+          "items": []
+        }
+      }
+    },
+    {
+      "name": "projects",
+      "title": "项目",
+      "route": "/projects",
+      "root": {
+        "id": "156ab86382b8122b",
+        "chain": "716aa4ebc02c90d1.156ab86382b8122b",
+        "kind": "empty",
+        "order": 10,
+        "layout": [],
+        "settings": {
+          "title": "还没有项目。"
+        },
+        "bind": {},
+        "on": {},
+        "emit": {}
+      },
+      "icon": "projects"
+    },
+    {
+      "name": "requirements",
+      "title": "需求",
+      "route": "/requirements",
+      "root": {
+        "id": "32e16b5fc29ceff4",
+        "chain": "2f0704c8577b9d95.32e16b5fc29ceff4",
+        "kind": "empty",
+        "order": 10,
+        "layout": [],
+        "settings": {
+          "title": "还没有需求。"
+        },
+        "bind": {},
+        "on": {},
+        "emit": {}
+      },
+      "icon": "requirements"
+    },
+    {
+      "name": "plugins",
+      "title": "插件",
+      "route": "/plugins",
+      "root": {
+        "id": "d941dc4e47aa5eaf",
+        "chain": "0f1196e167485f6c.d941dc4e47aa5eaf",
+        "kind": "column",
+        "order": 10,
+        "layout": [
+          {
+            "id": "1c36f99d0220326f",
+            "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.1c36f99d0220326f",
+            "kind": "text",
+            "order": 10,
+            "layout": [],
+            "settings": {
+              "text": "客户端设备: 未上报",
+              "kind": "muted"
+            },
+            "bind": {},
+            "on": {},
+            "emit": {}
+          },
+          {
+            "id": "622e6338a92ac3ec",
+            "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec",
+            "kind": "list",
+            "order": 20,
+            "layout": [
+              {
+                "id": "42b202dee12db843",
+                "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.42b202dee12db843",
+                "kind": "item",
+                "order": 10,
+                "layout": [
+                  {
+                    "id": "d5a1c0579de7a38a",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.42b202dee12db843.d5a1c0579de7a38a",
+                    "kind": "text",
+                    "order": 10,
+                    "layout": [],
+                    "settings": {
+                      "text": "条目的持久化与查询",
+                      "kind": "muted"
+                    },
+                    "bind": {},
+                    "on": {},
+                    "emit": {}
+                  },
+                  {
+                    "id": "541213912e5f721a",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.42b202dee12db843.541213912e5f721a",
+                    "kind": "text",
+                    "order": 20,
+                    "layout": [],
+                    "settings": {
+                      "text": "启动项",
+                      "kind": "muted"
+                    },
+                    "bind": {},
+                    "on": {},
+                    "emit": {}
+                  }
+                ],
+                "settings": {
+                  "meta": "运行中",
+                  "title": "store"
+                },
+                "bind": {},
+                "on": {},
+                "emit": {}
+              },
+              {
+                "id": "4cfcc91e7a0fb311",
+                "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.4cfcc91e7a0fb311",
+                "kind": "item",
+                "order": 20,
+                "layout": [
+                  {
+                    "id": "fe59417a3a7186ac",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.4cfcc91e7a0fb311.fe59417a3a7186ac",
+                    "kind": "text",
+                    "order": 10,
+                    "layout": [],
+                    "settings": {
+                      "text": "插件清单、条件检查与开关 · 依赖: store",
+                      "kind": "muted"
+                    },
+                    "bind": {},
+                    "on": {},
+                    "emit": {}
+                  },
+                  {
+                    "id": "bdd2a998cfdf9959",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.4cfcc91e7a0fb311.bdd2a998cfdf9959",
+                    "kind": "text",
+                    "order": 20,
+                    "layout": [],
+                    "settings": {
+                      "text": "启动项",
+                      "kind": "muted"
+                    },
+                    "bind": {},
+                    "on": {},
+                    "emit": {}
+                  }
+                ],
+                "settings": {
+                  "meta": "运行中",
+                  "title": "manager"
+                },
+                "bind": {},
+                "on": {},
+                "emit": {}
+              },
+              {
+                "id": "0412df5e746ad0ef",
+                "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.0412df5e746ad0ef",
+                "kind": "item",
+                "order": 30,
+                "layout": [
+                  {
+                    "id": "e1ea52f49c9eaf60",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.0412df5e746ad0ef.e1ea52f49c9eaf60",
+                    "kind": "text",
+                    "order": 10,
+                    "layout": [],
+                    "settings": {
+                      "text": "音频 / 视频文件的存取",
+                      "kind": "muted"
+                    },
+                    "bind": {},
+                    "on": {},
+                    "emit": {}
+                  },
+                  {
+                    "id": "47a8d881edaf1bd8",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.0412df5e746ad0ef.47a8d881edaf1bd8",
+                    "kind": "button",
+                    "order": 20,
+                    "layout": [],
+                    "settings": {
+                      "text": "禁用",
+                      "variant": "ghost"
+                    },
+                    "bind": {},
+                    "on": {
+                      "click": "tree:47a8d881edaf1bd8:click"
+                    },
+                    "emit": {}
+                  }
+                ],
+                "settings": {
+                  "meta": "运行中",
+                  "title": "media"
+                },
+                "bind": {},
+                "on": {},
+                "emit": {}
+              },
+              {
+                "id": "7bec6e5af9f23d81",
+                "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.7bec6e5af9f23d81",
+                "kind": "item",
+                "order": 40,
+                "layout": [
+                  {
+                    "id": "c8c43197c1bf8f8f",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.7bec6e5af9f23d81.c8c43197c1bf8f8f",
+                    "kind": "text",
+                    "order": 10,
+                    "layout": [],
+                    "settings": {
+                      "text": "页面登记、渲染、事件派发",
+                      "kind": "muted"
+                    },
+                    "bind": {},
+                    "on": {},
+                    "emit": {}
+                  },
+                  {
+                    "id": "79147453bcdb3387",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.7bec6e5af9f23d81.79147453bcdb3387",
+                    "kind": "button",
+                    "order": 20,
+                    "layout": [],
+                    "settings": {
+                      "text": "禁用",
+                      "variant": "ghost"
+                    },
+                    "bind": {},
+                    "on": {
+                      "click": "tree:79147453bcdb3387:click"
+                    },
+                    "emit": {}
+                  }
+                ],
+                "settings": {
+                  "meta": "运行中",
+                  "title": "ui"
+                },
+                "bind": {},
+                "on": {},
+                "emit": {}
+              },
+              {
+                "id": "7952b2d3367fef59",
+                "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.7952b2d3367fef59",
+                "kind": "item",
+                "order": 50,
+                "layout": [
+                  {
+                    "id": "0c67c861ae9b3795",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.7952b2d3367fef59.0c67c861ae9b3795",
+                    "kind": "text",
+                    "order": 10,
+                    "layout": [],
+                    "settings": {
+                      "text": "音频捕捉：质量档、降噪、时限与后期处理钩子 · 平台: win32/darwin/linux · 需要: microphone · 依赖: media",
+                      "kind": "muted"
+                    },
+                    "bind": {},
+                    "on": {},
+                    "emit": {}
+                  },
+                  {
+                    "id": "a9a1bc54f9e50c47",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.7952b2d3367fef59.a9a1bc54f9e50c47",
+                    "kind": "button",
+                    "order": 20,
+                    "layout": [],
+                    "settings": {
+                      "text": "禁用",
+                      "variant": "ghost"
+                    },
+                    "bind": {},
+                    "on": {
+                      "click": "tree:a9a1bc54f9e50c47:click"
+                    },
+                    "emit": {}
+                  }
+                ],
+                "settings": {
+                  "meta": "运行中",
+                  "title": "audio"
+                },
+                "bind": {},
+                "on": {},
+                "emit": {}
+              },
+              {
+                "id": "b7f7a308113b8b08",
+                "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.b7f7a308113b8b08",
+                "kind": "item",
+                "order": 60,
+                "layout": [
+                  {
+                    "id": "2d8af52c5331cadb",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.b7f7a308113b8b08.2d8af52c5331cadb",
+                    "kind": "text",
+                    "order": 10,
+                    "layout": [],
+                    "settings": {
+                      "text": "视频捕捉：分辨率档、时限、大小上限与后期处理钩子 · 平台: win32/darwin/linux · 需要: camera · 依赖: media",
+                      "kind": "muted"
+                    },
+                    "bind": {},
+                    "on": {},
+                    "emit": {}
+                  },
+                  {
+                    "id": "5bda4500e7807b9e",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.b7f7a308113b8b08.5bda4500e7807b9e",
+                    "kind": "button",
+                    "order": 20,
+                    "layout": [],
+                    "settings": {
+                      "text": "禁用",
+                      "variant": "ghost"
+                    },
+                    "bind": {},
+                    "on": {
+                      "click": "tree:5bda4500e7807b9e:click"
+                    },
+                    "emit": {}
+                  }
+                ],
+                "settings": {
+                  "meta": "运行中",
+                  "title": "video"
+                },
+                "bind": {},
+                "on": {},
+                "emit": {}
+              },
+              {
+                "id": "44e6c47564d83740",
+                "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.44e6c47564d83740",
+                "kind": "item",
+                "order": 70,
+                "layout": [
+                  {
+                    "id": "03c375c74cd73d3c",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.44e6c47564d83740.03c375c74cd73d3c",
+                    "kind": "text",
+                    "order": 10,
+                    "layout": [],
+                    "settings": {
+                      "text": "灵感页：录音、文字捕捉、账本列表 · 依赖: store, media, ui",
+                      "kind": "muted"
+                    },
+                    "bind": {},
+                    "on": {},
+                    "emit": {}
+                  },
+                  {
+                    "id": "dddf484465ea37b7",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.44e6c47564d83740.dddf484465ea37b7",
+                    "kind": "button",
+                    "order": 20,
+                    "layout": [],
+                    "settings": {
+                      "text": "禁用",
+                      "variant": "ghost"
+                    },
+                    "bind": {},
+                    "on": {
+                      "click": "tree:dddf484465ea37b7:click"
+                    },
+                    "emit": {}
+                  }
+                ],
+                "settings": {
+                  "meta": "运行中",
+                  "title": "ideas"
+                },
+                "bind": {},
+                "on": {},
+                "emit": {}
+              },
+              {
+                "id": "34e13fc14c1810d8",
+                "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.34e13fc14c1810d8",
+                "kind": "item",
+                "order": 80,
+                "layout": [
+                  {
+                    "id": "b7e26ee67ec9b12d",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.34e13fc14c1810d8.b7e26ee67ec9b12d",
+                    "kind": "text",
+                    "order": 10,
+                    "layout": [],
+                    "settings": {
+                      "text": "项目页（占位） · 依赖: ui",
+                      "kind": "muted"
+                    },
+                    "bind": {},
+                    "on": {},
+                    "emit": {}
+                  },
+                  {
+                    "id": "520aabb8933fbae3",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.34e13fc14c1810d8.520aabb8933fbae3",
+                    "kind": "button",
+                    "order": 20,
+                    "layout": [],
+                    "settings": {
+                      "text": "禁用",
+                      "variant": "ghost"
+                    },
+                    "bind": {},
+                    "on": {
+                      "click": "tree:520aabb8933fbae3:click"
+                    },
+                    "emit": {}
+                  }
+                ],
+                "settings": {
+                  "meta": "运行中",
+                  "title": "projects"
+                },
+                "bind": {},
+                "on": {},
+                "emit": {}
+              },
+              {
+                "id": "21f2a4d660ed0c60",
+                "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.21f2a4d660ed0c60",
+                "kind": "item",
+                "order": 90,
+                "layout": [
+                  {
+                    "id": "55b2f5c9900f20ce",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.21f2a4d660ed0c60.55b2f5c9900f20ce",
+                    "kind": "text",
+                    "order": 10,
+                    "layout": [],
+                    "settings": {
+                      "text": "需求页（占位） · 依赖: ui",
+                      "kind": "muted"
+                    },
+                    "bind": {},
+                    "on": {},
+                    "emit": {}
+                  },
+                  {
+                    "id": "d7c6b09de008e8ec",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.21f2a4d660ed0c60.d7c6b09de008e8ec",
+                    "kind": "button",
+                    "order": 20,
+                    "layout": [],
+                    "settings": {
+                      "text": "禁用",
+                      "variant": "ghost"
+                    },
+                    "bind": {},
+                    "on": {
+                      "click": "tree:d7c6b09de008e8ec:click"
+                    },
+                    "emit": {}
+                  }
+                ],
+                "settings": {
+                  "meta": "运行中",
+                  "title": "requirements"
+                },
+                "bind": {},
+                "on": {},
+                "emit": {}
+              },
+              {
+                "id": "fb623e134903fc1c",
+                "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.fb623e134903fc1c",
+                "kind": "item",
+                "order": 100,
+                "layout": [
+                  {
+                    "id": "8503474efdb5aecf",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.fb623e134903fc1c.8503474efdb5aecf",
+                    "kind": "text",
+                    "order": 10,
+                    "layout": [],
+                    "settings": {
+                      "text": "WebSocket 与帧分发",
+                      "kind": "muted"
+                    },
+                    "bind": {},
+                    "on": {},
+                    "emit": {}
+                  },
+                  {
+                    "id": "30b88be7d6e67630",
+                    "chain": "0f1196e167485f6c.d941dc4e47aa5eaf.622e6338a92ac3ec.fb623e134903fc1c.30b88be7d6e67630",
+                    "kind": "button",
+                    "order": 20,
+                    "layout": [],
+                    "settings": {
+                      "text": "禁用",
+                      "variant": "ghost"
+                    },
+                    "bind": {},
+                    "on": {
+                      "click": "tree:30b88be7d6e67630:click"
+                    },
+                    "emit": {}
+                  }
+                ],
+                "settings": {
+                  "meta": "运行中",
+                  "title": "net"
+                },
+                "bind": {},
+                "on": {},
+                "emit": {}
+              }
+            ],
+            "settings": {},
+            "bind": {},
+            "on": {},
+            "emit": {}
+          }
+        ],
+        "settings": {},
+        "bind": {},
+        "on": {},
+        "emit": {}
+      },
+      "icon": "settings"
+    }
+  ]
+}

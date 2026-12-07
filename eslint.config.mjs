@@ -70,23 +70,14 @@ export default tseslint.config(
     // 测试文件允许跨层（renderer_move.test 会 import app/slot_registry）。
     ignores: ["**/*.test.{ts,tsx}"],
     rules: {
-      // renderer 是最底层：只依赖 contract，不管组件、宿主、引擎、平台与入口。
+      // renderer 是最底层：只依赖 contract，不管组件、引擎、平台与入口。
       "no-restricted-imports": [
         "error",
         {
           patterns: [
             {
-              group: ["**/host/**", "../host/**", "../../host/**", "../../../host/**"],
-              message:
-                "renderer 层不得 import host/（依赖方向 contract → renderer → components → app）",
-            },
-            {
               group: ["**/engine/**", "../engine/**", "../../engine/**", "../../../engine/**"],
               message: "renderer 层不得 import engine/",
-            },
-            {
-              group: ["**/link/**", "../link/**", "../../link/**", "../../../link/**"],
-              message: "renderer 层不得 import link/",
             },
             {
               group: ["**/app/**", "../app/**", "../../app/**", "../../../app/**"],
@@ -95,10 +86,6 @@ export default tseslint.config(
             {
               group: ["**/components/**", "../components/**", "../../components/**"],
               message: "renderer 层不得 import components/",
-            },
-            {
-              group: ["**/legacy/**", "../legacy/**", "../../legacy/**", "../../../legacy/**"],
-              message: "renderer 层不得 import legacy/",
             },
             {
               group: ["**/build/**", "../build/**", "../../build/**", "../../../build/**"],
@@ -123,30 +110,18 @@ export default tseslint.config(
     files: ["app/ui-engine/src/components/**/*.{ts,tsx}"],
     ignores: ["**/*.test.{ts,tsx}"],
     rules: {
-      // components 只依赖 contract、renderer 类型与 platform 工具；不碰宿主/引擎/链接器/入口。
+      // components 只依赖 contract、renderer 类型与 platform 工具；不碰引擎/入口。
       "no-restricted-imports": [
         "error",
         {
           patterns: [
             {
-              group: ["**/host/**", "../host/**", "../../host/**", "../../../host/**"],
-              message: "components 层不得 import host/（依赖方向 renderer → components → app）",
-            },
-            {
               group: ["**/engine/**", "../engine/**", "../../engine/**", "../../../engine/**"],
               message: "components 层不得 import engine/",
             },
             {
-              group: ["**/link/**", "../link/**", "../../link/**", "../../../link/**"],
-              message: "components 层不得 import link/",
-            },
-            {
               group: ["**/app/**", "../app/**", "../../app/**", "../../../app/**"],
               message: "components 层不得 import app/",
-            },
-            {
-              group: ["**/legacy/**", "../legacy/**", "../../legacy/**", "../../../legacy/**"],
-              message: "components 层不得 import legacy/",
             },
             {
               group: ["**/build/**", "../build/**", "../../build/**", "../../../build/**"],
@@ -161,20 +136,12 @@ export default tseslint.config(
     name: "omora/ui-engine/boundaries/engine",
     files: ["app/ui-engine/src/engine/**/*.{ts,tsx}"],
     rules: {
-      // 依赖方向：contract → link → engine → host → renderer/components → app。
-      // engine 只允许 contract / link / engine 自己；host / platform / app 都不行。
+      // 依赖方向：contract → engine → components → app。
+      // engine 只允许 contract / engine 自己；components / platform / app 都不行。
       "no-restricted-imports": [
         "error",
         {
           patterns: [
-            {
-              group: ["**/host/**", "../host/**", "../../host/**", "../../../host/**"],
-              message: "engine 层不得 import host/（依赖方向 contract → link → engine → host）",
-            },
-            {
-              group: ["**/legacy/**", "../legacy/**", "../../legacy/**", "../../../legacy/**"],
-              message: "engine 层不得 import legacy/（engine 只依赖 contract / link）",
-            },
             {
               group: ["**/build/**", "../build/**", "../../build/**", "../../../build/**"],
               message: "engine 层不得 import build/",
@@ -187,27 +154,6 @@ export default tseslint.config(
                 "../../../platform/**",
               ],
               message: "engine 层不得 import platform/",
-            },
-          ],
-        },
-      ],
-    },
-  },
-  {
-    name: "omora/ui-engine/boundaries/host",
-    files: ["app/ui-engine/src/host/**/*.{ts,tsx}"],
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              group: ["**/legacy/**", "../legacy/**", "../../legacy/**", "../../../legacy/**"],
-              message: "host 层不得 import legacy/（依赖方向 host → renderer）",
-            },
-            {
-              group: ["**/build/**", "../build/**", "../../build/**", "../../../build/**"],
-              message: "host 层不得 import build/",
             },
           ],
         },
@@ -238,18 +184,6 @@ export default tseslint.config(
               message: "platform 层不得 import engine/",
             },
             {
-              group: ["**/host/**", "../host/**", "../../host/**"],
-              message: "platform 层不得 import host/",
-            },
-            {
-              group: ["**/link/**", "../link/**", "../../link/**"],
-              message: "platform 层不得 import link/",
-            },
-            {
-              group: ["**/legacy/**", "../legacy/**", "../../legacy/**"],
-              message: "platform 层不得 import legacy/",
-            },
-            {
               group: ["**/app/**", "../app/**", "../../app/**"],
               message: "platform 层不得 import app/",
             },
@@ -267,8 +201,7 @@ export default tseslint.config(
     files: ["app/ui-engine/src/build/**/*.{ts,tsx}"],
     ignores: ["**/*.test.{ts,tsx}"],
     rules: {
-      // build 是构建期 adapter：可以依赖 contract / link / renderer / components /
-      // host / legacy（启动骨架预渲染仍走 legacy），但不碰 app 与 engine / platform。
+      // build 是构建期 adapter：只依赖 contract，不碰 app / engine / platform。
       "no-restricted-imports": [
         "error",
         {

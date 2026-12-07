@@ -55,41 +55,43 @@
 
 ### 4.2 贡献界面
 
-插件产出一页的 Node 树，用**页面对象**自己交上去；不产出界面的插件只登记服务。
+插件产出一页的 Node 树，登记成一个**视图**；不产出界面的插件只登记服务。
 
-- **推送式**：`ui.page(...)` 返回页面对象；`handle.set(tree)` 交树，状态变了再交一次。
-- **重建钩子**：`handle.rebuild(build)` 登记重建回调——客户端明确要一页（导航 / 首次 render）时由 ui 调一次，
-  用来吸收"插件后来才装上"这类外部变化。
+- **视图**：`ui.add_view(ctx, name, title, build, icon=...)`；`build()` 返回一页的 Node 树。
+  插件不持有 root / 页面句柄；导航由引擎按 `ui.views` 生成。
 - **只填自己的**：一页的树归登记它的插件；当前没有跨插件的键 / 贡献机制。
-- UI 出口是 V1 树：Python 把 Node 树经 `omora.sdk.tree_build` 升成 `dendro.tree/1` 的
-  base + 局部树（`ui.tree`），TS 构建期 / 运行时 compose 后挂载；事件经 `ui.tree_event`
-  回差异 ops，能差分就 patch、差分不了回整树。
+- UI 出口是 V1 树：`omora.sdk.tree_build` 把 Node 树升成 `dendro.tree/1` 的页树；
+  引擎把它挂进自己的页面容器。事件经 `ui.event` 回一批 `updates`（页树 / 节点 / 数据）。
 
 写法（界面库是 Python 包，内核不 import 它）：
 
 ```python
-from omora.sdk.ui import Button, Column, Item, Page
+from omora.sdk import Data, For, data, item
+from omora.sdk.ui import Button, Column, Item
 
 
 class Ideas:
     def apply(self, ctx):
-        self.page = ctx.resolve("ui").page(ctx, "ideas", "灵感")
-        self.page.set(self.build())
-        self.page.rebuild(self.build)
+        ui = ctx.resolve("ui")
+        self.feed = Data("ideas.feed")
+        ui.add_view(ctx, "ideas", "灵感", self.view, icon="ideas")
+        data(self.feed, items=[{"id": "1", "title": "第一条"}])
 
-    def build(self) -> Page:
-        return Page(
-            meta=f"{len(self.store.items())} 条",
-            content=Column(
-                *[
-                    Item(i.title, Button("归档", on_click=self.archive(i)), meta=i.when)
-                    for i in self.store.items()
-                ],
-            ),
+    def view(self):
+        return Column(
+            For(
+                self.feed,
+                item=Item(
+                    item.title,
+                    Button("归档", on_click=self.archive),
+                    meta=item.meta,
+                ),
+            )
         )
 ```
 
-序列化是通用的：节点是 `{type, props, children}`，按 dataclass 字段转，不给每个组件写 schema。回调登记成 id；渲染器把事件连 id 一起回传，插件跑函数、改状态、重新交树。
+序列化是通用的：节点是 `{id, chain, kind, order, layout, settings, on, bind}`，按 dataclass 字段转；
+回调登记成 id；渲染器把事件连 id 一起回传，插件改 state，再 `data / update / refresh`。
 
 ### 4.3 边界
 
@@ -153,17 +155,17 @@ EngineRuntime/DocumentView、启动骨架）已删除，作为历史留在
 [ADR-0004](decisions/0004-static-tree-minimal-updates.md)、
 [archive](engine/archive/) 与 [changelog](changelog.md)。
 
-**默认入口是 V1 树主会话**（`tree-live`）：连 Python，拉 `ui.tree`（一页的
-base + 局部树），TS 用 `link/tree_compose` compose 成唯一文档后挂到 DOM。
-事件走 `ui.tree_event`：Python 回差分 ops 就地 patch，差分表达不了时回整树；
-`ui.changed` 推同一套 ops / 整树，用于 `set_page` / `refresh_page` 之后的异步变化。
-首帧不再预编译，连接后挂载。
+**默认入口是引擎持有 root 的视图主会话**：连 Python，拉 `ui.views` 的导航与
+`ui.view(name)` 的页树 + 数据快照；引擎自己建 app / 导航 / 主区 / 页面容器，把页树
+挂进页面容器。事件走 `ui.event`，回包是一批 `updates`（页树 / 节点 / 数据）；
+`ui.changed` 推同一形状，用于异步变化。首帧不再预编译，连接后挂载。
 
 - 唯一原语是树节点：固定 `id` / `chain` / `order`，一个 kind 一种实现。
-- 结构在构建期 compose（`scripts/static_tree.py` → `dist/tree/`），运行时只 mount / patch。
-- `ui.tree_event` 当前产线只发 `setProps` / `mount` / `unmount`；表达不了的变化回整树。
-- 页面由插件用 `omora.sdk.ui` 的 Page / Node 写，经 `tree_build` 编译成 V1 树；
-  这是长期 authoring 面（[ADR-0008](decisions/0008-retire-scope-page.md)），插件不手写 V1 节点。
+- **root 归引擎**：id / chain / order 由引擎算；插件的页树只写页内相对 chain。
+- 结构在构建期由视图页树生成（`scripts/static_tree.py` → `dist/tree/`），运行时只 mount / patch。
+- 更新只有三种：页树 / 节点 / 数据；ops 退回引擎内部（版本 / 原子 / 路径复制 / 最小 patch）。
+- 页面由插件用 `omora.sdk.ui` 的 Node + `Data / For` 写，经 `tree_build` 编译；
+  插件不持有 root / 页面句柄，见 [authoring](design/authoring.md) 与 [ADR-0010](decisions/0010-engine-owns-root.md)。
 - 权限 / 审计 / 回源规则不在引擎：V1 引擎不认识 `grant` / `settings.open`；
   宿主策略还没接（见 [runtime-semantics](engine/runtime-semantics.md) §3）。
 - 运行后来源、远程来源、树内规则（`reactions`）未接。
@@ -182,11 +184,11 @@ base + 局部树），TS 用 `link/tree_compose` compose 成唯一文档后挂�
 形状不归插件管：对面是渲染引擎，不是插件。插件随时能换，合同不能。
 
 - 上行：调用服务（名字 + 参数数据）。
-- 下行：视图树（`result`）与主动推送（`event`）。
+- 下行：视图（`ui.views / ui.view` 的 `result`）与主动推送（`event`）。
 - 事件回传：handler id + 载荷。
 - 订阅：客户端声明关心哪些 topic，net 只把订阅过的 `event` 发给它；断线即清空，重连由客户端重放。
-- 增量：首帧 / 重连走 `ui.tree` 拉整页；事件与异步变化走 ops（`ui.tree_event` / `ui.changed`），带 `base` / `document` / `seq`；差分表达不了时直接回整树（`kind:"tree"`）。
-- 负载：`tree` = `name` / `title` / `route` / `base` / `partials`；`ops` = 按 id 改文档的批量；TS 本地 compose / apply，DOM 只 patch 被触碰的子树。形状见 [wire](engine/wire.md)。
+- 首帧 / 重连走 `ui.views` + `ui.view` 拉当前视图；事件与异步变化走 `updates`（页树 / 节点 / 数据），**没有 base / document / seq**，快照幂等、丢了重发。
+- 负载：`view` = `tree`（root + data）；`updates` = `tree / node / data` 三种快照的批量；引擎本地重算 chain / 应用补丁，DOM 只 patch 被触碰的子树。形状见 [view-protocol](engine/view-protocol.md) 与 [wire](engine/wire.md)。
 
 规矩：
 

@@ -1,6 +1,7 @@
 # GitHub 工作流：Issues / Milestones / Projects / Labels
 
 > 状态：**规划 + 落地约定**（2026-11-20）。方向见 [路线图](../roadmap.md)，队列见 [TODO](../todo.md)。
+> 里程碑表是当时快照：M1 的“脏节点”、M4 的 tabs/accordion、M5 的 i18n 已在 2026-12-07 删除 / 不默认做，以 roadmap 当前口径为准。
 > 动机：仓库已有 150+ PR、600+ commit，但 Issues / Milestones / Projects / Labels 基本没用；
 > PR 记录的是“怎么改”，丢了“为什么改、改到哪算完”。从今天起把 GitHub 当工作账本，而不是只当合并按钮。
 
@@ -40,15 +41,15 @@
 
 ## 3. Milestones
 
-| Milestone         | 范围                                                                       | 退出条件                                           |
-| ----------------- | -------------------------------------------------------------------------- | -------------------------------------------------- |
-| M1 生产地基       | 脏节点、data/collection、类型检查、复杂度护栏                              | ideas 一页 O(k)，data op 有 fixture，斜率测试进 CI |
-| M2 布局           | flow/grid/stack/scroll 描述词 → CSS                                        | 至少两页用 vocabulary 排                           |
-| M3 层/焦点        | floating-ui、focus-trap、Zag dialog/menu/popover                           | 不手写定位/键盘；axe critical 0                    |
-| M4 组件广度       | Zag adapter、tabs/accordion/combobox/select/tooltip/toast/tree-view、table | 每个替换有净行数记录                               |
-| M5 i18n/主题/动效 | formatjs 参数/locale、token/暗色、auto-animate                             | 一页可切 locale，暗色可用                          |
-| M6 交互/工程      | sortablejs、tinykeys、DevTools、schema 单一来源                            | 行为测试 + schema 单源                             |
-| 0.2 发布          | schema 冻结、迁移、安装包、release notes                                   | tag + 安装包 + 迁移                                |
+| Milestone    | 范围                                                                       | 退出条件                                           |
+| ------------ | -------------------------------------------------------------------------- | -------------------------------------------------- |
+| M1 生产地基  | 脏节点、data/collection、类型检查、复杂度护栏                              | ideas 一页 O(k)，data op 有 fixture，斜率测试进 CI |
+| M2 布局      | flow/grid/stack/scroll 描述词 → CSS                                        | 至少两页用 vocabulary 排                           |
+| M3 层/焦点   | floating-ui、focus-trap、Zag dialog/menu/popover                           | 不手写定位/键盘；axe critical 0                    |
+| M4 组件广度  | Zag adapter、tabs/accordion/combobox/select/tooltip/toast/tree-view、table | 每个替换有净行数记录                               |
+| M5 主题/动效 | token/暗色、auto-animate（i18n 已删，不做）                                | 暗色可用                                           |
+| M6 交互/工程 | sortablejs、tinykeys、DevTools、schema 单一来源                            | 行为测试 + schema 单源                             |
+| 0.2 发布     | schema 冻结、迁移、安装包、release notes                                   | tag + 安装包 + 迁移                                |
 
 ## 4. Issues
 
@@ -103,7 +104,7 @@
 已做（2026-11-20）：
 
 - labels：`type:*`、`area:*`、`size:*`、`epic`、`needs-decision`、`blocked`。
-- milestones：M1 生产地基、M2 布局、M3 层与焦点、M4 组件广度、M5 i18n/主题/动效、M6 交互与工程、0.2 发布。
+- milestones：M1 生产地基、M2 布局、M3 层与焦点、M4 组件广度、M5 主题/动效、M6 交互与工程、0.2 发布。
 - issues：#159–#173 为任务，#174–#180 为里程碑 epic（M1 = #180）。
 - 本 PR 带 `.github/ISSUE_TEMPLATE` 与 `.github/release.yml`。
 

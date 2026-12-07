@@ -1,8 +1,8 @@
 # ADR-0006：节点 css 只收声明块
 
-- **状态**：已接受（2026-12-05）
+- **状态**：**已废弃**（2026-12-07 改为节点 `class` token；css 字段 / 注入器已删）
 - **决策者**：项目作者 + Lead
-- **相关**：[ADR-0005](0005-data-collection-before-dirty-nodes.md)、[V1 树](../planning/v1-tree.md)、[collection](../engine/collection.md)、#183
+- **相关**：[ADR-0005](0005-data-collection-before-dirty-nodes.md)、[V1 树](../planning/v1-tree.md)、[collection](../engine/collection.md)、[ADR-0010](0010-engine-owns-root.md)、#183
 
 ## 背景
 

@@ -50,8 +50,8 @@ target=log  method=write_many  args={entries: [{proc, ch, lvl, msg, data}, ...]}
 `data` 里。终端上是同一行：
 
 ```
-23:50:01.123 K ui     ui.tree         page=ideas ms=1.4
-23:50:01.160 E tree   tree.push.failed err="ops 应用失败"
+23:50:01.123 K ui     ui.view         view=ideas
+23:50:01.160 E view   view.frame.failed err="视图更新失败"
 ```
 
 `K` / `E` 分别是内核和引擎，后面是通道。
@@ -64,9 +64,9 @@ target=log  method=write_many  args={entries: [{proc, ch, lvl, msg, data}, ...]}
 | ---- | ---------- | ------------------------------------------------------------------------------------------------------------------------ |
 | 内核 | `boot`     | `config.unclaimed` / `boot.started` / `boot.media.started`                                                               |
 | 内核 | `<插件名>` | `plugin.installed` / `plugin.removed` / `plugin.failed`                                                                  |
-| 内核 | `ui`       | `ui.tree` / `tree.event.stale` / `tree.event.unknown`                                                                    |
+| 内核 | `ui`       | `ui.view` / `ui.view.event.stale` / `ui.view.event.unknown` / `ui.view.warn`                                             |
 | 内核 | `net`      | `net.connected` / `net.disconnected` / `net.call.failed` / `net.slow_call` / `net.dropped`（trace）/ `net.call`（trace） |
-| 引擎 | `tree`     | `tree.load.failed` / `tree.event.failed` / `tree.push.failed` / `tree.unavailable` / `tree.prepare.failed`               |
+| 引擎 | `view`     | `view.load.failed` / `view.frame.failed` / `view.resync` / `view.unavailable` / `view.prepare.failed`                    |
 
 帧级别的 `net:call` 默认是 `trace`，量太大，需要时单独开。
 

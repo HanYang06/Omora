@@ -14,7 +14,8 @@ from collections.abc import Callable
 from typing import Any, Protocol
 
 from omora.sdk import Context
-from omora.sdk.ui import Page
+from omora.sdk import refresh as refresh_view
+from omora.sdk.ui import Node
 
 from ._metadata import Catalog, InstalledCatalog, Metadata, MetadataError, PluginRecord
 from ._model import ACTIVE, DISABLED, FAILED, LOADING, PENDING, Reason, Row
@@ -70,7 +71,6 @@ class Manager:
         self._reported = False
         self._owned: set[str] = set()
         self._ui: Any = None
-        self._page: Any = None
 
     # 生命周期
 
@@ -90,7 +90,6 @@ class Manager:
         }
         self._enabled = dict.fromkeys(self._manifest, False)
         self._ui = None
-        self._page = None
 
     # 对外服务：net 按方法名转发这三件事
 
@@ -256,10 +255,16 @@ class Manager:
 
     # 设置页
 
+    def sync_page(self) -> None:
+        """让设置页登记/重算一次；构建期与首次启动用。"""
+        self._sync_page()
+        self._refresh()
+
     def _refresh(self) -> None:
-        """状态变了就把设置页的树重交一次；客户端没在看这一页时 ui 不会推。"""
-        if self._page is not None:
-            self._page.set(self._build_page())
+        """状态变了就让设置页重算；没有 ui / 没在看这一页时不推。"""
+        if self._ui is None:
+            return
+        refresh_view(view="plugins")
 
     def _sync_page(self) -> None:
         if not self._ctx.has("ui"):
@@ -267,17 +272,10 @@ class Manager:
         ui = self._ctx.resolve("ui")
         if ui is self._ui:
             return
-        self._page = ui.page(
-            self._ctx,
-            "plugins",
-            "插件",
-            count=lambda: len(self._manifest),
-            icon="settings",
-        )
-        self._page.set(self._build_page())
+        ui.add_view(self._ctx, "plugins", "插件", self._build_page, icon="settings")
         self._ui = ui
 
-    def _build_page(self) -> Page:
+    def _build_page(self) -> Node:
         return build_page(
             [self._row(name) for name in self._manifest],
             devices=self._devices,

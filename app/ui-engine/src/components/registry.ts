@@ -1,10 +1,8 @@
 import { basicKinds } from "./basic";
 import { cardKinds } from "./cards";
 import { formKinds } from "./form";
-import { formChoiceKinds } from "./form_choice";
 import { layoutKinds } from "./layout";
 import { mediaKinds } from "./media";
-import { navKinds } from "./nav";
 import { searchKinds } from "./search";
 import type { KindRegistry } from "../renderer/types";
 
@@ -14,8 +12,6 @@ export const registry: KindRegistry = {
   ...cardKinds,
   ...basicKinds,
   ...formKinds,
-  ...formChoiceKinds,
-  ...navKinds,
   ...searchKinds,
   ...mediaKinds,
 };

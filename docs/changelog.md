@@ -2,6 +2,27 @@
 
 > 只记已经完成、可验证的变化。方向在 [路线图](roadmap.md)，未完成在 [TODO](todo.md)。
 
+## 2026-12-07
+
+- **root 归引擎**：新增 [视图协议](engine/view-protocol.md) 与 [ADR-0010](decisions/0010-engine-owns-root.md)。引擎建 app / 导航 / 主区 / 页面容器；插件 `add_view + build()` 交页树，不持有 root / 页面句柄。
+- **线上更新收口**：`ui.views / ui.view / ui.event / ui.changed`；只有页树 / 节点 / 数据三种 update，没有 base / partials / ops / version。ops 退回引擎内部，`applyOps` 仍做版本 / 原子 / 路径复制 / 最小 patch。
+- **SDK 收口**：`Data / For / data / update / refresh`；`item.title` 直接写 bind；节点对象就是 `update` 句柄。旧 `PageHandle / Collection / bound / source / key / templates` 不再出现在新页面里。
+- **删旧链路**：Python `Ui.tree / tree_event / base_document / nav_partials / content_partial / build_page / compose / tree_diff / tree_ops / _changes / _handle`；TS `app/tree/live.ts`、`link/tree_compose.ts`、`build/tree/index.ts` 及其测试。运行时旧路径净删约 2900 行。
+- **默认入口切换**：空查询进入引擎持有 root 的主会话；旧 `?engine=tree-live` 回退删除。
+- **构建期迁移**：`static-tree.json` 改为 `omora.view.build/1`（views + root + data）；artifact 用 `contract/shell` + `contract/rechain` 生成每页 `dendro.tree/1` 文档，`dist/tree` / manifest 形状不变。
+- **测试迁移**：ideas / capture / hotkey / manager / socket 端到端全部改走视图路径；新增视图服务、更新层、root、SDK API 测试。当前 pytest 404、vitest 428、Playwright 4；构建 / 静态产物 / Python 语义校验全过。
+- **删 i18n**：`i18n` / `messages` / `locale` 字段、`intl-messageformat`、渲染器解析分支与测试；没有生产者，也没有消费者。产物 JS 从 327KB 降到 292KB。
+- **css → class**：节点 `css` 声明块通道改为 `class` token；SDK 用 `cls()` 挂 token，引擎只贴 class，CSS 由词表 / SDK 提供。删 `node_css.py` / `node_css.ts` 与 hash 注入器；`E-TREE-CSS` 删除；ideas 长标题改用 `.omora-wrap`。ADR-0006 废弃。
+- **删 stryker**：配置引用已删除的 `src/core/types.ts`，CI 不跑；移除配置 / devDependencies / 本地 `.stryker-tmp`，lockfile 净删约 1300 行。
+- **词表收口**：删 15 个零消费者 kind（表单控件、tabs/accordion、icon/recorder/slot 等）及其 Python authoring 类、TS 实现、测试；`kinds.json` 39 → 24。删 `Page` 作者类，`build()` 直接返回 Node；`serialize` / `controls.py` 一并删除。
+- **生成物归位**：`static-tree.json` 不再由 Python 写、也不再提交。Python 的 `static_tree.py` 只打 stdout；引擎的 `scripts/snapshot-tree.mjs` 写到 `app/ui-engine/.cache/static-tree.json`（构建中间物，gitignore），Vite 再产 `dist/tree`。测试固定输入放 `tests/fixtures/static-tree.json`。删掉整套 Slot 遗留的界面键生成物（`scripts/keys.py`、`sdk/keys.py`、`src/generated/keys.ts`、根 `keys.json`、CI 的 key index step）：没有 Slot / contribute，也没有消费者。
+
+## 2026-12-06
+
+- **布局描述符**：`slot` 增加 flow / gap / justify / items / scroll，渲染器映射为内联 flex / overflow；SDK 用 `placed()` 挂描述符；ideas 的标签行改成 `row-wrap`，标签上限 8 → 12（ADR-0009）。
+- **Dialog 作者 API**：SDK 增加 `Dialog(*children, open=..., label=..., on_close=...)`，落到已有原生 `<dialog>` kind；焦点、Esc、返回焦点交给平台，关闭回 `close` 事件（M3 第一段）。
+- **深色主题**：token 层补齐阴影 / 遮罩 / 媒体底；暗色跟随系统（`prefers-color-scheme`），也可用 `:root[data-theme]` 显式覆盖；对话面板、搜索、列表在暗色下保持同一套橄榄墨配色。
+
 ## 2026-12-05
 
 - **灵感标签**：ideas 加 `tags`，详情里加 / 删标签；首页多一行标签筛选（点一下筛、再点一下撤），标签进卡片 meta，搜索能命中标签（Idea 闭环第一段）。

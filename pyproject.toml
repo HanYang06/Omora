@@ -70,8 +70,9 @@ line-length = 100
 target-version = "py314"
 exclude = [
     ".agents",
+    ".git",
     ".venv",
-    "app/sdk/omora/sdk/keys.py",
+    "node_modules",
     "app/sdk/omora/sdk/tree_kinds_generated.py",
 ]
 

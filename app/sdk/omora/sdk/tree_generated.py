@@ -35,6 +35,11 @@ class Placement:
     size: Mapping[str, str | int | float] = field(default_factory=dict)
     align: str | None = None
     span: int | None = None
+    flow: str | None = None
+    gap: str | int | float | None = None
+    justify: str | None = None
+    items: str | None = None
+    scroll: str | None = None
 
 
 @dataclass(frozen=True)
@@ -58,9 +63,8 @@ class Node:
     title: str | None = None
     slot: Placement | None = None
     collection: Collection | None = None
-    i18n: Mapping[str, str] = field(default_factory=dict)
     a11y: A11y | None = None
-    css: str | None = None
+    class_: str | None = None
 
 
 @dataclass(frozen=True)
@@ -99,8 +103,6 @@ class Document:
     pages: tuple[Page, ...]
     active: str
     data: Mapping[str, Any]
-    messages: Mapping[str, str] = field(default_factory=dict)
-    locale: str | None = None
     ledger: Mapping[str, LedgerEntry] = field(default_factory=dict)
 
 
